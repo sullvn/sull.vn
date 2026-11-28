@@ -144,15 +144,13 @@ impl Model {
     }
 }
 
-///
-/// One example to learn from.
-///
+/// One example to learn from
 #[derive(Debug, Clone, Copy)]
 pub struct Sample<'a> {
-    /// What the model is given.
+    /// What the model is given
     pub inputs: &'a [f64],
 
-    /// What the model should output, each from -1 to 1.
+    /// What the model should output, each from -1 to 1
     pub targets: &'a [f64],
 }
 
@@ -201,26 +199,6 @@ mod tests {
     use crate::testing::{
         assert_approx_eq, backward_gradients, index_as_value, numerical_gradients,
     };
-
-    // micrograd's toy dataset
-    const TOY_BATCH: [Sample<'static>; 4] = [
-        Sample {
-            inputs: &[2.0, 3.0, -1.0],
-            targets: &[1.0],
-        },
-        Sample {
-            inputs: &[3.0, -1.0, 0.5],
-            targets: &[-1.0],
-        },
-        Sample {
-            inputs: &[0.5, 1.0, 1.0],
-            targets: &[-1.0],
-        },
-        Sample {
-            inputs: &[1.0, 1.0, -1.0],
-            targets: &[1.0],
-        },
-    ];
 
     #[test]
     fn from_fn() {
@@ -371,4 +349,24 @@ mod tests {
             "train_step leaves parameters unchanged on error"
         );
     }
+
+    // micrograd's toy dataset
+    const TOY_BATCH: [Sample<'static>; 4] = [
+        Sample {
+            inputs: &[2.0, 3.0, -1.0],
+            targets: &[1.0],
+        },
+        Sample {
+            inputs: &[3.0, -1.0, 0.5],
+            targets: &[-1.0],
+        },
+        Sample {
+            inputs: &[0.5, 1.0, 1.0],
+            targets: &[-1.0],
+        },
+        Sample {
+            inputs: &[1.0, 1.0, -1.0],
+            targets: &[1.0],
+        },
+    ];
 }
