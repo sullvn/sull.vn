@@ -128,13 +128,6 @@ mod tests {
     use super::*;
     use crate::testing::seeded;
 
-    fn sample(turn: Turn) -> PlayerSample {
-        PlayerSample {
-            inputs: [0.5; 9],
-            target: turn,
-        }
-    }
-
     #[test]
     fn new() {
         let brain = Brain::new(&mut seeded(1));
@@ -239,5 +232,12 @@ mod tests {
             Ok(Turn::Left),
             "train teaches the brain the moves in its samples"
         );
+    }
+
+    fn sample(turn: Turn) -> PlayerSample {
+        PlayerSample {
+            inputs: [0.5; 9],
+            target: turn,
+        }
     }
 }

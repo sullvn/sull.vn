@@ -150,6 +150,7 @@ Keep unit tests close to the code they test.
 ## Rust
 
 - Put unit tests in one `#[cfg(test)] mod tests` at the end of the file they test.
+- Inside it, put the tests first and the helpers and fixtures they use below them.
 - Name a boolean function `is_` plus an adjective, like `is_empty`, or as a bare verb phrase, like `contains`.
 - Keep a closure inline only when it's a single expression with no closure inside it and no `?` or `return`. Otherwise give it a name.
 - Keep `lib.rs`, and any `foo.rs` beside a `foo/` directory, to `mod` lines, re-exports and the top comment.

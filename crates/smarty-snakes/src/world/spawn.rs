@@ -88,15 +88,6 @@ mod tests {
     use super::*;
     use crate::testing::{self, SnakeCells, points, seeded, snake, snake_cells};
 
-    fn world(snakes: Vec<SnakeCells>, waits: &[u32]) -> World {
-        let mut world = testing::world(10, 10, snakes);
-        world
-            .snakes
-            .extend(waits.iter().copied().map(SnakeState::Respawning));
-
-        world
-    }
-
     #[test]
     fn respawn() {
         let mut world = world(vec![], &[0]);
@@ -170,5 +161,14 @@ mod tests {
             [false, false, false, true],
             "count_down respawns a snake on the 4th move"
         );
+    }
+
+    fn world(snakes: Vec<SnakeCells>, waits: &[u32]) -> World {
+        let mut world = testing::world(10, 10, snakes);
+        world
+            .snakes
+            .extend(waits.iter().copied().map(SnakeState::Respawning));
+
+        world
     }
 }

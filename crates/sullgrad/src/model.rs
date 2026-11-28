@@ -200,26 +200,6 @@ mod tests {
         assert_approx_eq, backward_gradients, index_as_value, numerical_gradients,
     };
 
-    // micrograd's toy dataset
-    const TOY_BATCH: [Sample<'static>; 4] = [
-        Sample {
-            inputs: &[2.0, 3.0, -1.0],
-            targets: &[1.0],
-        },
-        Sample {
-            inputs: &[3.0, -1.0, 0.5],
-            targets: &[-1.0],
-        },
-        Sample {
-            inputs: &[0.5, 1.0, 1.0],
-            targets: &[-1.0],
-        },
-        Sample {
-            inputs: &[1.0, 1.0, -1.0],
-            targets: &[1.0],
-        },
-    ];
-
     #[test]
     fn from_fn() {
         let model = Model::from_fn(2, &[2, 1], index_as_value);
@@ -369,4 +349,24 @@ mod tests {
             "train_step leaves parameters unchanged on error"
         );
     }
+
+    // micrograd's toy dataset
+    const TOY_BATCH: [Sample<'static>; 4] = [
+        Sample {
+            inputs: &[2.0, 3.0, -1.0],
+            targets: &[1.0],
+        },
+        Sample {
+            inputs: &[3.0, -1.0, 0.5],
+            targets: &[-1.0],
+        },
+        Sample {
+            inputs: &[0.5, 1.0, 1.0],
+            targets: &[-1.0],
+        },
+        Sample {
+            inputs: &[1.0, 1.0, -1.0],
+            targets: &[1.0],
+        },
+    ];
 }

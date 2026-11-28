@@ -138,19 +138,6 @@ mod tests {
     use crate::testing::{self, SnakeCells, food_seeker, seeded, snake};
     use crate::world::{Direction, Point, SnakeState};
 
-    fn game(snakes: Vec<SnakeCells>) -> Game<SmallRng> {
-        Game {
-            world: testing::world(10, 10, snakes),
-            brain: Brain::new(&mut seeded(1)),
-            parked: true,
-            rng: seeded(2),
-        }
-    }
-
-    fn head(game: &Game<SmallRng>, index: usize) -> Option<Point> {
-        game.world.snake(index).map(|snake| snake.head)
-    }
-
     #[test]
     fn starts_parked() {
         let game = Game::new(Size::new(20, 20).unwrap(), seeded(1));
@@ -273,6 +260,19 @@ mod tests {
             "bots that train on a player who chases food eat far more than bots that never \
              train, but ate {trained} to {untrained}"
         );
+    }
+
+    fn game(snakes: Vec<SnakeCells>) -> Game<SmallRng> {
+        Game {
+            world: testing::world(10, 10, snakes),
+            brain: Brain::new(&mut seeded(1)),
+            parked: true,
+            rng: seeded(2),
+        }
+    }
+
+    fn head(game: &Game<SmallRng>, index: usize) -> Option<Point> {
+        game.world.snake(index).map(|snake| snake.head)
     }
 
     ///

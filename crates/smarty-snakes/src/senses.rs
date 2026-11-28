@@ -86,18 +86,6 @@ mod tests {
     use crate::testing::{self, SnakeCells, points, snake};
     use crate::world::{Direction, PLAYER};
 
-    fn world(snakes: Vec<SnakeCells>, food: &[(i32, i32)]) -> World {
-        let mut world = testing::world(10, 20, snakes);
-        world.food = points(food);
-
-        world
-    }
-
-    /// What the player's snake notices in `world`
-    fn senses(world: &World) -> Senses {
-        sense(world, world.snake(PLAYER).unwrap())
-    }
-
     #[test]
     fn obstacles() {
         let world = world(
@@ -168,5 +156,17 @@ mod tests {
             Some([0.0; 6].as_slice()),
             "sense gives zeros for food and heads that aren't there"
         );
+    }
+
+    fn world(snakes: Vec<SnakeCells>, food: &[(i32, i32)]) -> World {
+        let mut world = testing::world(10, 20, snakes);
+        world.food = points(food);
+
+        world
+    }
+
+    /// What the player's snake notices in `world`
+    fn senses(world: &World) -> Senses {
+        sense(world, world.snake(PLAYER).unwrap())
     }
 }

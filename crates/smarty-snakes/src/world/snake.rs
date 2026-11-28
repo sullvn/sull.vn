@@ -156,14 +156,6 @@ mod tests {
     use super::*;
     use crate::testing::{points, snake, snake_cells, world};
 
-    fn step(x: i32, y: i32, heading: Direction) -> Move {
-        Move {
-            snake: 0,
-            head: Point { x, y },
-            heading,
-        }
-    }
-
     #[test]
     fn next() {
         let world = world(10, 10, vec![snake(&[(5, 5), (4, 5)], Direction::East)]);
@@ -266,5 +258,13 @@ mod tests {
             [false, false, false, true],
             "kill clears the snake's cells, and no other snake's"
         );
+    }
+
+    fn step(x: i32, y: i32, heading: Direction) -> Move {
+        Move {
+            snake: 0,
+            head: Point { x, y },
+            heading,
+        }
     }
 }

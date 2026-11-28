@@ -79,16 +79,6 @@ fn arrow_turn(input: Input, heading: Direction) -> Option<Turn> {
 mod tests {
     use super::*;
 
-    const INPUTS: [Input; 7] = [
-        Input::None,
-        Input::Up,
-        Input::Right,
-        Input::Down,
-        Input::Left,
-        Input::TapLeft,
-        Input::TapRight,
-    ];
-
     #[test]
     fn steer() {
         assert_eq!(
@@ -132,4 +122,14 @@ mod tests {
             "wake ignores nothing and the reverse arrow, and taps only wake"
         );
     }
+
+    const INPUTS: [Input; 7] = [
+        Input::None,
+        Input::Up,
+        Input::Right,
+        Input::Down,
+        Input::Left,
+        Input::TapLeft,
+        Input::TapRight,
+    ];
 }

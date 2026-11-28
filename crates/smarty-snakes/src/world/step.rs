@@ -53,27 +53,6 @@ mod tests {
     use crate::turn::Turn;
     use crate::world::{Direction, Point, SnakeState};
 
-    fn world(snakes: Vec<SnakeCells>) -> World {
-        testing::world(10, 10, snakes)
-    }
-
-    fn step(world: &mut World, turns: &[Turn]) {
-        let moves: Vec<_> = world
-            .living_indexed()
-            .zip(turns)
-            .map(|((index, snake), &turn)| snake.next(index, turn))
-            .collect();
-        world.step(&moves, &mut seeded(1));
-    }
-
-    fn alive(world: &World) -> Vec<bool> {
-        world
-            .snakes
-            .iter()
-            .map(|state| state.alive().is_some())
-            .collect()
-    }
-
     #[test]
     fn moves() {
         let mut world = world(vec![snake(&[(5, 5), (4, 5), (3, 5)], Direction::East)]);
@@ -197,5 +176,26 @@ mod tests {
             world.food.iter().all(|&food| !world.is_blocked(food)),
             "step puts the new food on a free cell"
         );
+    }
+
+    fn world(snakes: Vec<SnakeCells>) -> World {
+        testing::world(10, 10, snakes)
+    }
+
+    fn step(world: &mut World, turns: &[Turn]) {
+        let moves: Vec<_> = world
+            .living_indexed()
+            .zip(turns)
+            .map(|((index, snake), &turn)| snake.next(index, turn))
+            .collect();
+        world.step(&moves, &mut seeded(1));
+    }
+
+    fn alive(world: &World) -> Vec<bool> {
+        world
+            .snakes
+            .iter()
+            .map(|state| state.alive().is_some())
+            .collect()
     }
 }
