@@ -20,10 +20,10 @@
 mod bindings;
 mod brain;
 mod cell;
+mod config;
 mod controls;
 mod game;
 mod senses;
-mod tuning;
 mod turn;
 mod world;
 

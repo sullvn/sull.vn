@@ -1,5 +1,3 @@
-//! Numbers that shape how the game plays and learns
-
 /// Board cells for each snake, counting the player's
 pub(crate) const CELLS_PER_SNAKE: i32 = 200;
 

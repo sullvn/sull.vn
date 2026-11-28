@@ -2,7 +2,7 @@ use rand::Rng;
 use rand::seq::IteratorRandom;
 
 use super::{Direction, Point, Snake, SnakeState, SnakeTail, World};
-use crate::tuning::SPAWN_LENGTH;
+use crate::config::SPAWN_LENGTH;
 
 impl World {
     ///

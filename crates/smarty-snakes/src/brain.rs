@@ -5,11 +5,11 @@ use rand::{Rng, RngExt};
 use sullgrad::error::LengthError;
 use sullgrad::{Model, Sample};
 
-use crate::senses::Senses;
-use crate::tuning::{
+use crate::config::{
     BATCH_SAMPLES, HIDDEN_NEURONS, INITIAL_WEIGHT, LEARNING_RATE, MAX_SAMPLES, MIN_SAMPLES,
     TRAIN_STEPS,
 };
+use crate::senses::Senses;
 use crate::turn::Turn;
 
 ///

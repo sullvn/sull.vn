@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use super::point::Point;
-use crate::tuning::{CELLS_PER_SNAKE, MIN_SNAKES, SPAWN_MARGIN};
+use crate::config::{CELLS_PER_SNAKE, MIN_SNAKES, SPAWN_MARGIN};
 
 /// The board's size in cells. Its edges are walls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

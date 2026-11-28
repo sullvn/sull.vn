@@ -1,7 +1,7 @@
 use super::World;
 use super::direction::Direction;
 use super::point::Point;
-use crate::tuning::RESPAWN_MOVES;
+use crate::config::RESPAWN_MOVES;
 use crate::turn::Turn;
 
 /// The index of the player's snake. The rest are bots.
