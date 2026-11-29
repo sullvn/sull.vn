@@ -48,6 +48,11 @@ impl<R: Rng> Game<R> {
         self.world.cells()
     }
 
+    /// The way a snake goes on from each cell, row by row
+    pub(crate) fn headings(&self) -> Box<[u8]> {
+        self.world.headings()
+    }
+
     ///
     /// Plays one move, with `input` steering the player.
     ///
@@ -153,12 +158,23 @@ mod tests {
         ]);
         let before = game.cells();
         game.tick(Input::None).unwrap();
-        game.tick(Input::Down).unwrap();
 
         assert_eq!(
             (game.parked(), game.cells(), game.brain.samples.len()),
             (true, before, 0),
             "tick does nothing while parked, without an input that wakes the player"
+        );
+    }
+
+    #[test]
+    fn reverse_wakes() {
+        let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
+        game.tick(Input::Down).unwrap();
+
+        assert_eq!(
+            head(&game, PLAYER),
+            Some(Point { x: 5, y: 4 }),
+            "tick wakes the player with the arrow behind them, which sets off straight"
         );
     }
 

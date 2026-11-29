@@ -32,6 +32,9 @@ pub enum Input {
 
     /// A tap on the right half of the board
     TapRight = 6,
+
+    /// A click to start, which sets a parked snake off straight
+    Go = 7,
 }
 
 ///
@@ -52,13 +55,15 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
 /// The move a parked snake wakes with, if `input` wakes
 /// it.
 ///
-/// A tap only wakes it, so it sets off straight. The
-/// arrow behind it doesn't wake it at all.
+/// Any arrow wakes it, so the player never wonders
+/// which one to press. The arrow behind it can't
+/// reverse, so like a tap or click it sets off straight.
 ///
 pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     match input {
-        Input::TapLeft | Input::TapRight => Some(Turn::Straight),
-        _ => arrow_turn(input, heading),
+        Input::None => None,
+        Input::TapLeft | Input::TapRight | Input::Go => Some(Turn::Straight),
+        _ => Some(steer(input, heading)),
     }
 }
 
@@ -69,7 +74,7 @@ fn arrow_turn(input: Input, heading: Direction) -> Option<Turn> {
         Input::Right => Direction::East,
         Input::Down => Direction::South,
         Input::Left => Direction::West,
-        Input::None | Input::TapLeft | Input::TapRight => return None,
+        Input::None | Input::TapLeft | Input::TapRight | Input::Go => return None,
     };
 
     heading.turn_to(direction)
@@ -91,8 +96,9 @@ mod tests {
                 Turn::Left,
                 Turn::Left,
                 Turn::Right,
+                Turn::Straight,
             ],
-            "steer goes straight for nothing, the forward arrow, or the reverse arrow"
+            "steer goes straight for nothing, a click, the forward arrow, or the reverse arrow"
         );
     }
 
@@ -114,16 +120,17 @@ mod tests {
                 None,
                 Some(Turn::Straight),
                 Some(Turn::Right),
-                None,
+                Some(Turn::Straight),
                 Some(Turn::Left),
                 Some(Turn::Straight),
                 Some(Turn::Straight),
+                Some(Turn::Straight),
             ],
-            "wake ignores nothing and the reverse arrow, and taps only wake"
+            "wake ignores nothing, sets off straight for the reverse arrow, and taps and clicks only wake"
         );
     }
 
-    const INPUTS: [Input; 7] = [
+    const INPUTS: [Input; 8] = [
         Input::None,
         Input::Up,
         Input::Right,
@@ -131,5 +138,6 @@ mod tests {
         Input::Left,
         Input::TapLeft,
         Input::TapRight,
+        Input::Go,
     ];
 }

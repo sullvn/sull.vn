@@ -67,4 +67,14 @@ impl Game {
         let Self(game) = self;
         game.cells()
     }
+
+    ///
+    /// The way a snake goes on from each cell, as one
+    /// [`Heading`](crate::Heading) code per cell, row by row
+    ///
+    #[must_use]
+    pub fn headings(&self) -> Box<[u8]> {
+        let Self(game) = self;
+        game.headings()
+    }
 }

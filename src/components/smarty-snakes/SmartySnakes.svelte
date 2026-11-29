@@ -1,17 +1,67 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { type BoardSize, boardSize } from './board-size.ts'
-  import { cellNames, type FromWorker, type Press, type ToWorker } from './messages.ts'
+  import { angles, cellPath, eyes, radius, snakeCorners } from './drawing.ts'
+  import { grass } from './grass.ts'
+  import { instructions } from './instructions.ts'
+  import {
+    cellNames,
+    type Frame,
+    type FromWorker,
+    headingNames,
+    type Press,
+    type ToWorker,
+  } from './messages.ts'
 
   /**
    * Share of the viewport's height the board may fill
    */
   const maxViewportHeight = 0.7
 
+  /**
+   * Share of the board that must be on screen to keep playing
+   *
+   * Below half, too much of the board is hidden to steer safely.
+   *
+   */
+  const minVisible = 0.5
+
+  const id = $props.id()
   let board: HTMLButtonElement
-  let size = $state<BoardSize>()
-  let cells = $state<Uint8Array>()
   let worker: Worker | undefined
+  let size = $state<BoardSize>()
+  let frame = $state<Frame>()
+
+  /**
+   * Whether the board has focus, which is when the game plays
+   */
+  let playing = $state(false)
+
+  /**
+   * Whether the player has pressed anything while playing, to tell starting
+   * from resuming
+   *
+   * Frames can't tell, as a snake that crashes on its first move is parked
+   * again before the page sees it move.
+   *
+   */
+  let played = $state(false)
+
+  /**
+   * Whether a press went out while the player was parked, and the frame
+   * showing whether it woke them hasn't come back yet
+   *
+   * Hiding the instructions meanwhile keeps them from flashing new wording as
+   * the game starts.
+   *
+   */
+  let waking = $state(false)
+
+  /**
+   * Whether the game is standing still, so the board blurs behind the
+   * instructions
+   */
+  const stopped = $derived(!playing || ((frame?.parked ?? true) && !waking))
 
   onMount(() => {
     const measured = boardSize(board.clientWidth, innerHeight * maxViewportHeight)
@@ -24,13 +74,43 @@
           send({ type: 'start', ...measured })
           break
         case 'frame':
-          cells = data.cells
+          frame = data
+          waking = false
           break
       }
     })
 
-    return () => worker?.terminate()
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.intersectionRatio < minVisible) board.blur()
+      },
+      { threshold: minVisible },
+    )
+    visibility.observe(board)
+
+    return () => {
+      visibility.disconnect()
+      worker?.terminate()
+    }
   })
+
+  function onfocus(): void {
+    playing = true
+    send({ type: 'play' })
+  }
+
+  /**
+   * Pauses until the player clicks the board again
+   *
+   * Leaving the window keeps the board focused, so it would otherwise resume
+   * by itself when the player comes back.
+   *
+   */
+  function onblur(event: FocusEvent & { currentTarget: HTMLButtonElement }): void {
+    playing = false
+    send({ type: 'pause' })
+    event.currentTarget.blur()
+  }
 
   function onkeydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }): void {
     if (event.key === 'Escape') {
@@ -47,30 +127,59 @@
   }
 
   /**
-   * Clicks focus the board, for the arrow keys
+   * Keeps a press on the board from moving focus, which would pause the game
+   * until the click lands
    *
-   * Safari doesn't focus buttons on click by itself.
+   * Safari moves focus off a button pressed with the mouse, and Chrome would
+   * focus the board early, rewording the instructions under the pointer. The
+   * click focuses the board instead.
+   *
+   */
+  function onmousedown(event: MouseEvent): void {
+    event.preventDefault()
+  }
+
+  /**
+   * Clicks focus the board, which plays the game, and set a parked snake off
+   *
+   * Pressing the mouse doesn't focus the board, as `onmousedown` holds focus
+   * still, and Safari never does.
    *
    */
   function onclick(event: MouseEvent & { currentTarget: HTMLButtonElement }): void {
     event.currentTarget.focus()
+    if (frame?.parked) press('Go')
   }
 
   /**
-   * Taps turn toward their side of the board
+   * Taps anywhere on the screen turn toward their side of it, while the game
+   * moves
    *
-   * A touch that scrolls the page ends without a `pointerup`, so swipes don't
-   * steer.
+   * A stopped game starts again only from a tap on the board, so stray taps
+   * can't wake it. A touch that scrolls the page ends without a `pointerup`,
+   * so swipes don't steer.
    *
    */
-  function onpointerup(event: PointerEvent & { currentTarget: HTMLButtonElement }): void {
-    if (event.pointerType !== 'touch') return
+  function steer(event: PointerEvent): void {
+    if (event.pointerType !== 'touch' || stopped) return
 
-    const { left, width } = event.currentTarget.getBoundingClientRect()
-    press(event.clientX - left < width / 2 ? 'TapLeft' : 'TapRight')
+    press(event.clientX < innerWidth / 2 ? 'TapLeft' : 'TapRight')
+  }
+
+  /**
+   * Keeps taps off the board from taking its focus, which would pause the game
+   *
+   * Cancelling a touch's end cancels the click it would make, so a tap on a
+   * link steers rather than following it while the game moves.
+   *
+   */
+  function holdFocus(event: TouchEvent): void {
+    if (!stopped) event.preventDefault()
   }
 
   function press(input: Press['input']): void {
+    played ||= playing
+    waking ||= frame?.parked ?? false
     send({ type: 'press', input })
   }
 
@@ -86,62 +195,189 @@
   }
 </script>
 
-<button type="button" bind:this={board} aria-label="Smarty Snakes" {onkeydown} {onclick} {onpointerup}>
-  {#if size && cells}
+<svelte:window onpointerup={steer} ontouchend={holdFocus} />
+
+<button
+  type="button"
+  bind:this={board}
+  class:stopped
+  class:paused={!playing}
+  aria-label="Smarty Snakes"
+  aria-describedby={stopped ? `${id}-instructions` : undefined}
+  style:--columns={size?.width}
+  style:--radius={radius}
+  style:border-radius={size && `${(100 * radius) / size.width}% / ${(100 * radius) / size.height}%`}
+  {onfocus}
+  {onblur}
+  {onkeydown}
+  {onmousedown}
+  {onclick}
+>
+  {#if size && frame}
     <svg viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
-      {#each cells as cell, index (index)}
+      <path class="grass" d={grass(size.width, size.height)} />
+
+      {#each frame.cells as cell, index (index)}
         {@const name = cellNames[cell]}
         {@const x = index % size.width}
         {@const y = Math.floor(index / size.width)}
+        {@const heading = headingNames[frame.headings[index] ?? 0]}
         {#if name === 'food'}
-          <circle class="food" cx={x + 0.5} cy={y + 0.5} r="0.3" />
+          <circle class="food" cx={x + 0.5} cy={y + 0.5} r={radius} />
         {:else if name && name !== 'empty'}
-          <rect class={name} {x} {y} width="1" height="1" />
+          <path class="snake {name}" d={cellPath(x, y, snakeCorners(frame, size.width, index))} />
+          {#if name.endsWith('-head') && heading && heading !== 'none'}
+            <g transform="rotate({angles[heading]} {x + 0.5} {y + 0.5}) translate({x + 0.5 + eyes.ahead} {y + 0.5})">
+              {#each [-1, 1] as side (side)}
+                <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
+                <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
+              {/each}
+            </g>
+          {/if}
         {/if}
       {/each}
     </svg>
+
+    {#if stopped}
+      {@const lines = instructions({ played, focused: playing })}
+      <span class="instructions" id="{id}-instructions">
+        {#each ['mouse', 'touch'] as const as device (device)}
+          <span class={device}>
+            {#each lines[device] as line (line)}
+              <span>{line}</span>
+            {/each}
+          </span>
+        {/each}
+      </span>
+    {/if}
   {/if}
 </button>
 
 <style>
   button {
-    display: block;
+    /*
+     * A lawn, darker than the purple player and lighter than the black bots,
+     * so every snake stands out in either color scheme, with tufts of lighter
+     * grass on it
+     */
+    --field: oklch(from var(--green) 0.4 0.09 calc(h + 15));
+
+    display: grid;
+    container-type: inline-size;
     inline-size: 100%;
     padding: 0;
     border: none;
-    background: none;
+    overflow: hidden;
+    font: inherit;
+    color: var(--white);
+    background: var(--field);
     touch-action: manipulation;
+
+    /* The instructions show whether the board is in play */
+    outline: none;
   }
 
-  button:focus-visible {
-    outline: 0.125rem solid var(--fg);
+  /* The board and its instructions share one spot, the instructions on top */
+  button > * {
+    grid-area: 1 / 1;
   }
 
   svg {
+    display: block;
     inline-size: 100%;
-
-    /* Shows the walls without competing with the snakes */
-    outline: 0.0625rem solid color-mix(in oklab, var(--fg) 25%, transparent);
+    transition: filter 0.2s;
   }
 
-  /* Tails are paler than heads, so a parked snake shows which way it faces */
+  .stopped svg {
+    filter: blur(0.375rem);
+  }
+
+  /* A paused board waits for a click to play */
+  .paused {
+    cursor: pointer;
+  }
+
+  /* Rounded like the board, by its radius in cells */
+  .instructions {
+    z-index: 1;
+    place-self: center;
+    padding: 1em 1.5em;
+    border-radius: calc(var(--radius) * 100cqi / var(--columns));
+    text-align: center;
+    background: var(--black);
+  }
+
+  .mouse,
+  .touch {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  /* How to turn is a reminder, quieter than what to do now */
+  .mouse > :nth-child(2),
+  .touch > :nth-child(2) {
+    color: color-mix(in oklab, var(--white) 70%, var(--black));
+  }
+
+  .touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .mouse {
+      display: none;
+    }
+
+    .touch {
+      display: flex;
+    }
+  }
+
+  .grass {
+    fill: none;
+    stroke: color-mix(in oklab, var(--green) 30%, var(--field));
+    stroke-width: 0.06;
+    stroke-linecap: round;
+  }
+
+  /* A hairline of overlap hides antialiased seams between a snake's cells */
+  .snake {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 0.04;
+  }
+
+  /*
+   * Tails are a touch paler than heads, marking where the head ends. They
+   * pale toward white, as mixing toward the field muddies them.
+   */
   .player-tail {
-    fill: color-mix(in oklab, var(--green) 60%, var(--bg));
+    color: color-mix(in oklab, var(--purple) 93%, var(--white));
   }
 
   .player-head {
-    fill: var(--green);
+    color: var(--purple);
   }
 
   .bot-tail {
-    fill: color-mix(in oklab, var(--purple) 60%, var(--bg));
+    color: color-mix(in oklab, var(--black) 93%, var(--white));
   }
 
   .bot-head {
-    fill: var(--purple);
+    color: var(--black);
   }
 
   .food {
     fill: var(--red);
+  }
+
+  /* Eyes sit on the snake rather than the page, so they keep their colors in dark mode */
+  .eye {
+    fill: var(--white);
+  }
+
+  .pupil {
+    fill: var(--black);
   }
 </style>

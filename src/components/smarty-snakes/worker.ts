@@ -7,6 +7,7 @@ import type { FromWorker, ToWorker } from './messages.ts'
 const moveInterval = 125
 
 let game: Game | undefined
+let playing = false
 let pending = Input.None
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -16,7 +17,16 @@ addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
       game = new Game(data.width, data.height)
       sendFrame(game)
       break
+    case 'play':
+      playing = true
+      if (game && !game.parked) startClock()
+      break
+    case 'pause':
+      playing = false
+      stopClock()
+      break
     case 'press':
+      if (!playing) break
       pending = Input[data.input]
 
       // Waking up shouldn't wait for the next move
@@ -38,16 +48,21 @@ function tick(): void {
   pending = Input.None
   sendFrame(game)
 
-  if (game.parked) {
-    clearInterval(timer)
-    timer = undefined
-  } else {
-    timer ??= setInterval(tick, moveInterval)
-  }
+  if (game.parked) stopClock()
+  else startClock()
+}
+
+function startClock(): void {
+  timer ??= setInterval(tick, moveInterval)
+}
+
+function stopClock(): void {
+  clearInterval(timer)
+  timer = undefined
 }
 
 function sendFrame(game: Game): void {
-  send({ type: 'frame', cells: game.cells() })
+  send({ type: 'frame', cells: game.cells(), headings: game.headings(), parked: game.parked })
 }
 
 function send(message: FromWorker): void {
