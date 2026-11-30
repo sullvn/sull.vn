@@ -11,6 +11,8 @@ Name things for what they mean to the reader. Use the word someone in the field 
 - Avoid storage words such as slot, entry, item and holder.
 - Name a field for its role, not its type: `target: Turn`, not `turn: Turn`.
 - Keep second person out of identifiers, and don't reuse a name from the standard library.
+- Give one concept one name, and one name one concept. Keep it the same across boundaries such as a worker, a binding or an API, and in identifiers, comments and tests alike.
+- Name a value for what it holds. Destructure an array element into a named variable rather than reading it by index, as `const [head, ...tail] = cells` reads better than `cells[0]`. An index relative to another, such as `index + 1`, usually wants a named neighbor instead.
 
 ## Reading Order
 
@@ -27,6 +29,7 @@ Shape data for the questions asked of it.
 - Don't build a collection only to throw it away.
 - Choose types that can hold only what's valid.
 - Keep two types apart when they mean different things, even if they look alike.
+- Let an empty result, such as `None` or `undefined`, mean one thing. If it can mean two, such as "not found" and "not allowed", split them.
 
 ## Reasons
 
@@ -37,6 +40,8 @@ Where the reason is "it works better", measure it. If no reason can be found, re
 Prefer what the ecosystem already provides to a hand-written version, after checking what it costs.
 
 Treat a lint exception as a prompt to find another formulation. Add one only when a tool leaves no alternative.
+
+Don't guard against a state that can't happen. Before keeping a defensive check, such as `Math.max`, `??` or a wrapper type, work out whether any input can reach it. If none can, remove it.
 
 ## Comments
 
@@ -51,8 +56,13 @@ A declaration's comment says what the thing is for and what it promises. Notes o
 Put the reason for a choice where a reader will ask about it:
 
 - On a type, why its data has that shape.
-- On a tuning constant, why it exists and what evidence chose its value.
+- On a tuning constant, why it exists and what evidence chose its value. If it was tuned by eye, say so, such as "tweaked by hand".
 - At the top of a crate or package, how its modules fit together.
+- On the line it explains, rather than above a block it only partly describes.
+
+Give the reason the code at hand actually has. A guard on one side of a boundary needs its own reason, not the reason a check on the other side has.
+
+When behavior changes, update everything that describes it: comments, docs, test names and test messages.
 
 Don't end a single-sentence comment with a period. With two or more sentences, end each one with a period.
 
@@ -126,15 +136,6 @@ Sort module-scope declarations with exports first, then non-exports. Within each
 
 A file that fronts a directory is a table of contents. It holds only module declarations and re-exports.
 
-## Async
-
-Don't wrap `await` expressions in parentheses to use their result. Assign the awaited value to a variable first:
-
-```ts
-const files = await readdir(dir)
-return files.map((file) => `${dir}/${file}`)
-```
-
 ## Length
 
 Avoid long functions and files. When they grow unwieldy, break them into smaller, focused units.
@@ -147,13 +148,11 @@ Prefer pure functions over those with side effects. For functions that need side
 
 Keep unit tests close to the code they test.
 
-## Rust
+## Language Standards
 
-- Put unit tests in one `#[cfg(test)] mod tests` at the end of the file they test.
-- Inside it, put the tests first and the helpers and fixtures they use below them.
-- Name a boolean function `is_` plus an adjective, like `is_empty`, or as a bare verb phrase, like `contains`.
-- Keep a closure inline only when it's a single expression with no closure inside it and no `?` or `return`. Otherwise give it a name.
-- Keep `lib.rs`, and any `foo.rs` beside a `foo/` directory, to `mod` lines, re-exports and the top comment.
-- Use `Box<[T]>` for an owned buffer that never grows. Pass an iterator along instead of collecting it when the consumer only picks or counts.
-- For a small fixed set of values, use an enum with a `match` table instead of integer arithmetic, so the compiler checks every case.
-- Write a lint exception as `#[expect(…, reason = "…")]`.
+Each language has its own skill, which builds on this one:
+
+- `css-style` for CSS
+- `rust-style` for Rust
+- `svelte-style` for Svelte components
+- `typescript-style` for TypeScript and JavaScript, including browser APIs
