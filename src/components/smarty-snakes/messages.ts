@@ -20,14 +20,14 @@ export interface Create {
 }
 
 /**
- * The player is looking at the board, so moves play
+ * The board has focus, so moves play
  */
 export interface Play {
   type: 'play'
 }
 
 /**
- * The player has looked away, so the game holds still
+ * The board lost focus, so the game holds still
  */
 export interface Pause {
   type: 'pause'

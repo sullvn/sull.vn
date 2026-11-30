@@ -3,7 +3,7 @@ import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 let game: Game | undefined
 let pending = Input.None
-let timer: ReturnType<typeof setInterval> | undefined
+let clock: ReturnType<typeof setInterval> | undefined
 
 addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
   switch (data.type) {
@@ -45,12 +45,12 @@ function tick(): void {
 }
 
 function startClock(): void {
-  timer ??= setInterval(tick, moveInterval)
+  clock ??= setInterval(tick, moveInterval)
 }
 
 function stopClock(): void {
-  clearInterval(timer)
-  timer = undefined
+  clearInterval(clock)
+  clock = undefined
 }
 
 function sendFrame(game: Game): void {

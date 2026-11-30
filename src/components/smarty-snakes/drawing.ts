@@ -41,7 +41,7 @@ export function centers(pairs: Int32Array): Point[] {
  * turns rounds the outside of its turn, partly.
  *
  */
-export function snakeCorners(
+export function pieceCorners(
   front: Direction,
   back: Direction | undefined,
   isHead: boolean,
@@ -137,7 +137,7 @@ function piecePath(
   behind: Point | undefined,
   isHead: boolean,
 ): string {
-  return cellPath(point, snakeCorners(front, behind && way(point, behind), isHead))
+  return cellPath(point, pieceCorners(front, behind && way(point, behind), isHead))
 }
 
 /**
