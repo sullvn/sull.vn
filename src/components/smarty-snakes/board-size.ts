@@ -8,7 +8,8 @@
  */
 export function boardSize(columnWidth: number, maxHeight: number): BoardSize {
   const width = Math.max(minWidth, Math.round(columnWidth / cellSize))
-  const height = Math.max(minHeight, Math.floor(maxHeight / (columnWidth / width)))
+  const cellWidth = columnWidth / width
+  const height = Math.max(minHeight, Math.floor(maxHeight / cellWidth))
 
   return { width, height }
 }

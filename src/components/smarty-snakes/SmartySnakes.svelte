@@ -302,7 +302,7 @@
     outline: none;
   }
 
-  /* The board and its instructions share one spot, the instructions on top */
+  /* The board and its instructions share one spot */
   button > * {
     grid-area: 1 / 1;
   }
@@ -322,11 +322,14 @@
     cursor: pointer;
   }
 
-  /* Rounded like the board, by its radius in cells */
   .instructions {
+    /* Above the board, whose blur paints it in a stacking context of its own */
     z-index: 1;
+
     place-self: center;
     padding: 1em 1.5em;
+
+    /* Rounded like the board, by its radius in cells */
     border-radius: calc(var(--radius) * 100cqi / var(--columns));
     text-align: center;
     background: var(--panel);
