@@ -38,7 +38,7 @@
   let waking = $state(false)
 
   /**
-   * Whether the game is standing still, so the board blurs behind the
+   * Whether the game is standing still, so the drawing blurs behind the
    * instructions
    *
    */
@@ -306,7 +306,7 @@
     outline: none;
   }
 
-  /* The board and its instructions share one spot */
+  /* The drawing and its instructions share one spot */
   button > * {
     grid-area: 1 / 1;
   }
@@ -326,7 +326,7 @@
   }
 
   .instructions {
-    /* Above the board, whose blur paints it in a stacking context of its own */
+    /* Above the drawing, whose blur paints it in a stacking context of its own */
     z-index: 1;
 
     place-self: center;
