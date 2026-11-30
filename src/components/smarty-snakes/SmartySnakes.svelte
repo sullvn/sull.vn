@@ -260,8 +260,8 @@
      *
      * The player is the most saturated color and stands furthest from the
      * field in lightness. Bots are muted and sit near the field, so they read
-     * clearly but never outshine the player. `--tint` is what tails pale
-     * toward, and `--glow` lights the player and food in their own colors.
+     * clearly but never outshine the player. `--glow` lights the player and
+     * food in their own colors.
      *
      */
     --field: oklch(0.3 0.05 165);
@@ -271,7 +271,6 @@
     --food: oklch(0.6 0.22 20);
     --panel: oklch(0.18 0.03 165);
     --ink: oklch(0.95 0.06 88);
-    --tint: var(--white);
     --glow: drop-shadow(0 0 0.15rem currentColor);
 
     display: grid;
@@ -383,7 +382,7 @@
    *
    */
   .snake > path:not(.head) {
-    color: color-mix(in oklab, currentColor 93%, var(--tint));
+    color: color-mix(in oklab, currentColor 93%, var(--white));
   }
 
   .food {
