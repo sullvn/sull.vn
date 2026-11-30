@@ -2,51 +2,6 @@ import type { Direction } from '#rust/smarty-snakes'
 import type { SnakeBody } from './messages.ts'
 
 /**
- * Radius of food, of heads and tail ends, and of the board's corners, in cells
- *
- * Half a cell, so food and the ends of snakes are fully round.
- *
- */
-export const radius = 0.5
-
-/**
- * Eyes on a head facing east, measured in cells from the cell's center
- *
- * Pupils sit toward the front, so the snake looks where it's going.
- *
- */
-export const eyes = {
-  ahead: 0.1,
-  apart: 0.2,
-  radius: 0.14,
-  pupilAhead: 0.04,
-  pupilRadius: 0.07,
-}
-
-/**
- * A spot on the board, in cells, with `y` growing downward like its rows
- */
-export interface Point {
-  x: number
-  y: number
-}
-
-/**
- * How far each corner of a cell is rounded, in cells
- */
-export type Corners = Record<Corner, number>
-
-/**
- * What to draw for a snake: a path per cell from head to tail, and a
- * transform that puts eyes on its head
- *
- */
-export interface DrawnSnake {
-  pieces: string[]
-  eyeTransform: string | undefined
-}
-
-/**
  * The shapes that draw a snake
  */
 export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
@@ -58,6 +13,16 @@ export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
     ),
     eyeTransform: points[0] && eyeTransform(points[0], heading),
   }
+}
+
+/**
+ * What to draw for a snake: a path per cell from head to tail, and a
+ * transform that puts eyes on its head
+ *
+ */
+export interface DrawnSnake {
+  pieces: string[]
+  eyeTransform: string | undefined
 }
 
 /**
@@ -97,6 +62,11 @@ export function snakeCorners(
 }
 
 /**
+ * How far each corner of a cell is rounded, in cells
+ */
+export type Corners = Record<Corner, number>
+
+/**
  * A path for the cell at `point` with its corners rounded
  */
 export function cellPath({ x, y }: Point, corners: Corners): string {
@@ -115,6 +85,36 @@ export function cellPath({ x, y }: Point, corners: Corners): string {
     arc(northWest, x + northWest, y),
     'Z',
   ].join(' ')
+}
+
+/**
+ * A spot on the board, in cells, with `y` growing downward like its rows
+ */
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * Radius of food, of heads and tail ends, and of the board's corners, in cells
+ *
+ * Half a cell, so food and the ends of snakes are fully round.
+ *
+ */
+export const radius = 0.5
+
+/**
+ * Eyes on a head facing east, measured in cells from the cell's center
+ *
+ * Pupils sit toward the front, so the snake looks where it's going.
+ *
+ */
+export const eyes = {
+  ahead: 0.1,
+  apart: 0.2,
+  radius: 0.14,
+  pupilAhead: 0.04,
+  pupilRadius: 0.07,
 }
 
 /**
