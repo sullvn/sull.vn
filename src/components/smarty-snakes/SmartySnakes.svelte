@@ -172,9 +172,14 @@
     if (!stopped) event.preventDefault()
   }
 
+  /**
+   * Sends a press, once the game is there to receive it
+   */
   function press(input: Press['input']): void {
+    if (!frame) return
+
     played = true
-    waking = frame?.parked ?? false
+    waking = frame.parked
     send({ type: 'press', input })
   }
 

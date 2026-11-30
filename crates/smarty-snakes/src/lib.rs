@@ -15,6 +15,8 @@
 //!   trains the brain.
 //!
 //! - `bindings` exports the game to JavaScript.
+//!   `controls`, `body` and `heading` are the shapes it
+//!   trades with the page.
 //!
 
 mod bindings;

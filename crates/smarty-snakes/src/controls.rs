@@ -27,13 +27,13 @@ pub enum Input {
     /// The left arrow
     Left = 4,
 
-    /// A tap on the left half of the board
+    /// A tap on the left half of the screen
     TapLeft = 5,
 
-    /// A tap on the right half of the board
+    /// A tap on the right half of the screen
     TapRight = 6,
 
-    /// A click on the board, which sets a parked snake off straight
+    /// A click or tap on the board, which sets a parked snake off straight
     Click = 7,
 }
 
@@ -47,7 +47,9 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
     match input {
         Input::TapLeft => Turn::Left,
         Input::TapRight => Turn::Right,
-        _ => arrow_turn(input, heading).unwrap_or(Turn::Straight),
+        Input::None | Input::Up | Input::Right | Input::Down | Input::Left | Input::Click => {
+            arrow_turn(input, heading).unwrap_or(Turn::Straight)
+        }
     }
 }
 
@@ -63,7 +65,7 @@ pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     match input {
         Input::None => None,
         Input::TapLeft | Input::TapRight | Input::Click => Some(Turn::Straight),
-        _ => Some(steer(input, heading)),
+        Input::Up | Input::Right | Input::Down | Input::Left => Some(steer(input, heading)),
     }
 }
 

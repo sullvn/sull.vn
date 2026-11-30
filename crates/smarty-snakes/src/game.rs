@@ -151,11 +151,11 @@ mod tests {
             snake(&[(5, 5), (5, 6)], Direction::North),
             snake(&[(2, 2), (2, 3)], Direction::North),
         ]);
-        let before = game.world.bodies();
+        let before = game.world.snakes.clone();
         game.tick(Input::None).unwrap();
 
         assert_eq!(
-            (game.parked(), game.world.bodies(), game.brain.samples.len()),
+            (game.parked(), game.world.snakes, game.brain.samples.len()),
             (true, before, 0),
             "tick does nothing while parked, without an input that wakes the player"
         );

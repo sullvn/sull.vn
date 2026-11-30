@@ -6,7 +6,6 @@ mod snake;
 mod spawn;
 mod state;
 mod step;
-mod view;
 
 pub(crate) use direction::Direction;
 pub(crate) use point::Point;
