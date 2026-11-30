@@ -119,12 +119,12 @@ mod tests {
             [
                 SnakeBody {
                     cells: [1, 1, 1, 0, 0, 0].into(),
-                    heading: crate::Direction::South,
+                    heading: Direction::South.into(),
                     player: true,
                 },
                 SnakeBody {
                     cells: [3, 0].into(),
-                    heading: crate::Direction::West,
+                    heading: Direction::West.into(),
                     player: false,
                 },
             ],
