@@ -159,7 +159,7 @@
    *
    */
   function holdFocus(event: TouchEvent): void {
-    if (!stopped) event.preventDefault()
+    if (!stopped && event.cancelable) event.preventDefault()
   }
 
   /**
@@ -203,7 +203,7 @@
 <button
   type="button"
   bind:this={board}
-  class:stopped
+  class={{ stopped }}
   aria-label="Smarty Snakes"
   aria-describedby={showInstructions ? `${id}-instructions` : undefined}
   style:--columns={size?.width}
