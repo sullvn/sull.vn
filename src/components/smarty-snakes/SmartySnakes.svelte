@@ -70,8 +70,9 @@
     })
 
     const visibility = new IntersectionObserver(
-      ([entry]) => {
-        if (entry && entry.intersectionRatio < minVisible) board.blur()
+      (entries) => {
+        const latest = entries.at(-1)
+        if (latest && latest.intersectionRatio < minVisible) board.blur()
       },
       { threshold: minVisible },
     )
