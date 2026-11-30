@@ -49,7 +49,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{self, SnakeCells, points, seeded, snake};
+    use crate::testing::{self, SnakeCells, points, seeded, snake, snake_cells};
     use crate::turn::Turn;
     use crate::world::{Direction, Point, SnakeState};
 
@@ -61,7 +61,7 @@ mod tests {
         assert_eq!(
             (
                 world.snake(0).map(|snake| snake.heading),
-                world.snake_cells(world.snake(0).unwrap())
+                snake_cells(&world, 0)
             ),
             (Some(Direction::North), points(&[(5, 4), (5, 5), (4, 5)])),
             "step turns the head, and the tail follows"
@@ -167,7 +167,7 @@ mod tests {
         step(&mut world, &[Turn::Straight]);
 
         assert_eq!(
-            world.snake_cells(world.snake(0).unwrap()),
+            snake_cells(&world, 0),
             points(&[(6, 5), (5, 5), (4, 5)]),
             "step grows a snake that eats"
         );

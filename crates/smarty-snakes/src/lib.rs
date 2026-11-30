@@ -14,9 +14,11 @@
 //!   brain for each bot's turn, moves the world, then
 //!   trains the brain.
 //!
-//! - `bindings` exports the game to JavaScript.
-//!   `controls`, `body` and `heading` are the shapes it
-//!   trades with the page.
+//! - `controls` turns what the player pressed into a
+//!   turn, or into waking up.
+//!
+//! - `bindings` exports the game to JavaScript. `body`
+//!   and `direction` are the shapes it hands the page.
 //!
 
 mod bindings;
@@ -24,12 +26,12 @@ mod body;
 mod brain;
 mod config;
 mod controls;
-mod game;
 #[expect(
     missing_docs,
     reason = "wasm-bindgen adds an undocumented variant and function to string enums"
 )]
-mod heading;
+mod direction;
+mod game;
 mod senses;
 mod turn;
 mod world;
@@ -40,4 +42,4 @@ mod testing;
 pub use bindings::Game;
 pub use body::SnakeBody;
 pub use controls::Input;
-pub use heading::Heading;
+pub use direction::Direction;

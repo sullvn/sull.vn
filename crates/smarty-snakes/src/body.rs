@@ -1,6 +1,6 @@
 use wasm_bindgen::prelude::*;
 
-use crate::heading::Heading;
+use crate::direction::Direction;
 
 ///
 /// A living snake, as the page draws it.
@@ -17,7 +17,7 @@ pub struct SnakeBody {
     pub cells: Box<[i32]>,
 
     /// The way its head faces
-    pub heading: Heading,
+    pub heading: Direction,
 
     /// Whether it's the player's snake
     pub player: bool,

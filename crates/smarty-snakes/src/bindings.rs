@@ -100,7 +100,6 @@ fn pairs(points: impl IntoIterator<Item = Point>) -> Box<[i32]> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::heading::Heading;
     use crate::testing::{points, snake, world};
     use crate::world::Direction;
 
@@ -120,12 +119,12 @@ mod tests {
             [
                 SnakeBody {
                     cells: [1, 1, 1, 0, 0, 0].into(),
-                    heading: Heading::South,
+                    heading: crate::Direction::South,
                     player: true,
                 },
                 SnakeBody {
                     cells: [3, 0].into(),
-                    heading: Heading::West,
+                    heading: crate::Direction::West,
                     player: false,
                 },
             ],

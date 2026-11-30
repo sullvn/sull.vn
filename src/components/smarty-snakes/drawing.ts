@@ -1,4 +1,4 @@
-import type { Heading } from '#rust/smarty-snakes'
+import type { Direction } from '#rust/smarty-snakes'
 import type { SnakeBody } from './messages.ts'
 
 /**
@@ -118,11 +118,6 @@ export function cellPath({ x, y }: Point, corners: Corners): string {
 }
 
 /**
- * A way across the board, such as from one cell to the next
- */
-type Direction = Heading
-
-/**
  * A corner of a cell, named like a map
  */
 type Corner = 'northWest' | 'northEast' | 'southEast' | 'southWest'
@@ -174,7 +169,7 @@ function piecePath(
   point: Point,
   ahead: Point | undefined,
   behind: Point | undefined,
-  heading: Heading,
+  heading: Direction,
 ): string {
   const front = ahead ? way(point, ahead) : heading
   const back = behind && way(point, behind)
@@ -185,7 +180,7 @@ function piecePath(
 /**
  * Turns and moves eyes drawn facing east onto a head at `point`
  */
-function eyeTransform(point: Point, heading: Heading): string {
+function eyeTransform(point: Point, heading: Direction): string {
   const { x, y } = center(point)
 
   return `rotate(${angles[heading]} ${x} ${y}) translate(${x + eyes.ahead} ${y})`

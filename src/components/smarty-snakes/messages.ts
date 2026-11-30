@@ -20,7 +20,7 @@ export interface Create {
 }
 
 /**
- * The player is looking at the board, so presses count and moves play
+ * The player is looking at the board, so moves play
  */
 export interface Play {
   type: 'play'
@@ -56,7 +56,7 @@ export interface Ready {
 }
 
 /**
- * The board after a move
+ * The board as it stands
  *
  * `food` holds an `x, y` pair per piece of food. `parked` is whether the
  * player waits to be woken.

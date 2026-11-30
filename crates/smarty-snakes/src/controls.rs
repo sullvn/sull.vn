@@ -4,7 +4,8 @@ use crate::turn::Turn;
 use crate::world::Direction;
 
 ///
-/// What the player pressed or tapped since the last move.
+/// What the player pressed, tapped or clicked since the
+/// last move.
 ///
 /// Arrows point on the screen. Taps turn relative to
 /// their snake's heading.

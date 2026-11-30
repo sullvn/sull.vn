@@ -91,6 +91,7 @@ impl World {
             cells.push(point);
             point = point.step(tail.toward_head, 1);
         }
+        debug_assert_eq!(point, snake.head, "a snake's tail leads to its head");
         cells.push(point);
         cells.reverse();
 
@@ -168,7 +169,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{points, snake, world};
+    use crate::testing::{points, snake, snake_cells, world};
 
     #[test]
     fn next() {
@@ -209,7 +210,7 @@ mod tests {
         world.advance(step(5, 4, Direction::North));
 
         assert_eq!(
-            world.snake_cells(world.snake(0).unwrap()),
+            snake_cells(&world, 0),
             points(&[(5, 4), (5, 5), (4, 5)]),
             "advance moves the head and the tail follows"
         );
@@ -231,7 +232,7 @@ mod tests {
         world.advance(step(6, 5, Direction::East));
 
         assert_eq!(
-            world.snake_cells(world.snake(0).unwrap()),
+            snake_cells(&world, 0),
             points(&[(6, 5), (5, 5), (4, 5), (3, 5)]),
             "advance onto food grows by one cell"
         );
@@ -244,7 +245,7 @@ mod tests {
         world.advance(step(6, 5, Direction::East));
 
         assert_eq!(
-            world.snake_cells(world.snake(0).unwrap()),
+            snake_cells(&world, 0),
             points(&[(6, 5)]),
             "advance moves a snake with no tail without leaving one behind"
         );

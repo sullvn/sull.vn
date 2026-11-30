@@ -92,6 +92,11 @@ pub(crate) fn world(width: u16, height: u16, snakes: Vec<SnakeCells>) -> World {
     world
 }
 
+/// The cells of snake `index`, from head to tail
+pub(crate) fn snake_cells(world: &World, index: usize) -> Vec<Point> {
+    world.snake_cells(world.snake(index).unwrap())
+}
+
 /// The direction from `from` to the cell next to it, `to`
 fn toward(from: Point, to: Point) -> Direction {
     Direction::ALL
