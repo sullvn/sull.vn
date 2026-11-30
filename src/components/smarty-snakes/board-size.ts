@@ -28,7 +28,7 @@ export interface BoardSize {
 const cellSize = 18
 
 /**
- * Fewest cells across, so phones still have room to play
+ * Fewest cells across, so phones still have room to play, tweaked by hand
  */
 const minWidth = 24
 
