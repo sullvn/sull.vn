@@ -141,8 +141,8 @@
   }
 
   /**
-   * Taps anywhere on the screen turn toward their side of it, while the game
-   * moves
+   * Taps on the left or right half of the screen turn the snake to its own
+   * left or right, while the game moves
    *
    * A stopped game starts again only from a tap on the board, so stray taps
    * can't wake it. A touch that scrolls the page ends without a `pointerup`,
