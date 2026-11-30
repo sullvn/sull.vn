@@ -6,19 +6,6 @@
   import { instructions } from './instructions.ts'
   import type { Frame, FromWorker, Press, ToWorker } from './messages.ts'
 
-  /**
-   * Share of the viewport's height the board may fill, tweaked by hand
-   */
-  const maxViewportHeight = 0.7
-
-  /**
-   * Share of the board that must be on screen to keep playing
-   *
-   * Below half, too much of the board is hidden to steer safely.
-   *
-   */
-  const minVisible = 0.5
-
   const id = $props.id()
   let board: HTMLButtonElement
   let worker: Worker | undefined
@@ -193,6 +180,19 @@
     ArrowDown: 'Down',
     ArrowLeft: 'Left',
   }
+
+  /**
+   * Share of the viewport's height the board may fill, tweaked by hand
+   */
+  const maxViewportHeight = 0.7
+
+  /**
+   * Share of the board that must be on screen to keep playing
+   *
+   * Below half, too much of the board is hidden to steer safely.
+   *
+   */
+  const minVisible = 0.5
 </script>
 
 <svelte:window onpointerup={steer} ontouchend={holdFocus} />
@@ -223,8 +223,8 @@
       {#each frame.bodies as body}
         {@const { pieces, eyeTransform } = drawSnake(body)}
         <g class={['snake', body.player ? 'player' : 'bot']}>
-          {#each pieces as path, piece}
-            <path class:head={piece === 0} d={path} />
+          {#each pieces as piece, index}
+            <path class:head={index === 0} d={piece} />
           {/each}
           {#if eyeTransform}
             <g transform={eyeTransform}>
@@ -239,10 +239,9 @@
     </svg>
 
     {#if stopped}
-      {@const instruction = instructions({ played, focused })}
       <span class="instructions" id="{id}-instructions">
         {#each ['mouse', 'touch'] as const as device}
-          {@const { action, hint } = instruction[device]}
+          {@const { action, hint } = instructions({ played, focused })[device]}
           <span class={device}>
             <span>{action}</span>
             {#if hint}
@@ -336,23 +335,21 @@
     gap: 1em;
   }
 
-  /* How to turn is a reminder, quieter than what to do now */
-  .hint {
-    color: color-mix(in oklab, var(--ink) 70%, var(--panel));
-  }
-
-  .touch {
-    display: none;
-  }
-
   @media (pointer: coarse) {
     .mouse {
       display: none;
     }
+  }
 
+  @media not (pointer: coarse) {
     .touch {
-      display: flex;
+      display: none;
     }
+  }
+
+  /* How to turn is a reminder, quieter than what to do now */
+  .hint {
+    color: color-mix(in oklab, var(--ink) 70%, var(--panel));
   }
 
   .grass {

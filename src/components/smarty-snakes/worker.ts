@@ -1,11 +1,6 @@
 import { Game, Input } from '#rust/smarty-snakes'
 import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
-/**
- * Milliseconds between moves, tweaked by hand
- */
-const moveInterval = 125
-
 let game: Game | undefined
 let pending = Input.None
 let timer: ReturnType<typeof setInterval> | undefined
@@ -72,3 +67,8 @@ function sendFrame(game: Game): void {
 function send(message: FromWorker): void {
   postMessage(message)
 }
+
+/**
+ * Milliseconds between moves, tweaked by hand
+ */
+const moveInterval = 125

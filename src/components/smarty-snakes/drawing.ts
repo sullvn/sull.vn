@@ -121,45 +121,6 @@ export const eyes = {
  * A corner of a cell, named like a map
  */
 type Corner = 'northWest' | 'northEast' | 'southEast' | 'southWest'
-
-/**
- * Radius of the outside of a turn in a tail
- *
- * Less than `radius`, so a turning tail keeps some of its corner and stays as
- * wide as the snake.
- *
- */
-const turnRadius = 0.3
-
-const square: Corners = { northWest: 0, northEast: 0, southEast: 0, southWest: 0 }
-
-/**
- * Degrees to turn something drawn facing east so it faces each way
- */
-const angles: Record<Direction, number> = {
-  North: 270,
-  East: 0,
-  South: 90,
-  West: 180,
-}
-
-/**
- * The corners at each end of each side of a cell
- */
-const sides: Record<Direction, readonly [Corner, Corner]> = {
-  North: ['northWest', 'northEast'],
-  East: ['northEast', 'southEast'],
-  South: ['southEast', 'southWest'],
-  West: ['southWest', 'northWest'],
-}
-
-const opposite: Record<Direction, Direction> = {
-  North: 'South',
-  East: 'West',
-  South: 'North',
-  West: 'East',
-}
-
 /**
  * The path for a piece of snake at `point`, between the pieces `ahead` of it
  * and `behind` it, on a snake facing `heading`
@@ -218,4 +179,42 @@ function toPoints(pairs: Int32Array): Point[] {
     x: pairs[2 * index] ?? 0,
     y: pairs[2 * index + 1] ?? 0,
   }))
+}
+
+/**
+ * Radius of the outside of a turn in a tail
+ *
+ * Less than `radius`, so a turning tail keeps some of its corner and stays as
+ * wide as the snake.
+ *
+ */
+const turnRadius = 0.3
+
+const square: Corners = { northWest: 0, northEast: 0, southEast: 0, southWest: 0 }
+
+/**
+ * Degrees to turn something drawn facing east so it faces each way
+ */
+const angles: Record<Direction, number> = {
+  North: 270,
+  East: 0,
+  South: 90,
+  West: 180,
+}
+
+/**
+ * The corners at each end of each side of a cell
+ */
+const sides: Record<Direction, readonly [Corner, Corner]> = {
+  North: ['northWest', 'northEast'],
+  East: ['northEast', 'southEast'],
+  South: ['southEast', 'southWest'],
+  West: ['southWest', 'northWest'],
+}
+
+const opposite: Record<Direction, Direction> = {
+  North: 'South',
+  East: 'West',
+  South: 'North',
+  West: 'East',
 }
