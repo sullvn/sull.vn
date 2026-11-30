@@ -9,9 +9,9 @@ export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
   if (!head) throw new Error('A living snake has at least one cell')
 
   return {
-    head: piecePath(head, undefined, tail[0], heading),
+    head: piecePath(head, heading, tail[0], true),
     tail: tail.map((point, index) =>
-      piecePath(point, tail[index - 1] ?? head, tail[index + 1], heading),
+      piecePath(point, way(point, tail[index - 1] ?? head), tail[index + 1], false),
     ),
     eyeTransform: eyeTransform(head, heading),
   }
@@ -121,20 +121,17 @@ export const eyes = {
 }
 
 /**
- * The path for a piece of snake at `point`, between the pieces `ahead` of it
- * and `behind` it, on a snake facing `heading`
+ * The path for a piece of snake at `point`, going on `front` from the piece
+ * `behind` it
  *
  */
 function piecePath(
   point: Point,
-  ahead: Point | undefined,
+  front: Direction,
   behind: Point | undefined,
-  heading: Direction,
+  head: boolean,
 ): string {
-  const front = ahead ? way(point, ahead) : heading
-  const back = behind && way(point, behind)
-
-  return cellPath(point, snakeCorners(front, back, !ahead))
+  return cellPath(point, snakeCorners(front, behind && way(point, behind), head))
 }
 
 /**
