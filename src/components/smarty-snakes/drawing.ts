@@ -47,17 +47,14 @@ export function snakeCorners(
   isHead: boolean,
 ): Corners {
   const corners = { ...square }
-  const round = (corner: Corner, by: number) => {
-    corners[corner] = Math.max(corners[corner], by)
-  }
 
   if (isHead) {
-    for (const corner of sides[front]) round(corner, radius)
+    for (const corner of sides[front]) corners[corner] = radius
   }
   if (!back) {
-    for (const corner of sides[opposite[front]]) round(corner, radius)
+    for (const corner of sides[opposite[front]]) corners[corner] = radius
   } else if (back !== opposite[front]) {
-    round(outside(front, back), turnRadius)
+    corners[outside(front, back)] = turnRadius
   }
 
   return corners

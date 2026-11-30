@@ -44,6 +44,11 @@
    */
   const stopped = $derived(!focused || ((frame?.parked ?? true) && !waking))
 
+  /**
+   * Whether the instructions are on the board, which waits for the first frame
+   */
+  const showInstructions = $derived(frame !== undefined && stopped)
+
   const grassPath = $derived(size && grass(size.width, size.height))
   const help = $derived(instructions({ played, focused }))
 
@@ -200,7 +205,7 @@
   bind:this={board}
   class:stopped
   aria-label="Smarty Snakes"
-  aria-describedby={stopped ? `${id}-instructions` : undefined}
+  aria-describedby={showInstructions ? `${id}-instructions` : undefined}
   style:--columns={size?.width}
   style:--rows={size?.height}
   style:--radius={radius}
@@ -235,7 +240,7 @@
       {/each}
     </svg>
 
-    {#if stopped}
+    {#if showInstructions}
       <span class="instructions" id="{id}-instructions">
         {#each ['mouse', 'touch'] as const as device}
           {@const { action, hint } = help[device]}
@@ -275,6 +280,9 @@
     display: grid;
     container-type: inline-size;
     inline-size: 100%;
+
+    /* Holds the board's space while the game loads */
+    aspect-ratio: var(--columns) / var(--rows);
     padding: 0;
     border: none;
     overflow: hidden;
