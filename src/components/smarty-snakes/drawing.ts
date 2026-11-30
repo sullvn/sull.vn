@@ -103,14 +103,16 @@ export interface Point {
 export const radius = 0.5
 
 /**
- * Eyes on a head facing east, in cells from the cell's center, tweaked by hand
+ * Eyes on a head facing east, in cells, tweaked by hand
  *
- * Pupils sit toward the front, so the snake looks where it's going.
+ * Each eye sits `ahead` of the cell's center and `aside` of the snake's middle.
+ * Its pupil sits `pupilAhead` of the eye's center, so the snake looks where
+ * it's going.
  *
  */
 export const eyes = {
   ahead: 0.1,
-  apart: 0.2,
+  aside: 0.2,
   radius: 0.14,
   pupilAhead: 0.04,
   pupilRadius: 0.07,

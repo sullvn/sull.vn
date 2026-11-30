@@ -236,8 +236,8 @@
           {/each}
           <g transform={eyeTransform}>
             {#each [-1, 1] as side}
-              <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
-              <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
+              <circle class="eye" cy={side * eyes.aside} r={eyes.radius} />
+              <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.aside} r={eyes.pupilRadius} />
             {/each}
           </g>
         </g>
