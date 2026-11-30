@@ -23,7 +23,7 @@ export interface BoardSize {
 }
 
 /**
- * Target cell size in CSS pixels, big enough to see and tap
+ * Target cell size in CSS pixels, big enough to see and tap, tweaked by hand
  */
 const cellSize = 18
 

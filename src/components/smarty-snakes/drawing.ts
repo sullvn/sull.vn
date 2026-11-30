@@ -103,7 +103,7 @@ export interface Point {
 export const radius = 0.5
 
 /**
- * Eyes on a head facing east, measured in cells from the cell's center
+ * Eyes on a head facing east, in cells from the cell's center, tweaked by hand
  *
  * Pupils sit toward the front, so the snake looks where it's going.
  *
@@ -186,7 +186,7 @@ function toPoints(pairs: Int32Array): Point[] {
 }
 
 /**
- * Radius of the outside of a turn in a tail
+ * Radius of the outside of a turn in a tail, tweaked by hand
  *
  * Less than `radius`, so a turning tail keeps some of its corner and stays as
  * wide as the snake.
