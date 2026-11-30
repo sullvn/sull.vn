@@ -62,12 +62,14 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
 ///
 /// Any arrow wakes it, so the player never wonders
 /// which one to press. The arrow behind it can't
-/// reverse, so like a tap or click it sets off straight.
+/// reverse, so like a click it sets off straight.
+/// Taps only steer a moving snake, so stray taps can't
+/// wake it.
 ///
 pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     match input {
-        Input::None => None,
-        Input::TapLeft | Input::TapRight | Input::Click => Some(Turn::Straight),
+        Input::None | Input::TapLeft | Input::TapRight => None,
+        Input::Click => Some(Turn::Straight),
         Input::Up | Input::Right | Input::Down | Input::Left => Some(steer(input, heading)),
     }
 }
@@ -119,11 +121,11 @@ mod tests {
                 Some(Turn::Right),
                 Some(Turn::Straight),
                 Some(Turn::Left),
-                Some(Turn::Straight),
-                Some(Turn::Straight),
+                None,
+                None,
                 Some(Turn::Straight),
             ],
-            "wake ignores nothing, sets off straight for the reverse arrow, and taps and clicks only wake"
+            "wake ignores nothing and taps, and sets off straight for the reverse arrow and a click"
         );
     }
 

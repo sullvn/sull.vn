@@ -186,15 +186,23 @@ mod tests {
     }
 
     #[test]
-    fn tap_wakes() {
+    fn click_wakes() {
         let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
-        game.tick(Input::TapLeft).unwrap();
+        game.tick(Input::Click).unwrap();
 
         assert_eq!(
             head(&game, PLAYER),
             Some(Point { x: 5, y: 4 }),
-            "tick wakes the player with a tap, which sets off straight"
+            "tick wakes the player with a click, which sets off straight"
         );
+    }
+
+    #[test]
+    fn tap_stays_parked() {
+        let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
+        game.tick(Input::TapLeft).unwrap();
+
+        assert!(game.parked(), "tick leaves the player parked after a tap");
     }
 
     #[test]
