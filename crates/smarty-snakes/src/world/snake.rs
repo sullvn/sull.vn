@@ -83,6 +83,23 @@ impl World {
         *self.tails.get(index)?
     }
 
+    /// The cells of snake `index` from head to tail, or none if it's dead
+    pub(crate) fn snake_cells(&self, index: usize) -> Vec<Point> {
+        let Some(snake) = self.snake(index) else {
+            return Vec::new();
+        };
+        let mut cells = Vec::new();
+        let mut point = snake.tail_end;
+        while let Some(tail) = self.tail(point) {
+            cells.push(point);
+            point = point.step(tail.toward_head, 1);
+        }
+        cells.push(point);
+        cells.reverse();
+
+        cells
+    }
+
     /// Puts `tail` on `point`, or clears the cell with `None`
     pub(crate) fn set_tail(&mut self, point: Point, tail: Option<SnakeTail>) {
         let cell = self
@@ -154,7 +171,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{points, snake, snake_cells, world};
+    use crate::testing::{points, snake, world};
 
     #[test]
     fn next() {
@@ -195,7 +212,7 @@ mod tests {
         world.advance(step(5, 4, Direction::North));
 
         assert_eq!(
-            snake_cells(&world, 0),
+            world.snake_cells(0),
             points(&[(5, 4), (5, 5), (4, 5)]),
             "advance moves the head and the tail follows"
         );
@@ -217,7 +234,7 @@ mod tests {
         world.advance(step(6, 5, Direction::East));
 
         assert_eq!(
-            snake_cells(&world, 0),
+            world.snake_cells(0),
             points(&[(6, 5), (5, 5), (4, 5), (3, 5)]),
             "advance onto food grows by one cell"
         );
@@ -230,7 +247,7 @@ mod tests {
         world.advance(step(6, 5, Direction::East));
 
         assert_eq!(
-            snake_cells(&world, 0),
+            world.snake_cells(0),
             points(&[(6, 5)]),
             "advance moves a snake with no tail without leaving one behind"
         );

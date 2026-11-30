@@ -1,17 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { type BoardSize, boardSize } from './board-size.ts'
-  import { angles, cellPath, eyes, radius, snakeCorners } from './drawing.ts'
+  import { centers, drawSnake, eyes, radius } from './drawing.ts'
   import { grass } from './grass.ts'
   import { instructions } from './instructions.ts'
-  import {
-    cellNames,
-    type Frame,
-    type FromWorker,
-    headingNames,
-    type Press,
-    type ToWorker,
-  } from './messages.ts'
+  import type { Frame, FromWorker, Press, ToWorker } from './messages.ts'
 
   /**
    * Share of the viewport's height the board may fill
@@ -35,11 +28,11 @@
   /**
    * Whether the board has focus, which is when the game plays
    */
-  let playing = $state(false)
+  let focused = $state(false)
 
   /**
-   * Whether the player has pressed anything while playing, to tell starting
-   * from resuming
+   * Whether the player has pressed anything yet, to tell starting from
+   * resuming
    *
    * Frames can't tell, as a snake that crashes on its first move is parked
    * again before the page sees it move.
@@ -60,8 +53,9 @@
   /**
    * Whether the game is standing still, so the board blurs behind the
    * instructions
+   *
    */
-  const stopped = $derived(!playing || ((frame?.parked ?? true) && !waking))
+  const stopped = $derived(!focused || ((frame?.parked ?? true) && !waking))
 
   onMount(() => {
     const measured = boardSize(board.clientWidth, innerHeight * maxViewportHeight)
@@ -71,7 +65,10 @@
     worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
       switch (data.type) {
         case 'ready':
-          send({ type: 'start', ...measured })
+          send({ type: 'create', ...measured })
+
+          // The board may have taken focus while the game loaded
+          if (focused) send({ type: 'play' })
           break
         case 'frame':
           frame = data
@@ -95,7 +92,7 @@
   })
 
   function onfocus(): void {
-    playing = true
+    focused = true
     send({ type: 'play' })
   }
 
@@ -107,7 +104,7 @@
    *
    */
   function onblur(event: FocusEvent & { currentTarget: HTMLButtonElement }): void {
-    playing = false
+    focused = false
     send({ type: 'pause' })
     event.currentTarget.blur()
   }
@@ -141,14 +138,10 @@
 
   /**
    * Clicks focus the board, which plays the game, and set a parked snake off
-   *
-   * Pressing the mouse doesn't focus the board, as `onmousedown` holds focus
-   * still, and Safari never does.
-   *
    */
   function onclick(event: MouseEvent & { currentTarget: HTMLButtonElement }): void {
     event.currentTarget.focus()
-    if (frame?.parked) press('Go')
+    if (frame?.parked) press('Click')
   }
 
   /**
@@ -178,8 +171,8 @@
   }
 
   function press(input: Press['input']): void {
-    played ||= playing
-    waking ||= frame?.parked ?? false
+    played = true
+    waking = frame?.parked ?? false
     send({ type: 'press', input })
   }
 
@@ -201,12 +194,11 @@
   type="button"
   bind:this={board}
   class:stopped
-  class:paused={!playing}
   aria-label="Smarty Snakes"
   aria-describedby={stopped ? `${id}-instructions` : undefined}
   style:--columns={size?.width}
+  style:--rows={size?.height}
   style:--radius={radius}
-  style:border-radius={size && `${(100 * radius) / size.width}% / ${(100 * radius) / size.height}%`}
   {onfocus}
   {onblur}
   {onkeydown}
@@ -217,35 +209,38 @@
     <svg viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
       <path class="grass" d={grass(size.width, size.height)} />
 
-      {#each frame.cells as cell, index (index)}
-        {@const name = cellNames[cell]}
-        {@const x = index % size.width}
-        {@const y = Math.floor(index / size.width)}
-        {@const heading = headingNames[frame.headings[index] ?? 0]}
-        {#if name === 'food'}
-          <circle class="food" cx={x + 0.5} cy={y + 0.5} r={radius} />
-        {:else if name && name !== 'empty'}
-          <path class="snake {name}" d={cellPath(x, y, snakeCorners(frame, size.width, index))} />
-          {#if name.endsWith('-head') && heading && heading !== 'none'}
-            <g transform="rotate({angles[heading]} {x + 0.5} {y + 0.5}) translate({x + 0.5 + eyes.ahead} {y + 0.5})">
+      {#each centers(frame.food) as { x, y }, index (index)}
+        <circle class="food" cx={x} cy={y} r={radius} />
+      {/each}
+
+      {#each frame.snakes as snake, index (index)}
+        {@const { pieces, eyeTransform } = drawSnake(snake)}
+        <g class={['snake', snake.player ? 'player' : 'bot']}>
+          {#each pieces as path, piece (piece)}
+            <path class:head={piece === 0} d={path} />
+          {/each}
+          {#if eyeTransform}
+            <g transform={eyeTransform}>
               {#each [-1, 1] as side (side)}
                 <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
                 <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
               {/each}
             </g>
           {/if}
-        {/if}
+        </g>
       {/each}
     </svg>
 
     {#if stopped}
-      {@const lines = instructions({ played, focused: playing })}
+      {@const instruction = instructions({ played, focused })}
       <span class="instructions" id="{id}-instructions">
         {#each ['mouse', 'touch'] as const as device (device)}
+          {@const { action, hint } = instruction[device]}
           <span class={device}>
-            {#each lines[device] as line (line)}
-              <span>{line}</span>
-            {/each}
+            <span>{action}</span>
+            {#if hint}
+              <span class="hint">{hint}</span>
+            {/if}
           </span>
         {/each}
       </span>
@@ -283,6 +278,12 @@
     font: inherit;
     color: var(--ink);
     background: var(--field);
+
+    /*
+     * Rounded by the board's radius in cells. Percentages measure each axis
+     * on its own, so each gets its own share.
+     */
+    border-radius: calc(100% * var(--radius) / var(--columns)) / calc(100% * var(--radius) / var(--rows));
     touch-action: manipulation;
 
     /* The instructions show whether the board is in play */
@@ -304,8 +305,8 @@
     filter: blur(0.375rem);
   }
 
-  /* A paused board waits for a click to play */
-  .paused {
+  /* A board without focus waits for a click to play */
+  button:not(:focus) {
     cursor: pointer;
   }
 
@@ -327,8 +328,7 @@
   }
 
   /* How to turn is a reminder, quieter than what to do now */
-  .mouse > :nth-child(2),
-  .touch > :nth-child(2) {
+  .hint {
     color: color-mix(in oklab, var(--ink) 70%, var(--panel));
   }
 
@@ -353,8 +353,21 @@
     stroke-linecap: round;
   }
 
+  .player {
+    color: var(--player);
+  }
+
+  .bot {
+    color: var(--bot);
+  }
+
+  .player,
+  .food {
+    filter: var(--glow);
+  }
+
   /* A hairline of overlap hides antialiased seams between a snake's cells */
-  .snake {
+  .snake > path {
     fill: currentColor;
     stroke: currentColor;
     stroke-width: 0.04;
@@ -364,26 +377,8 @@
    * Tails are a touch paler than heads, marking where the head ends. They
    * pale toward white, as mixing toward the field muddies them.
    */
-  .player-tail {
-    color: color-mix(in oklab, var(--player) 93%, var(--tint));
-  }
-
-  .player-head {
-    color: var(--player);
-  }
-
-  .player-head,
-  .player-tail,
-  .food {
-    filter: var(--glow);
-  }
-
-  .bot-tail {
-    color: color-mix(in oklab, var(--bot) 93%, var(--tint));
-  }
-
-  .bot-head {
-    color: var(--bot);
+  .snake > path:not(.head) {
+    color: color-mix(in oklab, currentColor 93%, var(--tint));
   }
 
   .food {

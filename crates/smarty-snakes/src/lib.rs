@@ -18,6 +18,7 @@
 //!
 
 mod bindings;
+mod body;
 mod brain;
 mod cell;
 mod config;
@@ -32,6 +33,7 @@ mod world;
 mod testing;
 
 pub use bindings::Game;
+pub use body::SnakeBody;
 pub use cell::Cell;
 pub use controls::Input;
 pub use heading::Heading;

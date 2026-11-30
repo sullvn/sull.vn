@@ -1,6 +1,6 @@
-use super::{PLAYER, SnakeTail, World};
+use super::{PLAYER, Point, SnakeTail, World};
+use crate::body::SnakeBody;
 use crate::cell::Cell;
-use crate::heading::Heading;
 
 impl World {
     /// The board as one cell code per cell, row by row
@@ -28,28 +28,20 @@ impl World {
         cells
     }
 
-    ///
-    /// The way a snake goes on from each cell, as one
-    /// heading code per cell, row by row
-    ///
-    pub(crate) fn headings(&self) -> Box<[u8]> {
-        let mut headings: Box<[u8]> = self
-            .tails
-            .iter()
-            .map(|&tail| Heading::from(tail.map(|tail| tail.toward_head)).into())
-            .collect();
+    /// Each living snake, in order, as the page draws it
+    pub(crate) fn bodies(&self) -> Vec<SnakeBody> {
+        self.living_indexed()
+            .map(|(index, snake)| SnakeBody {
+                cells: pairs(&self.snake_cells(index)),
+                heading: snake.heading.into(),
+                player: index == PLAYER,
+            })
+            .collect()
+    }
 
-        for snake in self.living() {
-            let code = self
-                .size
-                .index(snake.head)
-                .and_then(|index| headings.get_mut(index));
-            if let Some(code) = code {
-                *code = Heading::from(Some(snake.heading)).into();
-            }
-        }
-
-        headings
+    /// Where the food is, as `x, y` pairs
+    pub(crate) fn food_cells(&self) -> Box<[i32]> {
+        pairs(&self.food)
     }
 }
 
@@ -71,8 +63,15 @@ const fn head_cell(index: usize) -> Cell {
     }
 }
 
+/// `points` as `x, y` pairs
+fn pairs(points: &[Point]) -> Box<[i32]> {
+    points.iter().flat_map(|&Point { x, y }| [x, y]).collect()
+}
+
 #[cfg(test)]
 mod tests {
+    use crate::body::SnakeBody;
+    use crate::heading::Heading;
     use crate::testing::{points, snake, world};
     use crate::world::Direction;
 
@@ -98,22 +97,43 @@ mod tests {
     }
 
     #[test]
-    fn headings() {
+    fn bodies() {
         let world = world(
             9,
             9,
             vec![
                 snake(&[(1, 1), (1, 0), (0, 0)], Direction::South),
-                snake(&[(3, 0), (4, 0)], Direction::West),
+                snake(&[(3, 0)], Direction::West),
             ],
         );
-        let headings = world.headings();
 
-        assert_eq!(headings.len(), 81, "headings has one code per cell");
         assert_eq!(
-            [headings.get(..5), headings.get(9..11)],
-            [Some([2, 3, 0, 4, 4].as_slice()), Some([0, 3].as_slice())],
-            "headings points each tail toward its head, and each head the way it faces"
+            world.bodies(),
+            [
+                SnakeBody {
+                    cells: [1, 1, 1, 0, 0, 0].into(),
+                    heading: Heading::South,
+                    player: true,
+                },
+                SnakeBody {
+                    cells: [3, 0].into(),
+                    heading: Heading::West,
+                    player: false,
+                },
+            ],
+            "bodies lists each snake's cells from head to tail, its heading, and whether it's the player"
+        );
+    }
+
+    #[test]
+    fn food_cells() {
+        let mut world = world(9, 9, vec![]);
+        world.food = points(&[(6, 0), (2, 3)]);
+
+        assert_eq!(
+            world.food_cells(),
+            [6, 0, 2, 3].into(),
+            "food_cells lists each piece of food as an x, y pair"
         );
     }
 }

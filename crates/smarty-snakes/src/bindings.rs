@@ -2,6 +2,7 @@ use rand::SeedableRng;
 use rand::rngs::SmallRng;
 use wasm_bindgen::prelude::*;
 
+use crate::body::SnakeBody;
 use crate::controls::Input;
 use crate::game;
 use crate::world::Size;
@@ -68,13 +69,17 @@ impl Game {
         game.cells()
     }
 
-    ///
-    /// The way a snake goes on from each cell, as one
-    /// [`Heading`](crate::Heading) code per cell, row by row
-    ///
+    /// Each living snake, the player's first while it's alive
     #[must_use]
-    pub fn headings(&self) -> Box<[u8]> {
+    pub fn snakes(&self) -> Vec<SnakeBody> {
         let Self(game) = self;
-        game.headings()
+        game.bodies()
+    }
+
+    /// Where the food is, as `x, y` pairs
+    #[must_use]
+    pub fn food(&self) -> Box<[i32]> {
+        let Self(game) = self;
+        game.food()
     }
 }

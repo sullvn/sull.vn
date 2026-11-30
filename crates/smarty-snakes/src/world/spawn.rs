@@ -86,7 +86,7 @@ fn each_heading(head: Point) -> [(Point, Direction); 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{self, SnakeCells, points, seeded, snake, snake_cells};
+    use crate::testing::{self, SnakeCells, points, seeded, snake};
 
     #[test]
     fn respawn() {
@@ -96,7 +96,7 @@ mod tests {
         let behind = spawned.heading.opposite();
 
         assert_eq!(
-            snake_cells(&world, 0),
+            world.snake_cells(0),
             [0, 1, 2].map(|steps| spawned.head.step(behind, steps)),
             "respawn spawns a snake 3 cells long, with its tail straight behind"
         );

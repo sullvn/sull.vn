@@ -1,9 +1,8 @@
 /**
- * Lines telling the player how to get the game moving, for each way of
- * playing
+ * What to tell the player to get the game moving, for each way of playing
  *
- * The first line says what to do. Before the first move, a second line says
- * how to turn, unless the first already did.
+ * Before the first move, a hint says how to turn, unless the action already
+ * did.
  *
  */
 export function instructions({ played, focused }: Progress): Instructions {
@@ -11,11 +10,11 @@ export function instructions({ played, focused }: Progress): Instructions {
   const mouse = focused ? `Press an arrow key to ${verb}` : `Click here to ${verb}`
   const touch = `Tap here to ${verb}`
 
-  if (played) return { mouse: [mouse], touch: [touch] }
+  if (played) return { mouse: { action: mouse }, touch: { action: touch } }
 
   return {
-    mouse: focused ? [mouse] : [mouse, 'Use arrow keys to turn'],
-    touch: [touch, 'Tap left or right to turn'],
+    mouse: focused ? { action: mouse } : { action: mouse, hint: 'Use arrow keys to turn' },
+    touch: { action: touch, hint: 'Tap left or right to turn' },
   }
 }
 
@@ -35,9 +34,17 @@ export interface Progress {
 }
 
 /**
- * Lines for players with a mouse and keyboard, and for touch screens
+ * Instructions for players with a mouse and keyboard, and for touch screens
  */
 export interface Instructions {
-  mouse: string[]
-  touch: string[]
+  mouse: Instruction
+  touch: Instruction
+}
+
+/**
+ * What to do now, and maybe a reminder of how to turn
+ */
+export interface Instruction {
+  action: string
+  hint?: string
 }

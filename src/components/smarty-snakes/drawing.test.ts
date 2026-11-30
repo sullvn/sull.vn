@@ -1,21 +1,10 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert'
-import { cellPath, type Snakes, snakeCorners } from './drawing.ts'
+import { cellPath, centers, drawSnake, snakeCorners } from './drawing.ts'
 
 describe('snakeCorners', () => {
-  //
-  // A player on a 3 by 2 board, turning from east to south:
-  //
-  // tail end → tail → (turns)
-  //                   head
-  //
-  const snakes: Snakes = {
-    cells: new Uint8Array([2, 2, 2, 0, 0, 3]),
-    headings: new Uint8Array([2, 2, 3, 0, 0, 3]),
-  }
-
   it('rounds the back of a tail end fully', () => {
-    assert.deepStrictEqual(snakeCorners(snakes, 3, 0), {
+    assert.deepStrictEqual(snakeCorners('East', undefined, false), {
       northWest: 0.5,
       northEast: 0,
       southEast: 0,
@@ -24,7 +13,7 @@ describe('snakeCorners', () => {
   })
 
   it('leaves a straight piece of tail square', () => {
-    assert.deepStrictEqual(snakeCorners(snakes, 3, 1), {
+    assert.deepStrictEqual(snakeCorners('East', 'West', false), {
       northWest: 0,
       northEast: 0,
       southEast: 0,
@@ -33,7 +22,7 @@ describe('snakeCorners', () => {
   })
 
   it('rounds the outside of a turn partly', () => {
-    assert.deepStrictEqual(snakeCorners(snakes, 3, 2), {
+    assert.deepStrictEqual(snakeCorners('South', 'West', false), {
       northWest: 0,
       northEast: 0.3,
       southEast: 0,
@@ -42,7 +31,7 @@ describe('snakeCorners', () => {
   })
 
   it('rounds the front of a head fully', () => {
-    assert.deepStrictEqual(snakeCorners(snakes, 3, 5), {
+    assert.deepStrictEqual(snakeCorners('South', 'North', true), {
       northWest: 0,
       northEast: 0,
       southEast: 0.5,
@@ -51,30 +40,55 @@ describe('snakeCorners', () => {
   })
 
   it('rounds a head with no tail into a circle', () => {
-    const lone: Snakes = { cells: new Uint8Array([5]), headings: new Uint8Array([1]) }
-
-    assert.deepStrictEqual(snakeCorners(lone, 1, 0), {
+    assert.deepStrictEqual(snakeCorners('North', undefined, true), {
       northWest: 0.5,
       northEast: 0.5,
       southEast: 0.5,
       southWest: 0.5,
     })
   })
+})
 
-  it("ignores another snake's head pointing at a tail end", () => {
-    const facing: Snakes = {
-      cells: new Uint8Array([5, 4, 3]),
-      headings: new Uint8Array([4, 4, 4]),
-    }
+describe('drawSnake', () => {
+  //
+  // A snake on a 3 by 2 board, turning from east to south:
+  //
+  // tail end → tail → (turns)
+  //                   head
+  //
+  const drawn = drawSnake({
+    cells: new Int32Array([2, 1, 2, 0, 1, 0, 0, 0]),
+    heading: 'South',
+    player: true,
+  })
 
-    assert.strictEqual(snakeCorners(facing, 3, 1).northEast, 0.5)
+  it('draws each cell, from head to tail, facing the way the snake goes', () => {
+    assert.deepStrictEqual(drawn.pieces, [
+      cellPath({ x: 2, y: 1 }, snakeCorners('South', 'North', true)),
+      cellPath({ x: 2, y: 0 }, snakeCorners('South', 'West', false)),
+      cellPath({ x: 1, y: 0 }, snakeCorners('East', 'West', false)),
+      cellPath({ x: 0, y: 0 }, snakeCorners('East', undefined, false)),
+    ])
+  })
+
+  it('turns the eyes to face the heading, on the head', () => {
+    assert.strictEqual(drawn.eyeTransform, 'rotate(90 2.5 1.5) translate(2.6 1.5)')
+  })
+})
+
+describe('centers', () => {
+  it('finds the middle of each cell', () => {
+    assert.deepStrictEqual(centers(new Int32Array([1, 2, 0, 0])), [
+      { x: 1.5, y: 2.5 },
+      { x: 0.5, y: 0.5 },
+    ])
   })
 })
 
 describe('cellPath', () => {
   it('traces a square cell clockwise from its top-left corner', () => {
     assert.strictEqual(
-      cellPath(1, 2, { northWest: 0, northEast: 0, southEast: 0, southWest: 0 }),
+      cellPath({ x: 1, y: 2 }, { northWest: 0, northEast: 0, southEast: 0, southWest: 0 }),
       'M 1 2 H 2 A 0 0 0 0 1 2 2 V 3 A 0 0 0 0 1 2 3 H 1 A 0 0 0 0 1 1 3 V 2 A 0 0 0 0 1 1 2 Z',
     )
   })

@@ -33,8 +33,8 @@ pub enum Input {
     /// A tap on the right half of the board
     TapRight = 6,
 
-    /// A click to start, which sets a parked snake off straight
-    Go = 7,
+    /// A click on the board, which sets a parked snake off straight
+    Click = 7,
 }
 
 ///
@@ -62,7 +62,7 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
 pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     match input {
         Input::None => None,
-        Input::TapLeft | Input::TapRight | Input::Go => Some(Turn::Straight),
+        Input::TapLeft | Input::TapRight | Input::Click => Some(Turn::Straight),
         _ => Some(steer(input, heading)),
     }
 }
@@ -74,7 +74,7 @@ fn arrow_turn(input: Input, heading: Direction) -> Option<Turn> {
         Input::Right => Direction::East,
         Input::Down => Direction::South,
         Input::Left => Direction::West,
-        Input::None | Input::TapLeft | Input::TapRight | Input::Go => return None,
+        Input::None | Input::TapLeft | Input::TapRight | Input::Click => return None,
     };
 
     heading.turn_to(direction)
@@ -138,6 +138,6 @@ mod tests {
         Input::Left,
         Input::TapLeft,
         Input::TapRight,
-        Input::Go,
+        Input::Click,
     ];
 }

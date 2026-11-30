@@ -1,5 +1,5 @@
-import { Game, Input } from '#rust/smarty-snakes'
-import type { FromWorker, ToWorker } from './messages.ts'
+import { Game, Heading, Input, type SnakeBody } from '#rust/smarty-snakes'
+import type { Direction, FromWorker, Snake, ToWorker } from './messages.ts'
 
 /**
  * Milliseconds between moves, for eight moves a second
@@ -13,7 +13,7 @@ let timer: ReturnType<typeof setInterval> | undefined
 
 addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
   switch (data.type) {
-    case 'start':
+    case 'create':
       game = new Game(data.width, data.height)
       sendFrame(game)
       break
@@ -62,7 +62,22 @@ function stopClock(): void {
 }
 
 function sendFrame(game: Game): void {
-  send({ type: 'frame', cells: game.cells(), headings: game.headings(), parked: game.parked })
+  send({
+    type: 'frame',
+    snakes: game.snakes().map(toSnake),
+    food: game.food(),
+    parked: game.parked,
+  })
+}
+
+/**
+ * The snake as plain data the page can receive, freeing its WASM memory
+ */
+function toSnake(body: SnakeBody): Snake {
+  const { cells, heading, player } = body
+  body.free()
+
+  return { cells, heading: Heading[heading] as Direction, player }
 }
 
 function send(message: FromWorker): void {

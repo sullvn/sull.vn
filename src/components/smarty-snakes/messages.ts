@@ -1,9 +1,9 @@
-import type { Cell, Heading, Input } from '#rust/smarty-snakes'
+import type { Heading, Input, SnakeBody } from '#rust/smarty-snakes'
 
 /**
  * Messages the page sends the game worker
  */
-export type ToWorker = Start | Play | Pause | Press
+export type ToWorker = Create | Play | Pause | Press
 
 /**
  * Messages the game worker sends the page
@@ -11,10 +11,10 @@ export type ToWorker = Start | Play | Pause | Press
 export type FromWorker = Ready | Frame
 
 /**
- * Starts a game on a board `width` by `height` cells
+ * Creates a game on a board `width` by `height` cells
  */
-export interface Start {
-  type: 'start'
+export interface Create {
+  type: 'create'
   width: number
   height: number
 }
@@ -56,59 +56,27 @@ export interface Ready {
 }
 
 /**
- * The board after a move, row by row
+ * The board after a move
  *
- * `cells` holds a `Cell` code per cell, and `headings` a `Heading` code.
- * `parked` is whether the player waits to be woken.
+ * `food` holds an `x, y` pair per piece of food. `parked` is whether the
+ * player waits to be woken.
  *
  */
 export interface Frame {
   type: 'frame'
-  cells: Uint8Array
-  headings: Uint8Array
+  snakes: Snake[]
+  food: Int32Array
   parked: boolean
 }
 
 /**
- * Names for each `Cell` code, in code order
- *
- * They double as CSS classes. The type ties each name to its code, so
- * renaming or reordering a `Cell` in the crate fails to compile here.
- *
+ * A living snake, with its heading by name for the same reason as `Press`
  */
-export const cellNames = [
-  'empty',
-  'food',
-  'player-tail',
-  'player-head',
-  'bot-tail',
-  'bot-head',
-] as const satisfies CodeNames<typeof Cell>
-
-/**
- * Names for each `Heading` code, in code order, tied to the crate like `cellNames`
- */
-export const headingNames = ['none', 'north', 'east', 'south', 'west'] as const satisfies CodeNames<
-  typeof Heading
->
-
-/**
- * A heading's name in `headingNames`
- */
-export type HeadingName = (typeof headingNames)[number]
-
-/**
- * Each code of a crate's enum paired with its name in kebab case
- */
-type CodeNames<Enum> = {
-  readonly [Name in keyof Enum & string as Enum[Name] & number]: KebabCase<Name>
+export interface Snake extends Pick<SnakeBody, 'cells' | 'player'> {
+  heading: Direction
 }
 
 /**
- * `PlayerTail` as `player-tail`
+ * The way a snake's head faces, by its name in `Heading`
  */
-type KebabCase<Name extends string> = Name extends `${infer First}${infer Rest}`
-  ? Rest extends Uncapitalize<Rest>
-    ? `${Lowercase<First>}${KebabCase<Rest>}`
-    : `${Lowercase<First>}-${KebabCase<Rest>}`
-  : Name
+export type Direction = keyof typeof Heading

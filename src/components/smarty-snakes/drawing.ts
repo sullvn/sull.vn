@@ -1,4 +1,4 @@
-import { cellNames, type Frame, type HeadingName, headingNames } from './messages.ts'
+import type { Direction, Snake } from './messages.ts'
 
 /**
  * Radius of food, of heads and tail ends, and of the board's corners, in cells
@@ -7,31 +7,6 @@ import { cellNames, type Frame, type HeadingName, headingNames } from './message
  *
  */
 export const radius = 0.5
-
-/**
- * The parts of a frame that show where snakes are
- */
-export type Snakes = Pick<Frame, 'cells' | 'headings'>
-
-/**
- * A heading on the board, rather than none
- */
-export type Direction = Exclude<HeadingName, 'none'>
-
-/**
- * How far each corner of a cell is rounded, in cells
- */
-export type Corners = Record<Corner, number>
-
-/**
- * Degrees to turn something drawn facing east so it faces each way
- */
-export const angles: Record<Direction, number> = {
-  north: 270,
-  east: 0,
-  south: 90,
-  west: 180,
-}
 
 /**
  * Eyes on a head facing east, measured in cells from the cell's center
@@ -48,23 +23,67 @@ export const eyes = {
 }
 
 /**
- * Rounding for the snake on cell `index`
+ * A spot on the board, in cells, with `y` growing downward like its rows
+ */
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * How far each corner of a cell is rounded, in cells
+ */
+export type Corners = Record<Corner, number>
+
+/**
+ * What to draw for a snake: a path per cell from head to tail, and a
+ * transform that puts eyes on its head
  *
- * Heads round fully at the front, and tail ends at the back. A tail that
+ */
+export interface DrawnSnake {
+  pieces: string[]
+  eyeTransform: string | undefined
+}
+
+/**
+ * The shapes that draw `snake`
+ */
+export function drawSnake({ cells, heading }: Snake): DrawnSnake {
+  const points = toPoints(cells)
+
+  return {
+    pieces: points.map((point, index) =>
+      piecePath(point, points[index - 1], points[index + 1], heading),
+    ),
+    eyeTransform: points[0] && eyeTransform(points[0], heading),
+  }
+}
+
+/**
+ * The center of each cell in `pairs`, which holds an `x, y` pair per cell
+ */
+export function centers(pairs: Int32Array): Point[] {
+  return toPoints(pairs).map(center)
+}
+
+/**
+ * Rounding for a piece of snake going on `front` and coming from `back`
+ *
+ * Heads round fully at the front, and tail ends at the back. A piece that
  * turns rounds the outside of its turn, partly.
  *
  */
-export function snakeCorners(snakes: Snakes, width: number, index: number): Corners {
-  const front = direction(snakes, index)
-  if (!front) return { ...square }
-
+export function snakeCorners(
+  front: Direction,
+  back: Direction | undefined,
+  head: boolean,
+): Corners {
   const corners = { ...square }
   const round = (corner: Corner, by: number) => {
     corners[corner] = Math.max(corners[corner], by)
   }
-  const back = behind(snakes, width, index)
 
-  if (part(snakes, index) === 'head') {
+  if (head) {
     for (const corner of sides[front]) round(corner, radius)
   }
   if (!back) {
@@ -77,9 +96,9 @@ export function snakeCorners(snakes: Snakes, width: number, index: number): Corn
 }
 
 /**
- * A path for cell (`x`, `y`) with its corners rounded
+ * A path for the cell at `point` with its corners rounded
  */
-export function cellPath(x: number, y: number, corners: Corners): string {
+export function cellPath({ x, y }: Point, corners: Corners): string {
   const { northWest, northEast, southEast, southWest } = corners
   const arc = (by: number, toX: number, toY: number) => `A ${by} ${by} 0 0 1 ${toX} ${toY}`
 
@@ -114,54 +133,62 @@ const turnRadius = 0.3
 const square: Corners = { northWest: 0, northEast: 0, southEast: 0, southWest: 0 }
 
 /**
+ * Degrees to turn something drawn facing east so it faces each way
+ */
+const angles: Record<Direction, number> = {
+  North: 270,
+  East: 0,
+  South: 90,
+  West: 180,
+}
+
+/**
  * The corners at each end of each side of a cell
  */
 const sides: Record<Direction, readonly [Corner, Corner]> = {
-  north: ['northWest', 'northEast'],
-  east: ['northEast', 'southEast'],
-  south: ['southEast', 'southWest'],
-  west: ['southWest', 'northWest'],
+  North: ['northWest', 'northEast'],
+  East: ['northEast', 'southEast'],
+  South: ['southEast', 'southWest'],
+  West: ['southWest', 'northWest'],
 }
 
 const opposite: Record<Direction, Direction> = {
-  north: 'south',
-  east: 'west',
-  south: 'north',
-  west: 'east',
+  North: 'South',
+  East: 'West',
+  South: 'North',
+  West: 'East',
 }
 
 /**
- * One step each way, with `y` growing downward like the board's rows
+ * The path for a piece of snake at `point`, between the pieces `ahead` of it
+ * and `behind` it, on a snake facing `heading`
+ *
  */
-const steps: Record<Direction, readonly [number, number]> = {
-  north: [0, -1],
-  east: [1, 0],
-  south: [0, 1],
-  west: [-1, 0],
+function piecePath(
+  point: Point,
+  ahead: Point | undefined,
+  behind: Point | undefined,
+  heading: Direction,
+): string {
+  const front = ahead ? way(point, ahead) : heading
+  const back = behind && way(point, behind)
+
+  return cellPath(point, snakeCorners(front, back, !ahead))
 }
 
 /**
- * The way to the previous cell of the snake on cell `index`, if it has one
- *
- * That's the piece of tail pointing at this cell. Only a tail counts, as a
- * head pointing here is another snake about to run into it.
- *
+ * Turns and moves eyes drawn facing east onto a head at `point`
  */
-function behind(snakes: Snakes, width: number, index: number): Direction | undefined {
-  return (Object.keys(steps) as Direction[]).find((way) => {
-    const next = neighbor(snakes, width, index, way)
+function eyeTransform(point: Point, heading: Direction): string {
+  const { x, y } = center(point)
 
-    return (
-      next !== undefined &&
-      part(snakes, next) === 'tail' &&
-      direction(snakes, next) === opposite[way]
-    )
-  })
+  return `rotate(${angles[heading]} ${x} ${y}) translate(${x + eyes.ahead} ${y})`
 }
 
 /**
  * The corner on the outside of a turn, where the sides a snake doesn't pass
  * through meet
+ *
  */
 function outside(front: Direction, back: Direction): Corner {
   const [first, second] = sides[opposite[front]]
@@ -170,37 +197,24 @@ function outside(front: Direction, back: Direction): Corner {
 }
 
 /**
- * The cell one step `way` from cell `index`, unless that's off the board
+ * The way from `from` to the cell next to it, `to`
  */
-function neighbor(
-  snakes: Snakes,
-  width: number,
-  index: number,
-  way: Direction,
-): number | undefined {
-  const [dx, dy] = steps[way]
-  const x = (index % width) + dx
-  const next = index + dy * width + dx
+function way(from: Point, to: Point): Direction {
+  if (to.x > from.x) return 'East'
+  if (to.x < from.x) return 'West'
+  return to.y < from.y ? 'North' : 'South'
+}
 
-  return x >= 0 && x < width && next >= 0 && next < snakes.cells.length ? next : undefined
+function center({ x, y }: Point): Point {
+  return { x: x + 0.5, y: y + 0.5 }
 }
 
 /**
- * Whether cell `index` holds a snake's head or a piece of its tail
+ * Points from `x, y` pairs
  */
-function part(snakes: Snakes, index: number): 'head' | 'tail' | undefined {
-  const name = cellNames[snakes.cells[index] ?? 0]
-
-  if (name?.endsWith('-head')) return 'head'
-  if (name?.endsWith('-tail')) return 'tail'
-  return undefined
-}
-
-/**
- * The way the snake on cell `index` goes on, if a snake is there
- */
-function direction(snakes: Snakes, index: number): Direction | undefined {
-  const heading = headingNames[snakes.headings[index] ?? 0]
-
-  return heading === 'none' ? undefined : heading
+function toPoints(pairs: Int32Array): Point[] {
+  return Array.from({ length: pairs.length / 2 }, (_, index) => ({
+    x: pairs[2 * index] ?? 0,
+    y: pairs[2 * index + 1] ?? 0,
+  }))
 }

@@ -92,22 +92,6 @@ pub(crate) fn world(width: u16, height: u16, snakes: Vec<SnakeCells>) -> World {
     world
 }
 
-/// The cells of snake `index`, from head to tail
-pub(crate) fn snake_cells(world: &World, index: usize) -> Vec<Point> {
-    let snake = world.snake(index).unwrap();
-    let mut cells = Vec::new();
-    let mut point = snake.tail_end;
-    while let Some(tail) = world.tail(point) {
-        cells.push(point);
-        point = point.step(tail.toward_head, 1);
-    }
-    assert_eq!(point, snake.head, "a snake's tail leads to its head");
-    cells.push(point);
-    cells.reverse();
-
-    cells
-}
-
 /// The direction from `from` to the cell next to it, `to`
 fn toward(from: Point, to: Point) -> Direction {
     Direction::ALL
