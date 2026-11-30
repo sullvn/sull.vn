@@ -108,6 +108,9 @@
       return
     }
 
+    // Arrows with a modifier are the browser's shortcuts, such as Back
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+
     const input = arrows[event.key]
     if (!input) return
 
