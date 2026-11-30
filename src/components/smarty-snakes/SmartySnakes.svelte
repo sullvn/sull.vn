@@ -28,8 +28,8 @@
   let played = $state(false)
 
   /**
-   * Whether a press went out while the player was parked, and the frame
-   * showing whether it woke them hasn't come back yet
+   * Whether a press went out while the player was parked, and the move it
+   * plays hasn't come back yet
    *
    * Hiding the instructions meanwhile keeps them from flashing new wording as
    * the game starts.
