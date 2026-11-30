@@ -219,19 +219,18 @@
       {/each}
 
       {#each frame.bodies as body}
-        {@const { pieces, eyeTransform } = drawSnake(body)}
+        {@const { head, tail, eyeTransform } = drawSnake(body)}
         <g class={['snake', body.player ? 'player' : 'bot']}>
-          {#each pieces as piece, index}
-            <path class:head={index === 0} d={piece} />
+          <path class="head" d={head} />
+          {#each tail as piece}
+            <path d={piece} />
           {/each}
-          {#if eyeTransform}
-            <g transform={eyeTransform}>
-              {#each [-1, 1] as side}
-                <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
-                <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
-              {/each}
-            </g>
-          {/if}
+          <g transform={eyeTransform}>
+            {#each [-1, 1] as side}
+              <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
+              <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
+            {/each}
+          </g>
         </g>
       {/each}
     </svg>

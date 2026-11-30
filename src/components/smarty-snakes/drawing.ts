@@ -5,24 +5,27 @@ import type { SnakeBody } from './messages.ts'
  * The shapes that draw a snake
  */
 export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
-  const points = toPoints(cells)
+  const [head, ...tail] = toPoints(cells)
+  if (!head) throw new Error('A living snake has at least one cell')
 
   return {
-    pieces: points.map((point, index) =>
-      piecePath(point, points[index - 1], points[index + 1], heading),
+    head: piecePath(head, undefined, tail[0], heading),
+    tail: tail.map((point, index) =>
+      piecePath(point, tail[index - 1] ?? head, tail[index + 1], heading),
     ),
-    eyeTransform: points[0] && eyeTransform(points[0], heading),
+    eyeTransform: eyeTransform(head, heading),
   }
 }
 
 /**
- * What to draw for a snake: a path per cell from head to tail, and a
- * transform that puts eyes on its head
+ * What to draw for a snake: a path for its head, one per cell of its tail
+ * from the neck back, and a transform that puts eyes on its head
  *
  */
 export interface DrawnSnake {
-  pieces: string[]
-  eyeTransform: string | undefined
+  head: string
+  tail: string[]
+  eyeTransform: string
 }
 
 /**

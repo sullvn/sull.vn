@@ -62,9 +62,12 @@ describe('drawSnake', () => {
     player: true,
   })
 
-  it('draws each cell, from head to tail, facing the way the snake goes', () => {
-    assert.deepStrictEqual(drawn.pieces, [
-      cellPath({ x: 2, y: 1 }, snakeCorners('South', 'North', true)),
+  it('draws the head facing its heading', () => {
+    assert.strictEqual(drawn.head, cellPath({ x: 2, y: 1 }, snakeCorners('South', 'North', true)))
+  })
+
+  it('draws each cell of the tail, from the neck back, facing the way the snake goes', () => {
+    assert.deepStrictEqual(drawn.tail, [
       cellPath({ x: 2, y: 0 }, snakeCorners('South', 'West', false)),
       cellPath({ x: 1, y: 0 }, snakeCorners('East', 'West', false)),
       cellPath({ x: 0, y: 0 }, snakeCorners('East', undefined, false)),
