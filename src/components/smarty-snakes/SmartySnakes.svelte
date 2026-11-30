@@ -308,7 +308,6 @@
   }
 
   svg {
-    display: block;
     inline-size: 100%;
     transition: filter 0.2s;
   }

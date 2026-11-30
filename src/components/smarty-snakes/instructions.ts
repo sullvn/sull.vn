@@ -1,8 +1,8 @@
 /**
  * What to tell the player to get the game moving, for each way of playing
  *
- * Before the first move, a hint says how to turn, unless the action already
- * did.
+ * Until the player first presses anything, a hint says how to turn, unless
+ * the action already did.
  *
  */
 export function instructions({ played, focused }: Progress): Instructions {
@@ -23,7 +23,7 @@ export function instructions({ played, focused }: Progress): Instructions {
  */
 export interface Progress {
   /**
-   * Whether they've moved yet
+   * Whether they've pressed anything yet
    */
   played: boolean
 
