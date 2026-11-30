@@ -144,9 +144,10 @@
    * Taps anywhere on the screen turn toward their side of it, while the game
    * moves
    *
-   * A stopped game starts again only from a tap on the board, so stray taps
-   * can't wake it. A touch that scrolls the page ends without a `pointerup`,
-   * so swipes don't steer.
+   * A stopped game ignores them: while paused, one would steer the first move
+   * after resuming, and a parked snake wakes only from a tap on the board, as
+   * its click. A touch that scrolls the page ends without a `pointerup`, so
+   * swipes don't steer.
    *
    */
   function steer(event: PointerEvent): void {

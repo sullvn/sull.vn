@@ -21,7 +21,7 @@ addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
     case 'press':
       pending = Input[data.input]
 
-      // A parked game has no clock running, so the press plays its move now
+      // A parked game has no clock running, so a press that wakes it plays its move now
       if (game?.parked) tick()
       break
   }

@@ -63,8 +63,9 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
 /// Any arrow wakes it, so the player never wonders
 /// which one to press. The arrow behind it can't
 /// reverse, so like a click it sets off straight.
-/// Taps only steer a moving snake, so stray taps can't
-/// wake it.
+/// Taps only steer a moving snake, as one meant to
+/// steer can land just after the player dies, and
+/// shouldn't set the respawned snake off.
 ///
 pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     match input {

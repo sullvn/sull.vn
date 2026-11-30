@@ -94,7 +94,7 @@ impl<R: Rng> Game<R> {
         Some(turn)
     }
 
-    /// Respawns the player, parked until they next steer
+    /// Respawns the player, parked until an input wakes them
     fn revive_player(&mut self) {
         self.world.respawn(PLAYER, &mut self.rng);
         self.parked = true;
