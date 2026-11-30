@@ -74,7 +74,11 @@ export function centers(pairs: Int32Array): Point[] {
  * turns rounds the outside of its turn, partly.
  *
  */
-export function snakeCorners(front: Heading, back: Heading | undefined, head: boolean): Corners {
+export function snakeCorners(
+  front: Direction,
+  back: Direction | undefined,
+  head: boolean,
+): Corners {
   const corners = { ...square }
   const round = (corner: Corner, by: number) => {
     corners[corner] = Math.max(corners[corner], by)
@@ -114,6 +118,11 @@ export function cellPath({ x, y }: Point, corners: Corners): string {
 }
 
 /**
+ * A way across the board, such as from one cell to the next
+ */
+type Direction = Heading
+
+/**
  * A corner of a cell, named like a map
  */
 type Corner = 'northWest' | 'northEast' | 'southEast' | 'southWest'
@@ -132,7 +141,7 @@ const square: Corners = { northWest: 0, northEast: 0, southEast: 0, southWest: 0
 /**
  * Degrees to turn something drawn facing east so it faces each way
  */
-const angles: Record<Heading, number> = {
+const angles: Record<Direction, number> = {
   North: 270,
   East: 0,
   South: 90,
@@ -142,14 +151,14 @@ const angles: Record<Heading, number> = {
 /**
  * The corners at each end of each side of a cell
  */
-const sides: Record<Heading, readonly [Corner, Corner]> = {
+const sides: Record<Direction, readonly [Corner, Corner]> = {
   North: ['northWest', 'northEast'],
   East: ['northEast', 'southEast'],
   South: ['southEast', 'southWest'],
   West: ['southWest', 'northWest'],
 }
 
-const opposite: Record<Heading, Heading> = {
+const opposite: Record<Direction, Direction> = {
   North: 'South',
   East: 'West',
   South: 'North',
@@ -187,7 +196,7 @@ function eyeTransform(point: Point, heading: Heading): string {
  * through meet
  *
  */
-function outside(front: Heading, back: Heading): Corner {
+function outside(front: Direction, back: Direction): Corner {
   const [first, second] = sides[opposite[front]]
 
   return sides[opposite[back]].includes(first) ? first : second
@@ -196,7 +205,7 @@ function outside(front: Heading, back: Heading): Corner {
 /**
  * The way from `from` to the cell next to it, `to`
  */
-function way(from: Point, to: Point): Heading {
+function way(from: Point, to: Point): Direction {
   if (to.x > from.x) return 'East'
   if (to.x < from.x) return 'West'
   return to.y < from.y ? 'North' : 'South'

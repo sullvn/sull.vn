@@ -22,8 +22,8 @@
   const id = $props.id()
   let board: HTMLButtonElement
   let worker: Worker | undefined
-  let size = $state<BoardSize>()
-  let frame = $state<Frame>()
+  let size = $state.raw<BoardSize>()
+  let frame = $state.raw<Frame>()
 
   /**
    * Whether the board has focus, which is when the game plays
@@ -56,6 +56,8 @@
    *
    */
   const stopped = $derived(!focused || ((frame?.parked ?? true) && !waking))
+
+  const grassPath = $derived(size && grass(size.width, size.height))
 
   onMount(() => {
     const measured = boardSize(board.clientWidth, innerHeight * maxViewportHeight)
@@ -207,7 +209,7 @@
 >
   {#if size && frame}
     <svg viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
-      <path class="grass" d={grass(size.width, size.height)} />
+      <path class="grass" d={grassPath} />
 
       {#each centers(frame.food) as { x, y }}
         <circle class="food" cx={x} cy={y} r={radius} />

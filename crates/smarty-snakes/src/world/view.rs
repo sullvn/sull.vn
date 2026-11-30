@@ -2,11 +2,11 @@ use super::{PLAYER, Point, World};
 use crate::body::SnakeBody;
 
 impl World {
-    /// Each living snake, the player's first while it's alive
-    pub(crate) fn bodies(&self) -> Vec<SnakeBody> {
+    /// Each living snake
+    pub(crate) fn bodies(&self) -> Box<[SnakeBody]> {
         self.living_indexed()
             .map(|(index, snake)| SnakeBody {
-                cells: pairs(&self.snake_cells(index)),
+                cells: pairs(self.snake_cells(snake)),
                 heading: snake.heading.into(),
                 player: index == PLAYER,
             })
@@ -15,13 +15,16 @@ impl World {
 
     /// Where the food is, as `x, y` pairs
     pub(crate) fn food_pairs(&self) -> Box<[i32]> {
-        pairs(&self.food)
+        pairs(self.food.iter().copied())
     }
 }
 
 /// `points` as `x, y` pairs
-fn pairs(points: &[Point]) -> Box<[i32]> {
-    points.iter().flat_map(|&Point { x, y }| [x, y]).collect()
+fn pairs(points: impl IntoIterator<Item = Point>) -> Box<[i32]> {
+    points
+        .into_iter()
+        .flat_map(|Point { x, y }| [x, y])
+        .collect()
 }
 
 #[cfg(test)]
@@ -43,7 +46,7 @@ mod tests {
         );
 
         assert_eq!(
-            world.bodies(),
+            *world.bodies(),
             [
                 SnakeBody {
                     cells: [1, 1, 1, 0, 0, 0].into(),

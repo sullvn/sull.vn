@@ -61,7 +61,7 @@ mod tests {
         assert_eq!(
             (
                 world.snake(0).map(|snake| snake.heading),
-                world.snake_cells(0)
+                world.snake_cells(world.snake(0).unwrap())
             ),
             (Some(Direction::North), points(&[(5, 4), (5, 5), (4, 5)])),
             "step turns the head, and the tail follows"
@@ -167,7 +167,7 @@ mod tests {
         step(&mut world, &[Turn::Straight]);
 
         assert_eq!(
-            world.snake_cells(0),
+            world.snake_cells(world.snake(0).unwrap()),
             points(&[(6, 5), (5, 5), (4, 5)]),
             "step grows a snake that eats"
         );

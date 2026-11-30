@@ -1,4 +1,4 @@
-import type { Heading, Input } from '#rust/smarty-snakes'
+import type * as Wasm from '#rust/smarty-snakes'
 
 /**
  * Messages the page sends the game worker
@@ -41,7 +41,7 @@ export interface Pause {
  */
 export interface Press {
   type: 'press'
-  input: keyof typeof Input
+  input: keyof typeof Wasm.Input
 }
 
 /**
@@ -70,13 +70,6 @@ export interface Frame {
 }
 
 /**
- * A living snake
- *
- * `cells` holds an `x, y` pair per cell, from head to tail.
- *
+ * A living snake, copied out of the game's WASM memory
  */
-export interface SnakeBody {
-  cells: Int32Array
-  heading: Heading
-  player: boolean
-}
+export type SnakeBody = Pick<Wasm.SnakeBody, 'cells' | 'heading' | 'player'>

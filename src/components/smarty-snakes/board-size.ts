@@ -33,5 +33,10 @@ const minWidth = 24
 
 /**
  * Fewest rows, so a snake has room to spawn away from the walls
+ *
+ * The game's own minimum is `Size::MIN_SIDE` in the crate, kept here too so
+ * the page needn't load the game's WASM. This must be at least that, or the
+ * game can't start.
+ *
  */
 const minHeight = 9

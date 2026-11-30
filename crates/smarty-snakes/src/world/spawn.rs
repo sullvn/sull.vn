@@ -96,7 +96,7 @@ mod tests {
         let behind = spawned.heading.opposite();
 
         assert_eq!(
-            world.snake_cells(0),
+            world.snake_cells(world.snake(0).unwrap()),
             [0, 1, 2].map(|steps| spawned.head.step(behind, steps)),
             "respawn spawns a snake 3 cells long, with its tail straight behind"
         );

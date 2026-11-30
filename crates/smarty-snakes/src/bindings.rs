@@ -62,9 +62,9 @@ impl Game {
         game.parked()
     }
 
-    /// Each living snake, the player's first while it's alive
+    /// Each living snake
     #[must_use]
-    pub fn bodies(&self) -> Vec<SnakeBody> {
+    pub fn bodies(&self) -> Box<[SnakeBody]> {
         let Self(game) = self;
         game.world().bodies()
     }
