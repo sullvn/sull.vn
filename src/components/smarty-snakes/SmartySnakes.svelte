@@ -56,9 +56,6 @@
       switch (data.type) {
         case 'ready':
           send({ type: 'create', ...measured })
-
-          // The board may have taken focus while the game loaded
-          if (focused) send({ type: 'play' })
           break
         case 'frame':
           frame = data
