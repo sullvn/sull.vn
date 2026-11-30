@@ -256,11 +256,23 @@
 <style>
   button {
     /*
-     * A lawn, darker than the purple player and lighter than the black bots,
-     * so every snake stands out in either color scheme, with tufts of lighter
-     * grass on it
+     * The game's own colors, apart from the site's: a temple of carved jade,
+     * where the player is gold leaf among stone serpents, chasing rubies.
+     *
+     * The player is the most saturated color and stands furthest from the
+     * field in lightness. Bots are muted and sit near the field, so they read
+     * clearly but never outshine the player. `--tint` is what tails pale
+     * toward, and `--glow` lights the player and food in their own colors.
      */
-    --field: oklch(from var(--green) 0.4 0.09 calc(h + 15));
+    --field: oklch(0.3 0.05 165);
+    --grass: oklch(0.35 0.06 165);
+    --player: oklch(0.86 0.16 88);
+    --bot: oklch(0.46 0.03 165);
+    --food: oklch(0.6 0.22 20);
+    --panel: oklch(0.18 0.03 165);
+    --ink: oklch(0.95 0.06 88);
+    --tint: var(--white);
+    --glow: drop-shadow(0 0 0.15rem currentColor);
 
     display: grid;
     container-type: inline-size;
@@ -269,7 +281,7 @@
     border: none;
     overflow: hidden;
     font: inherit;
-    color: var(--white);
+    color: var(--ink);
     background: var(--field);
     touch-action: manipulation;
 
@@ -304,7 +316,7 @@
     padding: 1em 1.5em;
     border-radius: calc(var(--radius) * 100cqi / var(--columns));
     text-align: center;
-    background: var(--black);
+    background: var(--panel);
   }
 
   .mouse,
@@ -317,7 +329,7 @@
   /* How to turn is a reminder, quieter than what to do now */
   .mouse > :nth-child(2),
   .touch > :nth-child(2) {
-    color: color-mix(in oklab, var(--white) 70%, var(--black));
+    color: color-mix(in oklab, var(--ink) 70%, var(--panel));
   }
 
   .touch {
@@ -336,7 +348,7 @@
 
   .grass {
     fill: none;
-    stroke: color-mix(in oklab, var(--green) 30%, var(--field));
+    stroke: var(--grass);
     stroke-width: 0.06;
     stroke-linecap: round;
   }
@@ -353,23 +365,30 @@
    * pale toward white, as mixing toward the field muddies them.
    */
   .player-tail {
-    color: color-mix(in oklab, var(--purple) 93%, var(--white));
+    color: color-mix(in oklab, var(--player) 93%, var(--tint));
   }
 
   .player-head {
-    color: var(--purple);
+    color: var(--player);
+  }
+
+  .player-head,
+  .player-tail,
+  .food {
+    filter: var(--glow);
   }
 
   .bot-tail {
-    color: color-mix(in oklab, var(--black) 93%, var(--white));
+    color: color-mix(in oklab, var(--bot) 93%, var(--tint));
   }
 
   .bot-head {
-    color: var(--black);
+    color: var(--bot);
   }
 
   .food {
-    fill: var(--red);
+    color: var(--food);
+    fill: currentColor;
   }
 
   /* Eyes sit on the snake rather than the page, so they keep their colors in dark mode */
@@ -379,5 +398,22 @@
 
   .pupil {
     fill: var(--black);
+  }
+
+  /*
+   * In dark mode, desert sand: a turquoise sidewinder among dusty rattlers,
+   * after prickly pears. The light board stands out on the dark page.
+   */
+  @media (prefers-color-scheme: dark) {
+    button {
+      --field: oklch(0.86 0.06 80);
+      --grass: oklch(0.79 0.07 70);
+      --player: oklch(0.52 0.15 200);
+      --bot: oklch(0.7 0.05 65);
+      --food: oklch(0.58 0.22 350);
+      --panel: oklch(0.32 0.05 55);
+      --ink: oklch(0.95 0.03 80);
+      --glow: none;
+    }
   }
 </style>
