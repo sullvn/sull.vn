@@ -1,7 +1,9 @@
 ---
 name: css-style
-description: CSS coding standards to apply when writing or reviewing styles.
+description: CSS coding standards to apply when writing or reviewing styles. Builds on `code-quality`.
 ---
+
+Apply `code-quality` first. These rules add to it for CSS.
 
 ## Theming
 
@@ -16,9 +18,17 @@ When choosing values, prefer in this order:
 2. Use values that fit into the design system
 3. Hardcode a new value only as a last resort
 
+Don't add a custom property that only renames another, such as `--tint: var(--white)` read in one place and never overridden. Reference the original.
+
 ## Layout
 
 Define layouts via flexbox or grid on the container. Use `gap` and `padding` for spacing. Avoid margins on layout items.
+
+Leave out what the layout already implies. A grid item is already block-level, so it needs no `display: block`.
+
+## Stacking
+
+Before adding or removing a `z-index`, check what creates each stacking context. A `filter`, `opacity` or `transform` on one sibling paints it above later siblings that aren't positioned. Say which property makes the `z-index` necessary.
 
 ## Units
 
