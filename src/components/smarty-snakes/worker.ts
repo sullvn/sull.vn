@@ -16,6 +16,7 @@ addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
       break
     case 'pause':
       stopClock()
+      pending = Input.None
       break
     case 'press':
       pending = Input[data.input]

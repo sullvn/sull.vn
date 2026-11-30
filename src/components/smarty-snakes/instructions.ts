@@ -7,14 +7,16 @@
  */
 export function instructions({ played, focused }: Progress): Instructions {
   const verb = played ? 'resume' : 'start'
-  const mouse = focused ? `Press an arrow key to ${verb}` : `Click here to ${verb}`
-  const touch = `Tap here to ${verb}`
+  const mouseAction = focused ? `Press an arrow key to ${verb}` : `Click here to ${verb}`
+  const touchAction = `Tap here to ${verb}`
 
-  if (played) return { mouse: { action: mouse }, touch: { action: touch } }
+  if (played) return { mouse: { action: mouseAction }, touch: { action: touchAction } }
 
   return {
-    mouse: focused ? { action: mouse } : { action: mouse, hint: 'Use arrow keys to turn' },
-    touch: { action: touch, hint: 'Tap left or right to turn' },
+    mouse: focused
+      ? { action: mouseAction }
+      : { action: mouseAction, hint: 'Use arrow keys to turn' },
+    touch: { action: touchAction, hint: 'Tap left or right to turn' },
   }
 }
 

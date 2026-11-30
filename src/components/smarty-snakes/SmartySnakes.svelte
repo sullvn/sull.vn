@@ -181,7 +181,7 @@
     worker?.postMessage(message)
   }
 
-  const arrows: Partial<Record<string, Press['input']>> = {
+  const arrows: Record<string, Press['input']> = {
     ArrowUp: 'Up',
     ArrowRight: 'Right',
     ArrowDown: 'Down',
