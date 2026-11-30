@@ -7,12 +7,11 @@ import type { SnakeBody } from './messages.ts'
 export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
   const [head, ...tail] = toPoints(cells)
   if (!head) throw new Error('A living snake has at least one cell')
+  const [neck] = tail
 
   return {
-    head: piecePath(head, heading, tail[0], true),
-    tail: tail.map((point, index) =>
-      piecePath(point, way(point, tail[index - 1] ?? head), tail[index + 1], false),
-    ),
+    head: piecePath(head, heading, neck, true),
+    tail: tailPaths(head, tail),
     eyeTransform: eyeTransform(head, heading),
   }
 }
@@ -45,14 +44,14 @@ export function centers(pairs: Int32Array): Point[] {
 export function snakeCorners(
   front: Direction,
   back: Direction | undefined,
-  head: boolean,
+  isHead: boolean,
 ): Corners {
   const corners = { ...square }
   const round = (corner: Corner, by: number) => {
     corners[corner] = Math.max(corners[corner], by)
   }
 
-  if (head) {
+  if (isHead) {
     for (const corner of sides[front]) round(corner, radius)
   }
   if (!back) {
@@ -121,6 +120,16 @@ export const eyes = {
 }
 
 /**
+ * The path for each piece of a tail, from the piece just behind `ahead` back
+ */
+function tailPaths(ahead: Point, [point, ...rest]: Point[]): string[] {
+  if (!point) return []
+  const [behind] = rest
+
+  return [piecePath(point, way(point, ahead), behind, false), ...tailPaths(point, rest)]
+}
+
+/**
  * The path for a piece of snake at `point`, going on `front` from the piece
  * `behind` it
  *
@@ -129,9 +138,9 @@ function piecePath(
   point: Point,
   front: Direction,
   behind: Point | undefined,
-  head: boolean,
+  isHead: boolean,
 ): string {
-  return cellPath(point, snakeCorners(front, behind && way(point, behind), head))
+  return cellPath(point, snakeCorners(front, behind && way(point, behind), isHead))
 }
 
 /**
@@ -171,10 +180,12 @@ function center({ x, y }: Point): Point {
  * Points from `x, y` pairs
  */
 function toPoints(pairs: Int32Array): Point[] {
-  return Array.from({ length: pairs.length / 2 }, (_, index) => ({
-    x: pairs[2 * index] ?? 0,
-    y: pairs[2 * index + 1] ?? 0,
-  }))
+  const points: Point[] = []
+  for (let rest = pairs; ; rest = rest.subarray(2)) {
+    const [x, y] = rest
+    if (x === undefined || y === undefined) return points
+    points.push({ x, y })
+  }
 }
 
 /**

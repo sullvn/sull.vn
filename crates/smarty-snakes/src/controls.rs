@@ -46,11 +46,13 @@ pub enum Input {
 ///
 pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
     match input {
+        Input::None | Input::Click => Turn::Straight,
         Input::TapLeft => Turn::Left,
         Input::TapRight => Turn::Right,
-        Input::None | Input::Up | Input::Right | Input::Down | Input::Left | Input::Click => {
-            arrow_turn(input, heading).unwrap_or(Turn::Straight)
-        }
+        Input::Up => toward(heading, Direction::North),
+        Input::Right => toward(heading, Direction::East),
+        Input::Down => toward(heading, Direction::South),
+        Input::Left => toward(heading, Direction::West),
     }
 }
 
@@ -70,17 +72,9 @@ pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
     }
 }
 
-/// The turn toward an arrow, unless it's behind the snake
-fn arrow_turn(input: Input, heading: Direction) -> Option<Turn> {
-    let direction = match input {
-        Input::Up => Direction::North,
-        Input::Right => Direction::East,
-        Input::Down => Direction::South,
-        Input::Left => Direction::West,
-        Input::None | Input::TapLeft | Input::TapRight | Input::Click => return None,
-    };
-
-    heading.turn_to(direction)
+/// The turn toward `arrow`, or straight on if it's behind the snake
+fn toward(heading: Direction, arrow: Direction) -> Turn {
+    heading.turn_to(arrow).unwrap_or(Turn::Straight)
 }
 
 #[cfg(test)]
