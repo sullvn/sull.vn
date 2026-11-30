@@ -95,15 +95,15 @@
    * by itself when the player comes back.
    *
    */
-  function onblur(event: FocusEvent & { currentTarget: HTMLButtonElement }): void {
+  function onblur(): void {
     focused = false
     send({ type: 'pause' })
-    event.currentTarget.blur()
+    board.blur()
   }
 
-  function onkeydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }): void {
+  function onkeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      event.currentTarget.blur()
+      board.blur()
       return
     }
 
@@ -131,8 +131,8 @@
   /**
    * Clicks focus the board, which plays the game, and set a parked snake off
    */
-  function onclick(event: MouseEvent & { currentTarget: HTMLButtonElement }): void {
-    event.currentTarget.focus()
+  function onclick(): void {
+    board.focus()
     if (frame?.parked) press('Click')
   }
 
