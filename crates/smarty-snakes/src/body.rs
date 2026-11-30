@@ -10,15 +10,17 @@ use crate::direction::Direction;
 /// itself.
 ///
 #[wasm_bindgen]
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct SnakeBody {
     /// Its cells from head to tail, as `x, y` pairs
-    #[wasm_bindgen(getter_with_clone)]
+    #[wasm_bindgen(readonly, getter_with_clone)]
     pub cells: Box<[i32]>,
 
     /// The way its head faces
+    #[wasm_bindgen(readonly)]
     pub heading: Direction,
 
     /// Whether it's the player's snake
+    #[wasm_bindgen(readonly)]
     pub player: bool,
 }

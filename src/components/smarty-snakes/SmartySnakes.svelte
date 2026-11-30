@@ -45,6 +45,7 @@
   const stopped = $derived(!focused || ((frame?.parked ?? true) && !waking))
 
   const grassPath = $derived(size && grass(size.width, size.height))
+  const help = $derived(instructions({ played, focused }))
 
   onMount(() => {
     const measured = boardSize(board.clientWidth, innerHeight * maxViewportHeight)
@@ -241,7 +242,7 @@
     {#if stopped}
       <span class="instructions" id="{id}-instructions">
         {#each ['mouse', 'touch'] as const as device}
-          {@const { action, hint } = instructions({ played, focused })[device]}
+          {@const { action, hint } = help[device]}
           <span class={device}>
             <span>{action}</span>
             {#if hint}

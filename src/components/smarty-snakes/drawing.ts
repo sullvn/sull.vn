@@ -62,11 +62,6 @@ export function snakeCorners(
 }
 
 /**
- * How far each corner of a cell is rounded, in cells
- */
-export type Corners = Record<Corner, number>
-
-/**
  * A path for the cell at `point` with its corners rounded
  */
 export function cellPath({ x, y }: Point, corners: Corners): string {
@@ -86,6 +81,11 @@ export function cellPath({ x, y }: Point, corners: Corners): string {
     'Z',
   ].join(' ')
 }
+
+/**
+ * How far each corner of a cell is rounded, in cells
+ */
+export type Corners = Record<Corner, number>
 
 /**
  * A spot on the board, in cells, with `y` growing downward like its rows
@@ -117,10 +117,6 @@ export const eyes = {
   pupilRadius: 0.07,
 }
 
-/**
- * A corner of a cell, named like a map
- */
-type Corner = 'northWest' | 'northEast' | 'southEast' | 'southWest'
 /**
  * The path for a piece of snake at `point`, between the pieces `ahead` of it
  * and `behind` it, on a snake facing `heading`
@@ -218,3 +214,8 @@ const opposite: Record<Direction, Direction> = {
   South: 'North',
   West: 'East',
 }
+
+/**
+ * A corner of a cell, named like a map
+ */
+type Corner = 'northWest' | 'northEast' | 'southEast' | 'southWest'

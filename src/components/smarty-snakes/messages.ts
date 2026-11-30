@@ -41,7 +41,7 @@ export interface Pause {
  */
 export interface Press {
   type: 'press'
-  input: keyof typeof Wasm.Input
+  input: Exclude<keyof typeof Wasm.Input, 'None'>
 }
 
 /**
