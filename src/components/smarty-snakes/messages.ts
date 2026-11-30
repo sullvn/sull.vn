@@ -1,4 +1,4 @@
-import type { Heading, Input, SnakeBody } from '#rust/smarty-snakes'
+import type { Heading, Input } from '#rust/smarty-snakes'
 
 /**
  * Messages the page sends the game worker
@@ -27,7 +27,7 @@ export interface Play {
 }
 
 /**
- * The player has looked away, so the game holds still and ignores presses
+ * The player has looked away, so the game holds still
  */
 export interface Pause {
   type: 'pause'
@@ -64,19 +64,19 @@ export interface Ready {
  */
 export interface Frame {
   type: 'frame'
-  snakes: Snake[]
+  bodies: SnakeBody[]
   food: Int32Array
   parked: boolean
 }
 
 /**
- * A living snake, with its heading by name for the same reason as `Press`
+ * A living snake
+ *
+ * `cells` holds an `x, y` pair per cell, from head to tail.
+ *
  */
-export interface Snake extends Pick<SnakeBody, 'cells' | 'player'> {
-  heading: Direction
+export interface SnakeBody {
+  cells: Int32Array
+  heading: Heading
+  player: boolean
 }
-
-/**
- * The way a snake's head faces, by its name in `Heading`
- */
-export type Direction = keyof typeof Heading

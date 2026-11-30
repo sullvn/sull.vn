@@ -1,4 +1,3 @@
-mod cells;
 mod direction;
 mod food;
 mod point;
@@ -7,6 +6,7 @@ mod snake;
 mod spawn;
 mod state;
 mod step;
+mod view;
 
 pub(crate) use direction::Direction;
 pub(crate) use point::Point;

@@ -62,24 +62,17 @@ impl Game {
         game.parked()
     }
 
-    /// The board as one [`Cell`](crate::Cell) code per cell, row by row
-    #[must_use]
-    pub fn cells(&self) -> Box<[u8]> {
-        let Self(game) = self;
-        game.cells()
-    }
-
     /// Each living snake, the player's first while it's alive
     #[must_use]
-    pub fn snakes(&self) -> Vec<SnakeBody> {
+    pub fn bodies(&self) -> Vec<SnakeBody> {
         let Self(game) = self;
-        game.bodies()
+        game.world().bodies()
     }
 
     /// Where the food is, as `x, y` pairs
     #[must_use]
     pub fn food(&self) -> Box<[i32]> {
         let Self(game) = self;
-        game.food()
+        game.world().food_pairs()
     }
 }

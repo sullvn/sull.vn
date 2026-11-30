@@ -7,16 +7,16 @@ use crate::world::Direction;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Heading {
     /// Toward the top of the board
-    North = 0,
+    North = "North",
 
     /// Toward the right of the board
-    East = 1,
+    East = "East",
 
     /// Toward the bottom of the board
-    South = 2,
+    South = "South",
 
     /// Toward the left of the board
-    West = 3,
+    West = "West",
 }
 
 impl From<Direction> for Heading {

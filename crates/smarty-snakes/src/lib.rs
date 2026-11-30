@@ -20,10 +20,13 @@
 mod bindings;
 mod body;
 mod brain;
-mod cell;
 mod config;
 mod controls;
 mod game;
+#[expect(
+    missing_docs,
+    reason = "wasm-bindgen adds an undocumented variant and function to string enums"
+)]
 mod heading;
 mod senses;
 mod turn;
@@ -34,6 +37,5 @@ mod testing;
 
 pub use bindings::Game;
 pub use body::SnakeBody;
-pub use cell::Cell;
 pub use controls::Input;
 pub use heading::Heading;

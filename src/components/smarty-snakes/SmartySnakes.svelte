@@ -7,7 +7,7 @@
   import type { Frame, FromWorker, Press, ToWorker } from './messages.ts'
 
   /**
-   * Share of the viewport's height the board may fill
+   * Share of the viewport's height the board may fill, tweaked by hand
    */
   const maxViewportHeight = 0.7
 
@@ -209,19 +209,19 @@
     <svg viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
       <path class="grass" d={grass(size.width, size.height)} />
 
-      {#each centers(frame.food) as { x, y }, index (index)}
+      {#each centers(frame.food) as { x, y }}
         <circle class="food" cx={x} cy={y} r={radius} />
       {/each}
 
-      {#each frame.snakes as snake, index (index)}
-        {@const { pieces, eyeTransform } = drawSnake(snake)}
-        <g class={['snake', snake.player ? 'player' : 'bot']}>
-          {#each pieces as path, piece (piece)}
+      {#each frame.bodies as body}
+        {@const { pieces, eyeTransform } = drawSnake(body)}
+        <g class={['snake', body.player ? 'player' : 'bot']}>
+          {#each pieces as path, piece}
             <path class:head={piece === 0} d={path} />
           {/each}
           {#if eyeTransform}
             <g transform={eyeTransform}>
-              {#each [-1, 1] as side (side)}
+              {#each [-1, 1] as side}
                 <circle class="eye" cy={side * eyes.apart} r={eyes.radius} />
                 <circle class="pupil" cx={eyes.pupilAhead} cy={side * eyes.apart} r={eyes.pupilRadius} />
               {/each}
@@ -234,7 +234,7 @@
     {#if stopped}
       {@const instruction = instructions({ played, focused })}
       <span class="instructions" id="{id}-instructions">
-        {#each ['mouse', 'touch'] as const as device (device)}
+        {#each ['mouse', 'touch'] as const as device}
           {@const { action, hint } = instruction[device]}
           <span class={device}>
             <span>{action}</span>
@@ -258,6 +258,7 @@
      * field in lightness. Bots are muted and sit near the field, so they read
      * clearly but never outshine the player. `--tint` is what tails pale
      * toward, and `--glow` lights the player and food in their own colors.
+     *
      */
     --field: oklch(0.3 0.05 165);
     --grass: oklch(0.35 0.06 165);
@@ -282,6 +283,7 @@
     /*
      * Rounded by the board's radius in cells. Percentages measure each axis
      * on its own, so each gets its own share.
+     *
      */
     border-radius: calc(100% * var(--radius) / var(--columns)) / calc(100% * var(--radius) / var(--rows));
     touch-action: manipulation;
@@ -376,6 +378,7 @@
   /*
    * Tails are a touch paler than heads, marking where the head ends. They
    * pale toward white, as mixing toward the field muddies them.
+   *
    */
   .snake > path:not(.head) {
     color: color-mix(in oklab, currentColor 93%, var(--tint));
@@ -398,6 +401,7 @@
   /*
    * In dark mode, desert sand: a turquoise sidewinder among dusty rattlers,
    * after prickly pears. The light board stands out on the dark page.
+   *
    */
   @media (prefers-color-scheme: dark) {
     button {

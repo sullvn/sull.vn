@@ -1,7 +1,6 @@
 use rand::Rng;
 use sullgrad::error::LengthError;
 
-use crate::body::SnakeBody;
 use crate::brain::{Brain, PlayerSample};
 use crate::controls::{Input, steer, wake};
 use crate::senses::sense;
@@ -44,19 +43,9 @@ impl<R: Rng> Game<R> {
         self.parked
     }
 
-    /// The board as one cell code per cell, row by row
-    pub(crate) fn cells(&self) -> Box<[u8]> {
-        self.world.cells()
-    }
-
-    /// Each living snake, in order, as the page draws it
-    pub(crate) fn bodies(&self) -> Vec<SnakeBody> {
-        self.world.bodies()
-    }
-
-    /// Where the food is, as `x, y` pairs
-    pub(crate) fn food(&self) -> Box<[i32]> {
-        self.world.food_cells()
+    /// The board, its snakes, and their food
+    pub(crate) const fn world(&self) -> &World {
+        &self.world
     }
 
     ///
@@ -162,11 +151,11 @@ mod tests {
             snake(&[(5, 5), (5, 6)], Direction::North),
             snake(&[(2, 2), (2, 3)], Direction::North),
         ]);
-        let before = game.cells();
+        let before = game.world.bodies();
         game.tick(Input::None).unwrap();
 
         assert_eq!(
-            (game.parked(), game.cells(), game.brain.samples.len()),
+            (game.parked(), game.world.bodies(), game.brain.samples.len()),
             (true, before, 0),
             "tick does nothing while parked, without an input that wakes the player"
         );

@@ -1,13 +1,12 @@
-import { Game, Heading, Input, type SnakeBody } from '#rust/smarty-snakes'
-import type { Direction, FromWorker, Snake, ToWorker } from './messages.ts'
+import { Game, Input } from '#rust/smarty-snakes'
+import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 /**
- * Milliseconds between moves, for eight moves a second
+ * Milliseconds between moves, tweaked by hand
  */
 const moveInterval = 125
 
 let game: Game | undefined
-let playing = false
 let pending = Input.None
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -18,15 +17,12 @@ addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
       sendFrame(game)
       break
     case 'play':
-      playing = true
       if (game && !game.parked) startClock()
       break
     case 'pause':
-      playing = false
       stopClock()
       break
     case 'press':
-      if (!playing) break
       pending = Input[data.input]
 
       // Waking up shouldn't wait for the next move
@@ -40,6 +36,7 @@ send({ type: 'ready' })
 /**
  * Plays a move with the latest input, keeping the clock running only while
  * the player moves
+ *
  */
 function tick(): void {
   if (!game) return
@@ -62,22 +59,14 @@ function stopClock(): void {
 }
 
 function sendFrame(game: Game): void {
-  send({
-    type: 'frame',
-    snakes: game.snakes().map(toSnake),
-    food: game.food(),
-    parked: game.parked,
+  const bodies = game.bodies().map((body): SnakeBody => {
+    const { cells, heading, player } = body
+    body.free()
+
+    return { cells, heading, player }
   })
-}
 
-/**
- * The snake as plain data the page can receive, freeing its WASM memory
- */
-function toSnake(body: SnakeBody): Snake {
-  const { cells, heading, player } = body
-  body.free()
-
-  return { cells, heading: Heading[heading] as Direction, player }
+  send({ type: 'frame', bodies, food: game.food(), parked: game.parked })
 }
 
 function send(message: FromWorker): void {

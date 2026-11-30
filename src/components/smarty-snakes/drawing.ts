@@ -1,4 +1,5 @@
-import type { Direction, Snake } from './messages.ts'
+import type { Heading } from '#rust/smarty-snakes'
+import type { SnakeBody } from './messages.ts'
 
 /**
  * Radius of food, of heads and tail ends, and of the board's corners, in cells
@@ -46,9 +47,9 @@ export interface DrawnSnake {
 }
 
 /**
- * The shapes that draw `snake`
+ * The shapes that draw a snake
  */
-export function drawSnake({ cells, heading }: Snake): DrawnSnake {
+export function drawSnake({ cells, heading }: SnakeBody): DrawnSnake {
   const points = toPoints(cells)
 
   return {
@@ -73,11 +74,7 @@ export function centers(pairs: Int32Array): Point[] {
  * turns rounds the outside of its turn, partly.
  *
  */
-export function snakeCorners(
-  front: Direction,
-  back: Direction | undefined,
-  head: boolean,
-): Corners {
+export function snakeCorners(front: Heading, back: Heading | undefined, head: boolean): Corners {
   const corners = { ...square }
   const round = (corner: Corner, by: number) => {
     corners[corner] = Math.max(corners[corner], by)
@@ -135,7 +132,7 @@ const square: Corners = { northWest: 0, northEast: 0, southEast: 0, southWest: 0
 /**
  * Degrees to turn something drawn facing east so it faces each way
  */
-const angles: Record<Direction, number> = {
+const angles: Record<Heading, number> = {
   North: 270,
   East: 0,
   South: 90,
@@ -145,14 +142,14 @@ const angles: Record<Direction, number> = {
 /**
  * The corners at each end of each side of a cell
  */
-const sides: Record<Direction, readonly [Corner, Corner]> = {
+const sides: Record<Heading, readonly [Corner, Corner]> = {
   North: ['northWest', 'northEast'],
   East: ['northEast', 'southEast'],
   South: ['southEast', 'southWest'],
   West: ['southWest', 'northWest'],
 }
 
-const opposite: Record<Direction, Direction> = {
+const opposite: Record<Heading, Heading> = {
   North: 'South',
   East: 'West',
   South: 'North',
@@ -168,7 +165,7 @@ function piecePath(
   point: Point,
   ahead: Point | undefined,
   behind: Point | undefined,
-  heading: Direction,
+  heading: Heading,
 ): string {
   const front = ahead ? way(point, ahead) : heading
   const back = behind && way(point, behind)
@@ -179,7 +176,7 @@ function piecePath(
 /**
  * Turns and moves eyes drawn facing east onto a head at `point`
  */
-function eyeTransform(point: Point, heading: Direction): string {
+function eyeTransform(point: Point, heading: Heading): string {
   const { x, y } = center(point)
 
   return `rotate(${angles[heading]} ${x} ${y}) translate(${x + eyes.ahead} ${y})`
@@ -190,7 +187,7 @@ function eyeTransform(point: Point, heading: Direction): string {
  * through meet
  *
  */
-function outside(front: Direction, back: Direction): Corner {
+function outside(front: Heading, back: Heading): Corner {
   const [first, second] = sides[opposite[front]]
 
   return sides[opposite[back]].includes(first) ? first : second
@@ -199,7 +196,7 @@ function outside(front: Direction, back: Direction): Corner {
 /**
  * The way from `from` to the cell next to it, `to`
  */
-function way(from: Point, to: Point): Direction {
+function way(from: Point, to: Point): Heading {
   if (to.x > from.x) return 'East'
   if (to.x < from.x) return 'West'
   return to.y < from.y ? 'North' : 'South'
