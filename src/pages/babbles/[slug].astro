@@ -96,9 +96,21 @@ const date = toIsoDay(entry.data.date)
     margin-bottom: var(--proseHeadingGap);
   }
 
-  .content :global(:is(img, picture, figure, svg, video, canvas, iframe)) {
+  /*
+   * Media in the post's flow, either placed directly or as a Markdown
+   * image, which Markdown wraps in a paragraph. A `picture` is inline, so
+   * its image takes the spacing. Components lay out their own media, so
+   * they're spaced as a whole instead.
+   */
+  .content > :global(:is(img, figure, svg, video, canvas, iframe, astro-island)),
+  .content > :global(:is(picture, p) img) {
     margin-inline: auto;
     margin-block: var(--proseCodeBlockGap);
+  }
+
+  /* Astro renders islands with `display: contents`, which takes no margin */
+  .content > :global(astro-island) {
+    display: block;
   }
 
   .content :global(iframe) {
