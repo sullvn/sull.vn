@@ -4,11 +4,6 @@
 export const moveInterval = 125
 
 /**
- * Share of the viewport's height the board may fill, tweaked by hand
- */
-export const maxViewportHeight = 0.7
-
-/**
  * Share of the board that must be on screen to keep playing.
  *
  * Below half, too much of the board is hidden to steer safely.
