@@ -212,10 +212,7 @@
     grid-area: 1 / 1;
   }
 
-  /*
-   * Fills the board, centering the cells. At the size the board was measured,
-   * less than a cell of height is left over, split above and below.
-   */
+  /* Fills the board, centering the cells in any space left over */
   svg {
     inline-size: 100%;
     block-size: 100%;

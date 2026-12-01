@@ -37,7 +37,7 @@ export const tuftDensity = 0.3
 /**
  * Radius of food and of the ends of snakes, in cells.
  *
- * Half a cell, so food and the ends of snakes are fully round.
+ * Half a cell, so they're fully round.
  */
 export const radius = 0.5
 
