@@ -96,12 +96,6 @@ const date = toIsoDay(entry.data.date)
     margin-bottom: var(--proseHeadingGap);
   }
 
-  /*
-   * Media in the post's flow, either placed directly or as a Markdown
-   * image, which Markdown wraps in a paragraph. A `picture` is inline, so
-   * its image takes the spacing. Interactive components lay out their own
-   * media, so they're spaced as a whole instead.
-   */
   .content > :global(:is(img, figure, svg, video, canvas, iframe, astro-island)),
   .content > :global(:is(picture, p) img) {
     margin-inline: auto;
