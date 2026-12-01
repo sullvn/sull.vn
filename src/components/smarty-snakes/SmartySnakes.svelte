@@ -131,6 +131,7 @@
   type="button"
   bind:this={board}
   {@attach blurWhenHidden}
+  disabled={!game}
   class={{ stopped }}
   aria-label="Smarty Snakes"
   aria-describedby={showInstructions ? `${id}-instructions` : undefined}
@@ -180,6 +181,8 @@
     --panel: oklch(0.18 0.03 165);
     --ink: oklch(0.95 0.06 88);
     --glow: drop-shadow(0 0 0.15rem currentColor);
+
+    /* Corners of the board and its instructions, tweaked by hand */
     --corner: 0.5rem;
 
     display: grid;
@@ -210,8 +213,8 @@
   }
 
   /*
-   * Fills the board, centering the cells. Less than a cell of height is left
-   * over, split above and below.
+   * Fills the board, centering the cells. At the size the board was measured,
+   * less than a cell of height is left over, split above and below.
    */
   svg {
     inline-size: 100%;
@@ -223,8 +226,8 @@
     filter: blur(0.375rem);
   }
 
-  /* A board without focus waits for a click to play */
-  button:not(:focus) {
+  /* A board without focus waits for a click to play, once the game loads */
+  button:enabled:not(:focus) {
     cursor: pointer;
   }
 

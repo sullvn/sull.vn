@@ -35,7 +35,7 @@ export const minHeight = 9
 export const tuftDensity = 0.3
 
 /**
- * Radius of food, of heads and tail ends, and of the board's corners, in cells.
+ * Radius of food, and of heads and tail ends, in cells.
  *
  * Half a cell, so food and the ends of snakes are fully round.
  */
