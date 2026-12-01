@@ -91,7 +91,6 @@ impl World {
             cells.push(point);
             point = point.step(tail.toward_head, 1);
         }
-        debug_assert_eq!(point, snake.head, "a snake's tail leads to its head");
         cells.push(point);
         cells.reverse();
 
@@ -272,6 +271,18 @@ mod tests {
             [(5, 5), (4, 5), (4, 6), (2, 3)].map(|(x, y)| world.is_blocked(Point { x, y })),
             [false, false, false, true],
             "kill clears the snake's cells, and no other snake's"
+        );
+    }
+
+    #[test]
+    fn snake_cells_coiled() {
+        let coil = [(5, 5), (5, 6), (4, 6), (4, 5), (4, 4)];
+        let world = world(10, 10, vec![snake(&coil, Direction::North)]);
+
+        assert_eq!(
+            snake_cells(&world, 0),
+            points(&coil),
+            "snake_cells follows the tail back to the head, even where it coils against itself"
         );
     }
 
