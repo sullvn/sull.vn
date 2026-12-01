@@ -46,6 +46,7 @@ pub(crate) fn food_seeker(world: &World, rng: &mut impl Rng) -> Input {
         Direction::East => Input::Right,
         Direction::South => Input::Down,
         Direction::West => Input::Left,
+        Direction::__Invalid => Input::None,
     }
 }
 
@@ -94,18 +95,7 @@ pub(crate) fn world(width: u16, height: u16, snakes: Vec<SnakeCells>) -> World {
 
 /// The cells of snake `index`, from head to tail
 pub(crate) fn snake_cells(world: &World, index: usize) -> Vec<Point> {
-    let snake = world.snake(index).unwrap();
-    let mut cells = Vec::new();
-    let mut point = snake.tail_end;
-    while let Some(tail) = world.tail(point) {
-        cells.push(point);
-        point = point.step(tail.toward_head, 1);
-    }
-    assert_eq!(point, snake.head, "a snake's tail leads to its head");
-    cells.push(point);
-    cells.reverse();
-
-    cells
+    world.snake_cells(world.snake(index).unwrap())
 }
 
 /// The direction from `from` to the cell next to it, `to`

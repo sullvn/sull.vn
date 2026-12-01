@@ -14,12 +14,16 @@
 //!   brain for each bot's turn, moves the world, then
 //!   trains the brain.
 //!
-//! - `bindings` exports the game to JavaScript.
+//! - `controls` turns what the player pressed into a
+//!   turn, or into waking up.
+//!
+//! - `bindings` exports the game to JavaScript. `body` is
+//!   the shape it hands JavaScript.
 //!
 
 mod bindings;
+mod body;
 mod brain;
-mod cell;
 mod config;
 mod controls;
 mod game;
@@ -31,5 +35,5 @@ mod world;
 mod testing;
 
 pub use bindings::Game;
-pub use cell::Cell;
+pub use body::SnakeBody;
 pub use controls::Input;

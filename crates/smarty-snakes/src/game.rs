@@ -43,9 +43,9 @@ impl<R: Rng> Game<R> {
         self.parked
     }
 
-    /// The board as one cell code per cell, row by row
-    pub(crate) fn cells(&self) -> Box<[u8]> {
-        self.world.cells()
+    /// The board, its snakes, and their food
+    pub(crate) const fn world(&self) -> &World {
+        &self.world
     }
 
     ///
@@ -94,7 +94,7 @@ impl<R: Rng> Game<R> {
         Some(turn)
     }
 
-    /// Respawns the player, parked until they next steer
+    /// Respawns the player, parked until an input wakes them
     fn revive_player(&mut self) {
         self.world.respawn(PLAYER, &mut self.rng);
         self.parked = true;
@@ -151,14 +151,25 @@ mod tests {
             snake(&[(5, 5), (5, 6)], Direction::North),
             snake(&[(2, 2), (2, 3)], Direction::North),
         ]);
-        let before = game.cells();
+        let before = game.world.snakes.clone();
         game.tick(Input::None).unwrap();
+
+        assert_eq!(
+            (game.parked(), game.world.snakes, game.brain.samples.len()),
+            (true, before, 0),
+            "tick does nothing while parked, without an input that wakes the player"
+        );
+    }
+
+    #[test]
+    fn reverse_wakes() {
+        let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
         game.tick(Input::Down).unwrap();
 
         assert_eq!(
-            (game.parked(), game.cells(), game.brain.samples.len()),
-            (true, before, 0),
-            "tick does nothing while parked, without an input that wakes the player"
+            head(&game, PLAYER),
+            Some(Point { x: 5, y: 4 }),
+            "tick wakes the player with the arrow behind them, which sets off straight"
         );
     }
 

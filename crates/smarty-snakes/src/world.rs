@@ -1,4 +1,3 @@
-mod cells;
 mod direction;
 mod food;
 mod point;

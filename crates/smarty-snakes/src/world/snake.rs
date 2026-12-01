@@ -83,6 +83,20 @@ impl World {
         *self.tails.get(index)?
     }
 
+    /// The cells of `snake`, from head to tail
+    pub(crate) fn snake_cells(&self, snake: &Snake) -> Vec<Point> {
+        let mut cells = Vec::new();
+        let mut point = snake.tail_end;
+        while let Some(tail) = self.tail(point) {
+            cells.push(point);
+            point = point.step(tail.toward_head, 1);
+        }
+        cells.push(point);
+        cells.reverse();
+
+        cells
+    }
+
     /// Puts `tail` on `point`, or clears the cell with `None`
     pub(crate) fn set_tail(&mut self, point: Point, tail: Option<SnakeTail>) {
         let cell = self
@@ -257,6 +271,18 @@ mod tests {
             [(5, 5), (4, 5), (4, 6), (2, 3)].map(|(x, y)| world.is_blocked(Point { x, y })),
             [false, false, false, true],
             "kill clears the snake's cells, and no other snake's"
+        );
+    }
+
+    #[test]
+    fn snake_cells_coiled() {
+        let coil = [(5, 5), (5, 6), (4, 6), (4, 5), (4, 4)];
+        let world = world(10, 10, vec![snake(&coil, Direction::North)]);
+
+        assert_eq!(
+            snake_cells(&world, 0),
+            points(&coil),
+            "snake_cells follows the tail back to the head, even where it coils against itself"
         );
     }
 

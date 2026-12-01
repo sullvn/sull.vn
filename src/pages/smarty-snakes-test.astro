@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro'
+import SmartySnakes from '../components/smarty-snakes/SmartySnakes.svelte'
+---
+
+<Base title="Smarty Snakes test" description="A snake game where every other snake learns from you">
+  <SmartySnakes client:only="svelte" />
+
+  <!-- Room to scroll the board away, which pauses the game -->
+  <div class="scroll-room"></div>
+</Base>
+
+<style>
+  .scroll-room {
+    block-size: 200vb;
+  }
+</style>
