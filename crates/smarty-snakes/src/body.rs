@@ -1,11 +1,11 @@
 use wasm_bindgen::prelude::*;
 
-use crate::direction::Direction;
+use crate::world::Direction;
 
 ///
-/// A living snake, as the page draws it.
+/// A living snake, as the game draws it.
 ///
-/// Its cells are in order, so the page can tell which
+/// Its cells are in order, so the game can tell which
 /// piece follows which even where a snake coils against
 /// itself.
 ///

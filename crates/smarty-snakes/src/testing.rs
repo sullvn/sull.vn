@@ -46,6 +46,7 @@ pub(crate) fn food_seeker(world: &World, rng: &mut impl Rng) -> Input {
         Direction::East => Input::Right,
         Direction::South => Input::Down,
         Direction::West => Input::Left,
+        Direction::__Invalid => Input::None,
     }
 }
 

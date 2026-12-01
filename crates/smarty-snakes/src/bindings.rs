@@ -83,7 +83,7 @@ fn bodies(world: &World) -> Box<[SnakeBody]> {
         .living_indexed()
         .map(|(index, snake)| SnakeBody {
             cells: pairs(world.snake_cells(snake)),
-            heading: snake.heading.into(),
+            heading: snake.heading,
             player: index == PLAYER,
         })
         .collect()
@@ -119,12 +119,12 @@ mod tests {
             [
                 SnakeBody {
                     cells: [1, 1, 1, 0, 0, 0].into(),
-                    heading: Direction::South.into(),
+                    heading: Direction::South,
                     player: true,
                 },
                 SnakeBody {
                     cells: [3, 0].into(),
-                    heading: Direction::West.into(),
+                    heading: Direction::West,
                     player: false,
                 },
             ],

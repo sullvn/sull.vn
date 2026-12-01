@@ -17,8 +17,8 @@
 //! - `controls` turns what the player pressed into a
 //!   turn, or into waking up.
 //!
-//! - `bindings` exports the game to JavaScript. `body`
-//!   and `direction` are the shapes it hands the page.
+//! - `bindings` exports the game to JavaScript. `body` is
+//!   the shape it hands JavaScript.
 //!
 
 mod bindings;
@@ -26,11 +26,6 @@ mod body;
 mod brain;
 mod config;
 mod controls;
-#[expect(
-    missing_docs,
-    reason = "wasm-bindgen adds an undocumented variant and function to string enums"
-)]
-mod direction;
 mod game;
 mod senses;
 mod turn;
@@ -42,4 +37,3 @@ mod testing;
 pub use bindings::Game;
 pub use body::SnakeBody;
 pub use controls::Input;
-pub use direction::Direction;

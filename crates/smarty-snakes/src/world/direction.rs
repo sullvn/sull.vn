@@ -1,3 +1,5 @@
+use wasm_bindgen::prelude::*;
+
 use super::point::Point;
 use crate::turn::Turn;
 
@@ -7,12 +9,18 @@ use crate::turn::Turn;
 /// North is the top of the screen. Unlike a [`Turn`], it
 /// doesn't depend on which way a snake faces.
 ///
+/// JavaScript sees it as a string. For strings that
+/// name no direction, wasm-bindgen adds a hidden
+/// `__Invalid` variant, but the game only ever hands
+/// directions out, so it never holds one.
+///
+#[wasm_bindgen]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Direction {
-    North,
-    East,
-    South,
-    West,
+pub enum Direction {
+    North = "North",
+    East = "East",
+    South = "South",
+    West = "West",
 }
 
 impl Direction {
@@ -51,6 +59,7 @@ impl Direction {
             Self::East => Self::South,
             Self::South => Self::West,
             Self::West => Self::North,
+            Self::__Invalid => Self::__Invalid,
         }
     }
 
@@ -61,6 +70,7 @@ impl Direction {
             Self::East => Point { x: 1, y: 0 },
             Self::South => Point { x: 0, y: 1 },
             Self::West => Point { x: -1, y: 0 },
+            Self::__Invalid => Point { x: 0, y: 0 },
         }
     }
 }
