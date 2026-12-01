@@ -1,11 +1,12 @@
+import { tuftDensity } from './config.ts'
+
 /**
- * Tufts of grass for a board `width` by `height` cells, as a path
+ * Tufts of grass for a board `width` by `height` cells, as a path.
  *
  * One tuft sits at a random spot in each square of a grid laid over the
  * board, so tufts spread evenly without lining up in rows. They cover the
  * whole board rather than repeating a tile, so there are no tile edges to
  * spot.
- *
  */
 export function grass(width: number, height: number): string {
   const columns = Math.ceil(width / tuftSpacing)
@@ -20,9 +21,9 @@ export function grass(width: number, height: number): string {
 }
 
 /**
- * Cells between tufts each way, for 0.3 tufts per cell, tweaked by hand
+ * Cells between tufts each way, for `tuftDensity` tufts per cell
  */
-const tuftSpacing = Math.sqrt(1 / 0.3)
+const tuftSpacing = Math.sqrt(1 / tuftDensity)
 
 /**
  * Three blades of grass growing up from (`x`, `y`)

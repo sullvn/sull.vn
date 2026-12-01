@@ -1,9 +1,5 @@
 /**
  * What to tell the player to get the game moving, for each way of playing
- *
- * Until the player first presses anything, a hint says how to turn, unless
- * the action already did.
- *
  */
 export function instructions({ played, focused }: Progress): Instructions {
   const verb = played ? 'resume' : 'start'

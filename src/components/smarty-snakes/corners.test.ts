@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert'
-import { cellPath, centers, drawSnake, pieceCorners } from './drawing.ts'
+import { cellPath, pieceCorners } from './corners.ts'
 
 describe('pieceCorners', () => {
   it('rounds the back of a tail end fully', () => {
@@ -46,45 +46,6 @@ describe('pieceCorners', () => {
       southEast: 0.5,
       southWest: 0.5,
     })
-  })
-})
-
-describe('drawSnake', () => {
-  //
-  // A snake on a 3 by 2 board, turning from east to south:
-  //
-  // tail end → tail → (turns)
-  //                   head
-  //
-  const drawn = drawSnake({
-    cells: new Int32Array([2, 1, 2, 0, 1, 0, 0, 0]),
-    heading: 'South',
-    player: true,
-  })
-
-  it('draws the head facing its heading', () => {
-    assert.strictEqual(drawn.head, cellPath({ x: 2, y: 1 }, pieceCorners('South', 'North', true)))
-  })
-
-  it('draws each cell of the tail, from the neck back, facing the way the snake goes', () => {
-    assert.deepStrictEqual(drawn.tail, [
-      cellPath({ x: 2, y: 0 }, pieceCorners('South', 'West', false)),
-      cellPath({ x: 1, y: 0 }, pieceCorners('East', 'West', false)),
-      cellPath({ x: 0, y: 0 }, pieceCorners('East', undefined, false)),
-    ])
-  })
-
-  it('turns the eyes to face the heading, on the head', () => {
-    assert.strictEqual(drawn.eyeTransform, 'rotate(90 2.5 1.5) translate(2.6 1.5)')
-  })
-})
-
-describe('centers', () => {
-  it('finds the middle of each cell', () => {
-    assert.deepStrictEqual(centers(new Int32Array([1, 2, 0, 0])), [
-      { x: 1.5, y: 2.5 },
-      { x: 0.5, y: 0.5 },
-    ])
   })
 })
 

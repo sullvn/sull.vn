@@ -1,12 +1,13 @@
 import type * as Wasm from '#rust/smarty-snakes'
+import type { Point } from './geometry.ts'
 
 /**
- * Messages the page sends the game worker
+ * Messages the game sends its worker
  */
 export type ToWorker = Create | Play | Pause | Press
 
 /**
- * Messages the game worker sends the page
+ * Messages the worker sends the game
  */
 export type FromWorker = Ready | Frame
 
@@ -34,10 +35,10 @@ export interface Pause {
 }
 
 /**
- * A key press, tap or click, by its name in `Input`
+ * A key press, tap or click, by its name in `Input`.
  *
- * Names rather than codes keep the page from loading the game's WASM.
- *
+ * Names rather than codes keep the game from loading its WASM outside the
+ * worker.
  */
 export interface Press {
   type: 'press'
@@ -45,11 +46,10 @@ export interface Press {
 }
 
 /**
- * The worker has loaded the game and is listening
+ * The worker has loaded the game and is listening.
  *
  * Messages sent before this are lost, as the worker only starts listening
  * once its WASM loads.
- *
  */
 export interface Ready {
   type: 'ready'
@@ -57,19 +57,27 @@ export interface Ready {
 
 /**
  * The board as it stands
- *
- * `food` holds an `x, y` pair per piece of food. `parked` is whether the
- * player waits to be woken.
- *
  */
 export interface Frame {
   type: 'frame'
   bodies: SnakeBody[]
-  food: Int32Array
+  food: Point[]
+
+  /**
+   * Whether the player waits to be woken
+   */
   parked: boolean
 }
 
 /**
  * A living snake, copied out of the game's WASM memory
  */
-export type SnakeBody = Pick<Wasm.SnakeBody, 'cells' | 'heading' | 'player'>
+export interface SnakeBody {
+  /**
+   * Its cells from head to tail
+   */
+  cells: Point[]
+
+  heading: Wasm.Direction
+  player: boolean
+}
