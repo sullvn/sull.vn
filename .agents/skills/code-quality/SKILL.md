@@ -55,6 +55,8 @@ Write comments that explain unusual logic or provide high-level summaries. Avoid
 
 Prefer comments that explain why over ones that explain what: the reason for a choice, the constraint it works around, or what would break otherwise. The code already shows what it does.
 
+Before keeping a comment, ask whether a reader would miss it if it were gone. A comment that names an intent the code already makes plain, like a muted color being quieter, would not be missed.
+
 Keep the why evergreen. A comment must make sense to someone reading the code long after it was written, so never describe the change that introduced it or the discussion behind it. That belongs in the commit message or pull request.
 
 A declaration's comment says what the thing is for and what it promises. Notes on how it works go inside the body.
