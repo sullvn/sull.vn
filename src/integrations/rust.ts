@@ -5,26 +5,24 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 /**
- * Astro integration for importing Rust as WebAssembly
+ * Astro integration for importing Rust as WebAssembly.
  *
  * Importing a crate looks like `#rust/example`.
  *
- * - Rust libraries can be called at build time or run time
+ * - Rust libraries can be called at build time or run time.
  *
- * - Basic hot updates
+ * - Basic hot updates.
  *
- * - Crates are compiled using wasm-bindgen
- *
+ * - Crates are compiled using wasm-bindgen.
  */
 export function rust(): AstroIntegration {
   return {
     name: 'rust',
     hooks: {
       /**
-       * Build before anything imports the bindings
+       * Build before anything imports the bindings.
        *
        * This hook runs before Vite starts, for `dev`, `build`, and `sync`.
-       *
        */
       'astro:config:setup': async ({ command, updateConfig, logger }) => {
         if (command === 'preview') return
@@ -94,11 +92,10 @@ export function rust(): AstroIntegration {
 }
 
 /**
- * Builds for `astro dev`, logging failures instead of throwing
+ * Builds for `astro dev`, logging failures instead of throwing.
  *
  * Broken Rust never stops the dev server, only builds and checks. The last good
  * bindings stay in place, so pages keep working until the next good build.
- *
  */
 async function buildInDev(logger: AstroIntegrationLogger): Promise<string[]> {
   try {
@@ -110,12 +107,11 @@ async function buildInDev(logger: AstroIntegrationLogger): Promise<string[]> {
 }
 
 /**
- * Builds every WASM crate and its bindings
+ * Builds every WASM crate and its bindings.
  *
  * One Cargo run covers all crates, so Cargo can share work between them.
  *
  * Returns the files written.
- *
  */
 async function build(profile: Profile, logger: AstroIntegrationLogger): Promise<string[]> {
   const start = performance.now()
@@ -156,12 +152,11 @@ async function findWasmCrates(): Promise<Crate[]> {
 }
 
 /**
- * Generates a compiled crate's JS bindings and types
+ * Generates a compiled crate's JS bindings and types.
  *
  * They go in `target/wasm-bindgen/<crate>/`, where `#rust/<crate>` resolves.
  *
  * Returns the files written, so dev rebuilds can announce them to Vite.
- *
  */
 async function generateBindings({ name, libName }: Crate, profile: Profile): Promise<string[]> {
   const wasm = `${targetDir}wasm32-unknown-unknown/${profile === 'dev' ? 'debug' : profile}/${libName}.wasm`
@@ -179,12 +174,11 @@ async function generateBindings({ name, libName }: Crate, profile: Profile): Pro
 }
 
 /**
- * Cargo profile for WASM builds
+ * Cargo profile for WASM builds.
  *
- * - `dev` keeps rebuilds fast in `astro dev`
+ * - `dev` keeps rebuilds fast in `astro dev`.
  *
- * - `wasm-release` optimizes for size everywhere else
- *
+ * - `wasm-release` optimizes for size everywhere else.
  */
 type Profile = 'dev' | 'wasm-release'
 
@@ -195,10 +189,9 @@ interface Crate {
   name: string
 
   /**
-   * Names the compiled file
+   * Names the compiled file.
    *
    * Uses underscores where the package name may use hyphens.
-   *
    */
   libName: string
 }
@@ -218,7 +211,7 @@ interface Package {
 const targetDir = fileURLToPath(new URL('../../target/', import.meta.url))
 
 /**
- * wasm-opt flags for Rust's default WASM features
+ * wasm-opt flags for Rust's default WASM features.
  *
  * wasm-opt can't detect which features Rust's output uses, and rejects any it
  * hasn't been told about.
@@ -226,7 +219,6 @@ const targetDir = fileURLToPath(new URL('../../target/', import.meta.url))
  * Rust lists its defaults with:
  *
  *     rustc --print cfg --target wasm32-unknown-unknown
- *
  */
 const wasmOptFeatures = [
   'bulk-memory',
@@ -238,10 +230,9 @@ const wasmOptFeatures = [
 ].map((feature) => `--enable-${feature}`)
 
 /**
- * Runs a command without a shell
+ * Runs a command without a shell.
  *
  * A failed command rejects with its stderr in the error message, which is how
  * Cargo's errors reach the terminal.
- *
  */
 const exec = promisify(execFile)

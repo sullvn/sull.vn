@@ -2,8 +2,7 @@ import { fontScale } from '../utils/typography'
 import { GOLDEN_RATIO } from '../utils/math'
 
 /**
- * Base font size (px)
- *
+ * Base font size (px).
  *
  * Directly used for:
  *
@@ -11,19 +10,16 @@ import { GOLDEN_RATIO } from '../utils/math'
  *
  * - Definition of `rem`, for various text-relative sizing
  *
- *
  * Should be the default browser size (16px) or something
  * super close.
  *
  * In this instance, we use 17px as it's what Apple uses
  * for the same font stack and I'm a talentless sheep.
- *
  */
 export const baseFontSizePx = 17
 
 /**
- * Root font size (in non-adjusted rem)
- *
+ * Root font size (in non-adjusted rem).
  *
  * There's a problem if you just set the root font size to
  * the base font size, in pixels. This tends to override
@@ -35,27 +31,22 @@ export const baseFontSizePx = 17
  * Setting it using `rem` feels kinda weird, but I like it,
  * as it's basically saying "define the current rem in the
  * old rem".
- *
  */
 export const rootFontSize = `${baseFontSizePx / 16}rem`
 
 /**
- * Base font size when printing (px)
- *
+ * Base font size when printing (px).
  *
  * Paper is read closer than a screen, so a smaller base
  * size reads comfortably and fits more on a page.
- *
  */
 export const printFontSizePx = 13
 
 /**
- * Root font size when printing (in non-adjusted rem)
- *
+ * Root font size when printing (in non-adjusted rem).
  *
  * Same approach as `rootFontSize`, to respect user font
  * preferences.
- *
  */
 export const printRootFontSize = `${printFontSizePx / 16}rem`
 
