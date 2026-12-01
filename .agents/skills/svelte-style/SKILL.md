@@ -18,6 +18,7 @@ Apply `code-quality`, `typescript-style` and `css-style` first. These rules add 
 
 - Keep a component's script to wiring state and events to its template. Move state that lives together into a class in a `.svelte.ts` module, and pure logic into a plain `.ts` module where it can be tested.
 - Give a piece of the template its own component once it has a name of its own.
+- Style an element in the component whose markup renders it. When a parent places or frames a child component, keep the element that does it in the parent's markup rather than reaching into the child with `:global`. The parent decides where things go, and the child decides what they look like.
 - Tie setup that belongs to an element, such as an observer, to that element with an attachment (`{@attach}`), so each concern sets itself up and cleans up on its own.
 
 ## Templates

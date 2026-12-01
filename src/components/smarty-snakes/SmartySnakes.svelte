@@ -157,7 +157,9 @@
     </svg>
 
     {#if showInstructions}
-      <Instructions id="{id}-instructions" played={game.played} {focused} />
+      <span class="instructions" id="{id}-instructions">
+        <Instructions played={game.played} {focused} />
+      </span>
     {/if}
   {/if}
 </button>
@@ -207,7 +209,7 @@
   }
 
   /* The drawing and its instructions share one spot */
-  button > :global(*) {
+  button > * {
     grid-area: 1 / 1;
   }
 
@@ -223,6 +225,19 @@
   /* A board without focus waits for a click to play */
   button:not(:focus) {
     cursor: pointer;
+  }
+
+  .instructions {
+    /* Above the drawing, whose blur paints it in a stacking context of its own */
+    z-index: 1;
+
+    place-self: center;
+    padding: 1em 1.5em;
+
+    /* Rounded like the board, by its radius in cells */
+    border-radius: calc(var(--radius) * 100cqi / var(--columns));
+    text-align: center;
+    background: var(--panel);
   }
 
   .grass {
