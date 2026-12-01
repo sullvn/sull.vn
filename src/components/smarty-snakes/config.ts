@@ -4,11 +4,6 @@
 export const moveInterval = 125
 
 /**
- * Share of the viewport's height the board may fill, tweaked by hand
- */
-export const maxViewportHeight = 0.7
-
-/**
  * Share of the board that must be on screen to keep playing.
  *
  * Below half, too much of the board is hidden to steer safely.
@@ -40,9 +35,9 @@ export const minHeight = 9
 export const tuftDensity = 0.3
 
 /**
- * Radius of food, of heads and tail ends, and of the board's corners, in cells.
+ * Radius of food and of the ends of snakes, in cells.
  *
- * Half a cell, so food and the ends of snakes are fully round.
+ * Half a cell, so they're fully round.
  */
 export const radius = 0.5
 

@@ -96,9 +96,15 @@ const date = toIsoDay(entry.data.date)
     margin-bottom: var(--proseHeadingGap);
   }
 
-  .content :global(:is(img, picture, figure, svg, video, canvas, iframe)) {
+  .content > :global(:is(img, figure, svg, video, canvas, iframe, astro-island)),
+  .content > :global(:is(picture, p) img) {
     margin-inline: auto;
     margin-block: var(--proseCodeBlockGap);
+  }
+
+  /* Astro renders islands with `display: contents`, which takes no margin */
+  .content > :global(astro-island) {
+    display: block;
   }
 
   .content :global(iframe) {

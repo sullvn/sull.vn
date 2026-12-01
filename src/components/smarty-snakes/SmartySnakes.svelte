@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { type BoardSize, boardSize } from './board-size.ts'
-  import { maxViewportHeight, radius } from './config.ts'
+  import { radius } from './config.ts'
   import { keyInput, tapInput } from './controls.ts'
   import { GameWorker } from './game-worker.svelte.ts'
   import { center } from './geometry.ts'
@@ -37,7 +37,7 @@
   const grassPath = $derived(size && grass(size.width, size.height))
 
   onMount(() => {
-    size = boardSize(board.clientWidth, innerHeight * maxViewportHeight)
+    size = boardSize(board.clientWidth, board.clientHeight)
     const started = new GameWorker(size)
     game = started
 
@@ -131,12 +131,10 @@
   type="button"
   bind:this={board}
   {@attach blurWhenHidden}
+  disabled={!game}
   class={{ stopped }}
   aria-label="Smarty Snakes"
   aria-describedby={showInstructions ? `${id}-instructions` : undefined}
-  style:--columns={size?.width}
-  style:--rows={size?.height}
-  style:--radius={radius}
   {onfocus}
   {onblur}
   {onkeydown}
@@ -184,24 +182,25 @@
     --ink: oklch(0.95 0.06 88);
     --glow: drop-shadow(0 0 0.15rem currentColor);
 
+    /* Corners of the board and its instructions, tweaked by hand */
+    --corner: 0.5rem;
+
     display: grid;
-    container-type: inline-size;
     inline-size: 100%;
 
-    /* Holds the board's space while the game loads */
-    aspect-ratio: var(--columns) / var(--rows);
+    /*
+     * Sized before the game loads, so the page never moves. The game then
+     * fits whole cells into it. The height is a share of the screen's,
+     * tweaked by hand.
+     */
+    block-size: 70svh;
     padding: 0;
     border: none;
     overflow: hidden;
     font: inherit;
     color: var(--ink);
     background: var(--field);
-
-    /*
-     * Rounded by the board's radius in cells. Percentages measure each axis
-     * on its own, so each gets its own share.
-     */
-    border-radius: calc(100% * var(--radius) / var(--columns)) / calc(100% * var(--radius) / var(--rows));
+    border-radius: var(--corner);
     touch-action: manipulation;
 
     /* The instructions show whether the board is in play */
@@ -213,8 +212,10 @@
     grid-area: 1 / 1;
   }
 
+  /* Fills the board, centering the cells in any space left over */
   svg {
     inline-size: 100%;
+    block-size: 100%;
     transition: filter 0.2s;
   }
 
@@ -222,8 +223,8 @@
     filter: blur(0.375rem);
   }
 
-  /* A board without focus waits for a click to play */
-  button:not(:focus) {
+  /* A board without focus waits for a click to play, once the game loads */
+  button:enabled:not(:focus) {
     cursor: pointer;
   }
 
@@ -233,9 +234,7 @@
 
     place-self: center;
     padding: 1em 1.5em;
-
-    /* Rounded like the board, by its radius in cells */
-    border-radius: calc(var(--radius) * 100cqi / var(--columns));
+    border-radius: var(--corner);
     text-align: center;
     background: var(--panel);
   }
