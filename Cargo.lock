@@ -117,13 +117,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "smoke"
-version = "0.0.0"
-dependencies = [
- "wasm-bindgen",
-]
-
-[[package]]
 name = "sullgrad"
 version = "0.0.0"
 
