@@ -98,6 +98,17 @@
   }
 
   /**
+   * Whether a tap on `target` landed on the board or the empty space around
+   * it.
+   *
+   * Taps on anything else, such as links and prose, keep their usual
+   * behavior.
+   */
+  function isAroundBoard(target: EventTarget | null): boolean {
+    return target instanceof Node && (board.contains(target) || target.contains(board))
+  }
+
+  /**
    * Taps on the left or right half of the screen turn the snake to its own
    * left or right, while the game moves.
    *
@@ -106,20 +117,20 @@
    * so swipes don't steer.
    */
   function steer(event: PointerEvent): void {
-    if (event.pointerType !== 'touch' || stopped) return
+    if (event.pointerType !== 'touch' || stopped || !isAroundBoard(event.target)) return
 
     game?.press(tapInput(event.clientX, innerWidth))
   }
 
   /**
-   * Keeps taps off the board from taking its focus, which would pause the
+   * Keeps steering taps from taking the board's focus, which would pause the
    * game.
    *
-   * Cancelling a touch's end cancels the click it would make, so a tap on a
-   * link steers rather than following it while the game moves.
+   * Cancelling a touch's end cancels the click it would make, which the empty
+   * space around the board has no use for.
    */
   function holdFocus(event: TouchEvent): void {
-    if (!stopped && event.cancelable) {
+    if (!stopped && event.cancelable && isAroundBoard(event.target)) {
       event.preventDefault()
     }
   }
