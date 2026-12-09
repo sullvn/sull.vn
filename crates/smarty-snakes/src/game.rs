@@ -1,5 +1,5 @@
 use rand::Rng;
-use sullgrad::error::LengthError;
+use sullgrad_scalar::error::LengthError;
 
 use crate::brain::{Brain, PlayerSample};
 use crate::controls::{Input, steer, wake};

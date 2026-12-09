@@ -1,5 +1,5 @@
 [package]
-name = "sullgrad"
+name = "sullgrad-scalar"
 edition.workspace = true
 
 [lints]

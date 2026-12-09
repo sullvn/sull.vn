@@ -112,12 +112,12 @@ version = "0.0.0"
 dependencies = [
  "js-sys",
  "rand",
- "sullgrad",
+ "sullgrad-scalar",
  "wasm-bindgen",
 ]
 
 [[package]]
-name = "sullgrad"
+name = "sullgrad-scalar"
 version = "0.0.0"
 
 [[package]]
