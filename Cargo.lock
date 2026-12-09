@@ -117,6 +117,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "sullgrad"
+version = "0.0.0"
+
+[[package]]
 name = "sullgrad-scalar"
 version = "0.0.0"
 
