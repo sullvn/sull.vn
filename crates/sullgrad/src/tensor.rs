@@ -1,4 +1,6 @@
-#[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
+use std::iter::zip;
+use std::ops::Add;
+
 struct Tensor {
     data: Box<[f32]>,
     shape: Box<[usize]>,
@@ -79,6 +81,35 @@ impl Tensor {
     }
 }
 
+impl Add<&Tensor> for &Tensor {
+    type Output = Result<Tensor, ()>;
+
+    fn add(self, rhs: &Tensor) -> Result<Tensor, ()> {
+        let (Some(&self_cols_n), Some(&rhs_rows_n)) = (self.shape.last(), rhs.shape.first()) else {
+            return Err(());
+        };
+
+        let mut result = Tensor {
+            data: Box::default(),
+            shape: self.shape.clone(),
+        };
+
+        if self.shape == rhs.shape {
+            result.data = zip(&self.data, &rhs.data).map(|(s, r)| s + r).collect();
+        } else if rhs.shape.len() == 1 && rhs_rows_n == self_cols_n {
+            result.data = self
+                .data
+                .chunks(self_cols_n)
+                .flat_map(|self_row| zip(self_row, &rhs.data).map(|(s, r)| s + r))
+                .collect();
+        } else {
+            return Err(());
+        }
+
+        Ok(result)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,6 +181,56 @@ mod tests {
             *x_t_t.data,
             [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
             "transpose twice results in no data change"
+        );
+    }
+
+    #[test]
+    fn add_scalar() {
+        let left = tensor(&[], &[1.0]);
+        let right = tensor(&[2], &[1.0, 2.0]);
+
+        assert!(
+            (&left + &right).is_err(),
+            "add rejects a tensor without dimensions"
+        );
+    }
+
+    #[test]
+    fn add() {
+        let left = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let right = tensor(&[2, 3], &[10.0, 20.0, 30.0, 40.0, 50.0, 60.0]);
+        let sum = (&left + &right).unwrap();
+
+        assert_eq!(*sum.shape, [2, 3], "sum keeps the operands' shape");
+        assert_eq!(
+            *sum.data,
+            [11.0, 22.0, 33.0, 44.0, 55.0, 66.0],
+            "each value is the sum of the values at its position"
+        );
+    }
+
+    #[test]
+    fn add_vector() {
+        let matrix = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let vector = tensor(&[3], &[10.0, 20.0, 30.0]);
+        let sum = (&matrix + &vector).unwrap();
+
+        assert_eq!(*sum.shape, [2, 3], "sum keeps the matrix's shape");
+        assert_eq!(
+            *sum.data,
+            [11.0, 22.0, 33.0, 14.0, 25.0, 36.0],
+            "the vector is added to each row"
+        );
+    }
+
+    #[test]
+    fn add_mismatch() {
+        let left = tensor(&[2, 3], &[0.0; 6]);
+        let right = tensor(&[3, 2], &[0.0; 6]);
+
+        assert!(
+            (&left + &right).is_err(),
+            "add rejects matrices whose shapes differ"
         );
     }
 
