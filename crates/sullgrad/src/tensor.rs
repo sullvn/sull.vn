@@ -5,6 +5,11 @@ struct Tensor {
 }
 
 impl Tensor {
+    ///
+    /// Matrix multiplication of two tensors.
+    ///
+    /// WARNING: This currently only supports 2D tensors.
+    ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     fn matmul(&self, other: &Self) -> Result<Self, ()> {
         let is_mismatched_inner_dim = self.shape.last() != other.shape.first();
@@ -12,7 +17,6 @@ impl Tensor {
             return Err(());
         }
 
-        // TODO: Figure out how tensors multiply above two dimensions
         let (Some(&rows_n), Some(&cols_n), Some(&inner_n)) =
             (self.shape.first(), other.shape.last(), self.shape.last())
         else {
@@ -24,12 +28,13 @@ impl Tensor {
             shape: vec![rows_n, cols_n].into_boxed_slice(),
         };
 
-        for r in 0usize..rows_n {
-            for c in 0usize..cols_n {
+        // Destination row and column for result tensor
+        for r in 0..rows_n {
+            for c in 0..cols_n {
                 let mut sum: f32 = 0.0;
 
-                // Inputs
-                for i in 0usize..inner_n {
+                // Iterate through matching row/column of input tensors
+                for i in 0..inner_n {
                     let left = self.data.get(r * inner_n + i).ok_or(())?;
                     let right = other.data.get(i * cols_n + c).ok_or(())?;
 
@@ -39,6 +44,34 @@ impl Tensor {
 
                 let dst = result.data.get_mut(r * cols_n + c).ok_or(())?;
                 *dst = sum;
+            }
+        }
+
+        Ok(result)
+    }
+
+    ///
+    /// Transpose the tensor, the rows becoming columns and vice versa.
+    ///
+    /// WARNING: This currently only supports 2D tensors.
+    ///
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
+    fn transpose(&self) -> Result<Self, ()> {
+        let (Some(&rows_n), Some(&cols_n)) = (self.shape.first(), self.shape.last()) else {
+            return Err(());
+        };
+
+        let mut result = Self {
+            data: vec![0.0; rows_n * cols_n].into_boxed_slice(),
+            shape: vec![cols_n, rows_n].into_boxed_slice(),
+        };
+
+        for r in 0..rows_n {
+            for c in 0..cols_n {
+                let src = self.data.get(r * cols_n + c).ok_or(())?;
+                let dst = result.data.get_mut(c * rows_n + r).ok_or(())?;
+
+                *dst = *src;
             }
         }
 
@@ -83,6 +116,40 @@ mod tests {
         assert!(
             left.matmul(&right).is_err(),
             "matmul rejects a left column count that differs from the right's rows"
+        );
+    }
+
+    #[test]
+    fn transpose() {
+        let x = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let x_t = x.transpose().unwrap();
+
+        assert_eq!(
+            *x_t.shape,
+            [3, 2],
+            "transpose flips the shape's rows and columns"
+        );
+        assert_eq!(
+            *x_t.data,
+            [1.0, 4.0, 2.0, 5.0, 3.0, 6.0],
+            "transpose changes the order of the stored data"
+        );
+    }
+
+    #[test]
+    fn transpose_twice() {
+        let x = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let x_t_t = x.transpose().unwrap().transpose().unwrap();
+
+        assert_eq!(
+            *x_t_t.shape,
+            [2, 3],
+            "transpose twice results in no shape change"
+        );
+        assert_eq!(
+            *x_t_t.data,
+            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "transpose twice results in no data change"
         );
     }
 
