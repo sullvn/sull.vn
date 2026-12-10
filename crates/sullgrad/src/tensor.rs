@@ -79,6 +79,37 @@ impl Tensor {
 
         Ok(result)
     }
+
+    ///
+    /// Sum a tensor along an axis, removing that axis.
+    ///
+    /// Supports tensors of any dimension.
+    ///
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
+    fn sum(&self, axis: usize) -> Result<Self, ()> {
+        let outer_n: usize = self.shape.get(..axis).ok_or(())?.iter().product();
+        let axis_n = *self.shape.get(axis).ok_or(())?;
+        let inner_n: usize = self.shape.get(axis + 1..).ok_or(())?.iter().product();
+
+        let mut shape_vec = self.shape.to_vec();
+        shape_vec.remove(axis);
+        let shape = shape_vec.into_boxed_slice();
+
+        let mut data = vec![0.0; outer_n * inner_n].into_boxed_slice();
+
+        for o in 0..outer_n {
+            for a in 0..axis_n {
+                for i in 0..inner_n {
+                    let src = self.data.get((o * axis_n + a) * inner_n + i).ok_or(())?;
+                    let dst = data.get_mut(o * inner_n + i).ok_or(())?;
+
+                    *dst += *src;
+                }
+            }
+        }
+
+        Ok(Self { data, shape })
+    }
 }
 
 impl Add<&Tensor> for &Tensor {
@@ -232,6 +263,65 @@ mod tests {
             (&left + &right).is_err(),
             "add rejects matrices whose shapes differ"
         );
+    }
+
+    #[test]
+    fn sum_first() {
+        let sum = tensor_2x3x2().sum(0).unwrap();
+
+        assert_eq!(*sum.shape, [3, 2], "sum removes the first axis");
+        assert_eq!(
+            *sum.data,
+            [8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
+            "each value is the sum along the first axis"
+        );
+    }
+
+    #[test]
+    fn sum_middle() {
+        let sum = tensor_2x3x2().sum(1).unwrap();
+
+        assert_eq!(*sum.shape, [2, 2], "sum removes the middle axis");
+        assert_eq!(
+            *sum.data,
+            [9.0, 12.0, 27.0, 30.0],
+            "each value is the sum along the middle axis"
+        );
+    }
+
+    #[test]
+    fn sum_last() {
+        let sum = tensor_2x3x2().sum(2).unwrap();
+
+        assert_eq!(*sum.shape, [2, 3], "sum removes the last axis");
+        assert_eq!(
+            *sum.data,
+            [3.0, 7.0, 11.0, 15.0, 19.0, 23.0],
+            "each value is the sum along the last axis"
+        );
+    }
+
+    #[test]
+    fn sum_invalid() {
+        assert!(
+            tensor_2x3x2().sum(3).is_err(),
+            "sum rejects an axis the tensor doesn't have"
+        );
+    }
+
+    fn tensor_2x3x2() -> Tensor {
+        tensor(
+            &[2, 3, 2],
+            &[
+                1.0, 2.0, //
+                3.0, 4.0, //
+                5.0, 6.0, //
+                //
+                7.0, 8.0, //
+                9.0, 10.0, //
+                11.0, 12.0,
+            ],
+        )
     }
 
     fn tensor(shape: &[usize], data: &[f32]) -> Tensor {
