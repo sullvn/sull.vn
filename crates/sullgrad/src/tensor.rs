@@ -1,5 +1,5 @@
 use std::iter::zip;
-use std::ops::Add;
+use std::ops::{Add, Mul, Sub};
 
 struct Tensor {
     data: Box<[f32]>,
@@ -110,34 +110,96 @@ impl Tensor {
 
         Ok(Self { data, shape })
     }
+
+    ///
+    /// Element-wise `e`, raised to the power of each element.
+    ///
+    /// Mirrors the function signature of [`f64::exp`].
+    ///
+    fn exp(&self) -> Self {
+        self.map(f32::exp)
+    }
+
+    ///
+    /// Element-wise logarithm, base `e`, of each element.
+    ///
+    /// Mirrors the function signature of [`f64::ln`].
+    ///
+    fn ln(&self) -> Self {
+        self.map(f32::ln)
+    }
+
+    ///
+    /// Element-wise tanh of each element.
+    ///
+    /// Mirrors the function signature of [`f64::tanh`].
+    ///
+    fn tanh(&self) -> Self {
+        self.map(f32::tanh)
+    }
+
+    /// Map over the tensor elements
+    fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
+        Self {
+            data: self.data.iter().map(|x| f(*x)).collect(),
+            shape: self.shape.clone(),
+        }
+    }
+
+    ///
+    /// Broadcast an element-wise binary operation over two tensors.
+    ///
+    /// The right-hand side operand can either be a tensor of
+    /// the same shape, or a valid vector operand. 
+    ///
+    fn broadcast(&self, other: &Self, mut f: impl FnMut(f32, f32) -> f32) -> Result<Self, ()> {
+        let (Some(&self_last_n), Some(&other_first_n)) = (self.shape.last(), other.shape.first()) else {
+            return Err(());
+        };
+
+        if self.shape == other.shape {
+            Ok(self.zip_with(other, f))
+        } else if other.shape.len() == 1 && self_last_n == other_first_n {
+            let data = self.data.iter().enumerate()
+                .map(|(i, &s)| f(s, other.data.get(i % other_first_n).copied().unwrap_or_default()))
+                .collect();
+
+            Ok(Self { data, shape: self.shape.clone() })
+        } else {
+            Err(())
+        }
+    }
+
+    /// Zip two tensors into one
+    fn zip_with(&self, other: &Self, mut f: impl FnMut(f32, f32) -> f32) -> Self {
+        Self {
+            data: zip(&self.data, &other.data).map(|(s, o)| f(*s, *o)).collect(),
+            shape: self.shape.clone(),
+        }
+    }
 }
 
 impl Add<&Tensor> for &Tensor {
     type Output = Result<Tensor, ()>;
 
     fn add(self, rhs: &Tensor) -> Result<Tensor, ()> {
-        let (Some(&self_cols_n), Some(&rhs_rows_n)) = (self.shape.last(), rhs.shape.first()) else {
-            return Err(());
-        };
+        self.broadcast(rhs, |s, r| s + r)
+    }
+}
 
-        let mut result = Tensor {
-            data: Box::default(),
-            shape: self.shape.clone(),
-        };
+impl Mul<&Tensor> for &Tensor {
+    type Output = Result<Tensor, ()>;
 
-        if self.shape == rhs.shape {
-            result.data = zip(&self.data, &rhs.data).map(|(s, r)| s + r).collect();
-        } else if rhs.shape.len() == 1 && rhs_rows_n == self_cols_n {
-            result.data = self
-                .data
-                .chunks(self_cols_n)
-                .flat_map(|self_row| zip(self_row, &rhs.data).map(|(s, r)| s + r))
-                .collect();
-        } else {
-            return Err(());
-        }
+    fn mul(self, rhs: &Tensor) -> Result<Tensor, ()> {
+        self.broadcast(rhs, |s, r| s * r)
+    }
+}
 
-        Ok(result)
+impl Sub<&Tensor> for &Tensor {
+    type Output = Result<Tensor, ()>;
+
+    fn sub(self, rhs: &Tensor) -> Result<Tensor, ()> {
+        self.broadcast(rhs, |s, r| s - r)
     }
 }
 
@@ -266,6 +328,32 @@ mod tests {
     }
 
     #[test]
+    fn mul() {
+        let left = tensor(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
+        let right = tensor(&[2, 2], &[10.0, 20.0, 30.0, 40.0]);
+        let product = (&left * &right).unwrap();
+
+        assert_eq!(
+            *product.data,
+            [10.0, 40.0, 90.0, 160.0],
+            "each value is the product of the values at its position"
+        );
+    }
+
+    #[test]
+    fn sub() {
+        let left = tensor(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
+        let right = tensor(&[2, 2], &[10.0, 20.0, 30.0, 40.0]);
+        let difference = (&left - &right).unwrap();
+
+        assert_eq!(
+            *difference.data,
+            [-9.0, -18.0, -27.0, -36.0],
+            "each value is the difference of the values at its position"
+        );
+    }
+
+    #[test]
     fn sum_first() {
         let sum = tensor_2x3x2().sum(0).unwrap();
 
@@ -306,6 +394,39 @@ mod tests {
         assert!(
             tensor_2x3x2().sum(3).is_err(),
             "sum rejects an axis the tensor doesn't have"
+        );
+    }
+
+    #[test]
+    fn exp() {
+        let x = tensor(&[2], &[1.0, 2.0]);
+
+        assert_eq!(
+            *x.exp().data,
+            [1.0_f32.exp(), 2.0_f32.exp()],
+            "each value is the exponential of the value at its position"
+        );
+    }
+
+    #[test]
+    fn ln() {
+        let x = tensor(&[2], &[1.0, 2.0]);
+
+        assert_eq!(
+            *x.ln().data,
+            [1.0_f32.ln(), 2.0_f32.ln()],
+            "each value is the natural logarithm of the value at its position"
+        );
+    }
+
+    #[test]
+    fn tanh() {
+        let x = tensor(&[2], &[1.0, 2.0]);
+
+        assert_eq!(
+            *x.tanh().data,
+            [1.0_f32.tanh(), 2.0_f32.tanh()],
+            "each value is the hyperbolic tangent of the value at its position"
         );
     }
 
