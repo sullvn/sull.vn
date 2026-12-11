@@ -116,6 +116,7 @@ impl Tensor {
     ///
     /// Mirrors the function signature of [`f64::exp`].
     ///
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     fn exp(&self) -> Self {
         self.map(f32::exp)
     }
@@ -125,6 +126,7 @@ impl Tensor {
     ///
     /// Mirrors the function signature of [`f64::ln`].
     ///
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     fn ln(&self) -> Self {
         self.map(f32::ln)
     }
@@ -134,11 +136,13 @@ impl Tensor {
     ///
     /// Mirrors the function signature of [`f64::tanh`].
     ///
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     fn tanh(&self) -> Self {
         self.map(f32::tanh)
     }
 
     /// Map over the tensor elements
+    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
         Self {
             data: self.data.iter().map(|x| f(*x)).collect(),
@@ -150,21 +154,37 @@ impl Tensor {
     /// Broadcast an element-wise binary operation over two tensors.
     ///
     /// The right-hand side operand can either be a tensor of
-    /// the same shape, or a valid vector operand. 
+    /// the same shape, or a valid vector operand.
     ///
     fn broadcast(&self, other: &Self, mut f: impl FnMut(f32, f32) -> f32) -> Result<Self, ()> {
-        let (Some(&self_last_n), Some(&other_first_n)) = (self.shape.last(), other.shape.first()) else {
+        let (Some(&self_last_n), Some(&other_first_n)) = (self.shape.last(), other.shape.first())
+        else {
             return Err(());
         };
 
         if self.shape == other.shape {
             Ok(self.zip_with(other, f))
         } else if other.shape.len() == 1 && self_last_n == other_first_n {
-            let data = self.data.iter().enumerate()
-                .map(|(i, &s)| f(s, other.data.get(i % other_first_n).copied().unwrap_or_default()))
+            let data = self
+                .data
+                .iter()
+                .enumerate()
+                .map(|(i, &s)| {
+                    f(
+                        s,
+                        other
+                            .data
+                            .get(i % other_first_n)
+                            .copied()
+                            .unwrap_or_default(),
+                    )
+                })
                 .collect();
 
-            Ok(Self { data, shape: self.shape.clone() })
+            Ok(Self {
+                data,
+                shape: self.shape.clone(),
+            })
         } else {
             Err(())
         }
@@ -173,7 +193,9 @@ impl Tensor {
     /// Zip two tensors into one
     fn zip_with(&self, other: &Self, mut f: impl FnMut(f32, f32) -> f32) -> Self {
         Self {
-            data: zip(&self.data, &other.data).map(|(s, o)| f(*s, *o)).collect(),
+            data: zip(&self.data, &other.data)
+                .map(|(s, o)| f(*s, *o))
+                .collect(),
             shape: self.shape.clone(),
         }
     }
