@@ -4,7 +4,7 @@ impl Tensor {
     ///
     /// Element-wise `e`, raised to the power of each element.
     ///
-    /// Mirrors the function signature of [`f64::exp`].
+    /// Mirrors the function signature of [`f32::exp`].
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn exp(&self) -> Self {

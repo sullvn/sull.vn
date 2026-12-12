@@ -4,7 +4,7 @@ impl Tensor {
     ///
     /// Element-wise tanh of each element.
     ///
-    /// Mirrors the function signature of [`f64::tanh`].
+    /// Mirrors the function signature of [`f32::tanh`].
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn tanh(&self) -> Self {
