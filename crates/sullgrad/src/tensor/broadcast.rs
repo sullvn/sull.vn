@@ -8,10 +8,33 @@ impl Tensor {
     /// Combines each element with its partner in `other`,
     /// after expanding `other` to this tensor's shape.
     ///
-    /// `other` expands along an axis where it has length
-    /// 1, and along leading axes it doesn't have, as
-    /// broadcasting does in `PyTorch`. Only `other`
-    /// expands, and only at the ends of its shape.
+    /// `other` can be smaller than this tensor in two
+    /// ways, and each needs a step of its own:
+    ///
+    /// - Its last axes can have length 1. One element
+    ///   then stands for several in a row, so each
+    ///   element is repeated.
+    ///
+    /// - Its first axes can be missing or have length 1.
+    ///   All of `other` then stands for each block in
+    ///   turn, so the whole sequence is tiled, starting
+    ///   over every time it runs out.
+    ///
+    /// This example needs both steps. The last axis of
+    /// `other` is 1 where this tensor has 3, and its
+    /// first axis is missing:
+    ///
+    /// ```text
+    /// self      [2, 2, 3]    1  2  3  4  5  6  7  8  9 10 11 12
+    /// other        [2, 1]   10 20
+    ///
+    /// repeats   3
+    /// repeated              10 10 10 20 20 20
+    /// tiled                 10 10 10 20 20 20 10 10 10 20 20 20
+    /// ```
+    ///
+    /// Each element of this tensor now has its partner
+    /// right below it.
     ///
     pub(super) fn broadcast(
         &self,
@@ -19,34 +42,6 @@ impl Tensor {
         mut f: impl FnMut(f32, f32) -> f32,
     ) -> Result<Self, TensorError> {
         let repeats = self.repeats(other).ok_or(TensorError::Shape)?;
-
-        //
-        // `other` can be smaller than this tensor in two
-        // ways, and each needs a step of its own:
-        //
-        // - Its last axes can have length 1. One element
-        //   then stands for several in a row, so each
-        //   element is repeated.
-        //
-        // - Its first axes can be missing or have length
-        //   1. All of `other` then stands for each block
-        //   in turn, so the whole sequence is tiled,
-        //   starting over every time it runs out.
-        //
-        // This example needs both steps. The last axis of
-        // `other` is 1 where this tensor has 3, and its
-        // first axis is missing:
-        //
-        //     self      [2, 2, 3]    1  2  3  4  5  6  7  8  9 10 11 12
-        //     other        [2, 1]   10 20
-        //
-        //     repeats   3
-        //     repeated              10 10 10 20 20 20
-        //     tiled                 10 10 10 20 20 20 10 10 10 20 20 20
-        //
-        // Each element of this tensor now has its partner
-        // right below it.
-        //
         let repeated = other
             .data
             .iter()
