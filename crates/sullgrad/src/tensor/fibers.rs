@@ -2,13 +2,38 @@ use super::Tensor;
 
 impl Tensor {
     ///
-    /// Every fiber along `axis`: each run of elements
-    /// you get by letting that index count up while
-    /// every other index stays put, as tensor maths
-    /// defines it.
+    /// Every fiber along `axis`.
+    ///
+    /// A fiber is a line of elements running along one
+    /// axis, as tensor maths defines it. A matrix's
+    /// fibers along its first axis are its columns,
+    /// and along its last axis its rows:
+    ///
+    /// ```text
+    /// x            1 2 3
+    ///              4 5 6
+    ///
+    /// x.fibers(0)  [1, 4] [2, 5] [3, 6]
+    /// x.fibers(1)  [1, 2, 3] [4, 5, 6]
+    /// ```
+    ///
+    /// With more axes, a fiber still runs along one
+    /// axis while its place along every other axis
+    /// stays the same. Here `x` is two matrices, and
+    /// its fibers along the middle axis are the
+    /// columns of each:
+    ///
+    /// ```text
+    /// x            1 2     7  8
+    ///              3 4     9 10
+    ///              5 6    11 12
+    ///
+    /// x.fibers(1)  [1, 3, 5] [2, 4, 6] [7, 9, 11] [8, 10, 12]
+    /// ```
     ///
     /// An axis the tensor doesn't have counts as an
-    /// axis of length 1, so each element is its own fiber.
+    /// axis of length 1, so each element is its own
+    /// fiber.
     ///
     pub(super) fn fibers(&self, axis: usize) -> impl Iterator<Item = impl Iterator<Item = f32>> {
         let mut lengths = self.shape.iter().copied();
@@ -17,12 +42,6 @@ impl Tensor {
         let inner_n: usize = lengths.product();
         let block_n = axis_n * inner_n;
 
-        //
-        // The axes before `axis` cut the data into
-        // `outer_n` blocks. A block's fibers start on its
-        // first `inner_n` elements, and each steps
-        // `inner_n` elements at a time.
-        //
         let elements = self.data.iter().copied();
         let fiber = move |start| elements.clone().skip(start).step_by(inner_n).take(axis_n);
 
