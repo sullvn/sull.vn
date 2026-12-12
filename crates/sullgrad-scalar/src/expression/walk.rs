@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-use std::rc::Rc;
 
 use super::Expression;
 
@@ -35,11 +34,6 @@ impl Expression {
 
     fn operands(&self) -> impl Iterator<Item = Self> {
         [self.left(), self.right()].into_iter().flatten().cloned()
-    }
-
-    fn id(&self) -> usize {
-        let Self(node) = self;
-        Rc::as_ptr(node).addr()
     }
 }
 

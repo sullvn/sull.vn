@@ -1,14 +1,14 @@
-//! A humble micrograd implementation
-pub mod error;
-mod expression;
-mod layer;
-mod loss;
-mod math;
-mod mlp;
-mod model;
-mod neuron;
+//!
+//! Tensors and the math on them, for writing a
+//! neural network by hand.
+//!
+//! - `tensor` holds `Tensor`, with each operation in
+//!   a file of its own, named after its `PyTorch`
+//!   counterpart.
+//!
+//! - `error` holds the ways two tensors' shapes can
+//!   fail to fit.
+//!
 
-#[cfg(test)]
-mod testing;
-
-pub use model::{Model, Sample};
+mod error;
+mod tensor;

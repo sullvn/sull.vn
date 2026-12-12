@@ -8,7 +8,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 js-sys = "0.3"
 rand = { version = "0.10", default-features = false }
-sullgrad = { path = "../sullgrad" }
+sullgrad-scalar = { path = "../sullgrad-scalar" }
 wasm-bindgen = "0.2"
 
 [lints]

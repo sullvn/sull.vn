@@ -5,7 +5,7 @@ use super::{Expr, Expression};
 impl<R: Into<Self>> Add<R> for Expression {
     type Output = Self;
 
-    fn add(self, rhs: R) -> Self {
+    fn add(self, rhs: R) -> Self::Output {
         AddExpr::new(self, rhs.into()).into()
     }
 }
@@ -13,7 +13,7 @@ impl<R: Into<Self>> Add<R> for Expression {
 impl<R: Into<Expression>> Add<R> for &Expression {
     type Output = Expression;
 
-    fn add(self, rhs: R) -> Expression {
+    fn add(self, rhs: R) -> Self::Output {
         self.clone() + rhs
     }
 }
