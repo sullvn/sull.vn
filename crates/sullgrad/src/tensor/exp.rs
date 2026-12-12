@@ -2,7 +2,7 @@ use super::Tensor;
 
 impl Tensor {
     ///
-    /// Element-wise `e`, raised to the power of each element.
+    /// `e` raised to the power of each element.
     ///
     /// Mirrors the function signature of [`f32::exp`].
     ///

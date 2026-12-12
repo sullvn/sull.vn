@@ -4,7 +4,8 @@ use super::Tensor;
 
 impl Tensor {
     ///
-    /// Transpose the tensor, the rows becoming columns and vice versa.
+    /// Transposes the tensor, so its rows become its
+    /// columns.
     ///
     /// Swaps the last two axes, so each matrix in a batch
     /// is transposed. A tensor with fewer than two axes

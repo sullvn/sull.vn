@@ -2,7 +2,7 @@ use super::Tensor;
 
 impl Tensor {
     ///
-    /// Element-wise tanh of each element.
+    /// The hyperbolic tangent of each element.
     ///
     /// Mirrors the function signature of [`f32::tanh`].
     ///

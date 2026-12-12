@@ -11,7 +11,7 @@ pub(crate) struct Tensor {
 }
 
 impl Tensor {
-    /// Map over the tensor elements
+    /// Applies `f` to each element
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(super) fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
         Self {

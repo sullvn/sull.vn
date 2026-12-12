@@ -2,7 +2,7 @@ use super::Tensor;
 
 impl Tensor {
     ///
-    /// Element-wise logarithm, base `e`, of each element.
+    /// The natural logarithm of each element.
     ///
     /// Named after `PyTorch`'s `Tensor.log`. Rust calls
     /// it [`f32::ln`].
