@@ -3,6 +3,13 @@ use std::ops::{Add, Mul, Sub};
 
 use crate::error::TensorError;
 
+///
+/// A grid of numbers with any number of dimensions.
+///
+/// `data` holds them row by row, so its length is
+/// always the product of `shape`.
+///
+#[derive(Debug, PartialEq)]
 struct Tensor {
     data: Box<[f32]>,
     shape: Box<[usize]>,
@@ -234,252 +241,289 @@ impl Sub<&Tensor> for &Tensor {
     }
 }
 
+impl From<f32> for Tensor {
+    fn from(value: f32) -> Self {
+        Self {
+            data: [value].into(),
+            shape: [].into(),
+        }
+    }
+}
+
+impl<const N: usize> From<[f32; N]> for Tensor {
+    fn from(values: [f32; N]) -> Self {
+        Self {
+            data: values.into(),
+            shape: [N].into(),
+        }
+    }
+}
+
+impl<const R: usize, const C: usize> From<[[f32; C]; R]> for Tensor {
+    fn from(rows: [[f32; C]; R]) -> Self {
+        Self {
+            data: rows.as_flattened().into(),
+            shape: [R, C].into(),
+        }
+    }
+}
+
+impl<const A: usize, const B: usize, const C: usize> From<[[[f32; C]; B]; A]> for Tensor {
+    fn from(blocks: [[[f32; C]; B]; A]) -> Self {
+        Self {
+            data: blocks.as_flattened().as_flattened().into(),
+            shape: [A, B, C].into(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn matmul() {
-        let left = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
-        let right = tensor(
-            &[3, 4],
-            &[
-                1.0, 2.0, 3.0, 4.0, //
-                5.0, 6.0, 7.0, 8.0, //
-                9.0, 10.0, 11.0, 12.0,
-            ],
-        );
-        let product = left.matmul(&right).unwrap();
+        let left = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+        let right = Tensor::from([
+            [1.0, 2.0, 3.0, 4.0],
+            [5.0, 6.0, 7.0, 8.0],
+            [9.0, 10.0, 11.0, 12.0],
+        ]);
 
         assert_eq!(
-            *product.shape,
-            [2, 4],
-            "product has the left's rows and the right's columns"
-        );
-        assert_eq!(
-            *product.data,
-            [38.0, 44.0, 50.0, 56.0, 83.0, 98.0, 113.0, 128.0],
+            left.matmul(&right),
+            Ok(Tensor::from([
+                [38.0, 44.0, 50.0, 56.0],
+                [83.0, 98.0, 113.0, 128.0],
+            ])),
             "each value is the dot product of a left row and a right column"
         );
     }
 
     #[test]
     fn matmul_inner_dimension_mismatch() {
-        let left = tensor(&[2, 3], &[0.0; 6]);
-        let right = tensor(&[4, 2], &[0.0; 8]);
+        let left = Tensor::from([[0.0; 3]; 2]);
+        let right = Tensor::from([[0.0; 2]; 4]);
 
-        assert!(
-            left.matmul(&right).is_err(),
+        assert_eq!(
+            left.matmul(&right),
+            Err(TensorError::Shape),
             "matmul rejects a left column count that differs from the right's rows"
         );
     }
 
     #[test]
     fn transpose() {
-        let x = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
-        let x_t = x.transpose().unwrap();
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
 
         assert_eq!(
-            *x_t.shape,
-            [3, 2],
-            "transpose flips the shape's rows and columns"
-        );
-        assert_eq!(
-            *x_t.data,
-            [1.0, 4.0, 2.0, 5.0, 3.0, 6.0],
-            "transpose changes the order of the stored data"
+            x.transpose(),
+            Ok(Tensor::from([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])),
+            "the rows become the columns"
         );
     }
 
     #[test]
     fn transpose_twice() {
-        let x = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
-        let x_t_t = x.transpose().unwrap().transpose().unwrap();
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+        let x_t = x.transpose().unwrap();
 
-        assert_eq!(
-            *x_t_t.shape,
-            [2, 3],
-            "transpose twice results in no shape change"
-        );
-        assert_eq!(
-            *x_t_t.data,
-            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-            "transpose twice results in no data change"
-        );
+        assert_eq!(x_t.transpose(), Ok(x), "transposing twice changes nothing");
     }
 
     #[test]
     fn add_scalar() {
-        let left = tensor(&[], &[1.0]);
-        let right = tensor(&[2], &[1.0, 2.0]);
+        let left = Tensor::from(1.0);
+        let right = Tensor::from([1.0, 2.0]);
 
-        assert!(
-            (&left + &right).is_err(),
-            "add rejects a tensor without dimensions"
+        assert_eq!(
+            &left + &right,
+            Err(TensorError::Shape),
+            "add rejects a left without dimensions"
         );
     }
 
     #[test]
     fn add() {
-        let left = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
-        let right = tensor(&[2, 3], &[10.0, 20.0, 30.0, 40.0, 50.0, 60.0]);
-        let sum = (&left + &right).unwrap();
+        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let right = Tensor::from([[10.0, 20.0], [30.0, 40.0]]);
 
-        assert_eq!(*sum.shape, [2, 3], "sum keeps the operands' shape");
         assert_eq!(
-            *sum.data,
-            [11.0, 22.0, 33.0, 44.0, 55.0, 66.0],
+            &left + &right,
+            Ok(Tensor::from([[11.0, 22.0], [33.0, 44.0]])),
             "each value is the sum of the values at its position"
         );
     }
 
     #[test]
     fn add_vector() {
-        let matrix = tensor(&[2, 3], &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
-        let vector = tensor(&[3], &[10.0, 20.0, 30.0]);
-        let sum = (&matrix + &vector).unwrap();
+        let matrix = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+        let vector = Tensor::from([10.0, 20.0, 30.0]);
 
-        assert_eq!(*sum.shape, [2, 3], "sum keeps the matrix's shape");
         assert_eq!(
-            *sum.data,
-            [11.0, 22.0, 33.0, 14.0, 25.0, 36.0],
+            &matrix + &vector,
+            Ok(Tensor::from([[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]])),
             "the vector is added to each row"
         );
     }
 
     #[test]
     fn add_mismatch() {
-        let left = tensor(&[2, 3], &[0.0; 6]);
-        let right = tensor(&[3, 2], &[0.0; 6]);
+        let left = Tensor::from([[0.0; 3]; 2]);
+        let right = Tensor::from([[0.0; 2]; 3]);
 
-        assert!(
-            (&left + &right).is_err(),
+        assert_eq!(
+            &left + &right,
+            Err(TensorError::Shape),
             "add rejects matrices whose shapes differ"
         );
     }
 
     #[test]
     fn mul() {
-        let left = tensor(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
-        let right = tensor(&[2, 2], &[10.0, 20.0, 30.0, 40.0]);
-        let product = (&left * &right).unwrap();
+        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let right = Tensor::from([[10.0, 20.0], [30.0, 40.0]]);
 
         assert_eq!(
-            *product.data,
-            [10.0, 40.0, 90.0, 160.0],
+            &left * &right,
+            Ok(Tensor::from([[10.0, 40.0], [90.0, 160.0]])),
             "each value is the product of the values at its position"
         );
     }
 
     #[test]
     fn sub() {
-        let left = tensor(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
-        let right = tensor(&[2, 2], &[10.0, 20.0, 30.0, 40.0]);
-        let difference = (&left - &right).unwrap();
+        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let right = Tensor::from([[10.0, 20.0], [30.0, 40.0]]);
 
         assert_eq!(
-            *difference.data,
-            [-9.0, -18.0, -27.0, -36.0],
+            &left - &right,
+            Ok(Tensor::from([[-9.0, -18.0], [-27.0, -36.0]])),
             "each value is the difference of the values at its position"
         );
     }
 
     #[test]
     fn sum_first() {
-        let sum = tensor_2x3x2().sum(0).unwrap();
-
-        assert_eq!(*sum.shape, [3, 2], "sum removes the first axis");
         assert_eq!(
-            *sum.data,
-            [8.0, 10.0, 12.0, 14.0, 16.0, 18.0],
+            tensor_2x3x2().sum(0),
+            Ok(Tensor::from([[8.0, 10.0], [12.0, 14.0], [16.0, 18.0]])),
             "each value is the sum along the first axis"
         );
     }
 
     #[test]
     fn sum_middle() {
-        let sum = tensor_2x3x2().sum(1).unwrap();
-
-        assert_eq!(*sum.shape, [2, 2], "sum removes the middle axis");
         assert_eq!(
-            *sum.data,
-            [9.0, 12.0, 27.0, 30.0],
+            tensor_2x3x2().sum(1),
+            Ok(Tensor::from([[9.0, 12.0], [27.0, 30.0]])),
             "each value is the sum along the middle axis"
         );
     }
 
     #[test]
     fn sum_last() {
-        let sum = tensor_2x3x2().sum(2).unwrap();
-
-        assert_eq!(*sum.shape, [2, 3], "sum removes the last axis");
         assert_eq!(
-            *sum.data,
-            [3.0, 7.0, 11.0, 15.0, 19.0, 23.0],
+            tensor_2x3x2().sum(2),
+            Ok(Tensor::from([[3.0, 7.0, 11.0], [15.0, 19.0, 23.0]])),
             "each value is the sum along the last axis"
         );
     }
 
     #[test]
     fn sum_invalid() {
-        assert!(
-            tensor_2x3x2().sum(3).is_err(),
+        assert_eq!(
+            tensor_2x3x2().sum(3),
+            Err(()),
             "sum rejects an axis the tensor doesn't have"
         );
     }
 
     #[test]
     fn exp() {
-        let x = tensor(&[2], &[1.0, 2.0]);
+        let x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            *x.exp().data,
-            [1.0_f32.exp(), 2.0_f32.exp()],
+            x.exp(),
+            Tensor::from([1.0_f32.exp(), 2.0_f32.exp()]),
             "each value is the exponential of the value at its position"
         );
     }
 
     #[test]
     fn ln() {
-        let x = tensor(&[2], &[1.0, 2.0]);
+        let x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            *x.ln().data,
-            [1.0_f32.ln(), 2.0_f32.ln()],
+            x.ln(),
+            Tensor::from([1.0_f32.ln(), 2.0_f32.ln()]),
             "each value is the natural logarithm of the value at its position"
         );
     }
 
     #[test]
     fn tanh() {
-        let x = tensor(&[2], &[1.0, 2.0]);
+        let x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            *x.tanh().data,
-            [1.0_f32.tanh(), 2.0_f32.tanh()],
+            x.tanh(),
+            Tensor::from([1.0_f32.tanh(), 2.0_f32.tanh()]),
             "each value is the hyperbolic tangent of the value at its position"
         );
     }
 
-    fn tensor_2x3x2() -> Tensor {
-        tensor(
-            &[2, 3, 2],
-            &[
-                1.0, 2.0, //
-                3.0, 4.0, //
-                5.0, 6.0, //
-                //
-                7.0, 8.0, //
-                9.0, 10.0, //
-                11.0, 12.0,
-            ],
-        )
+    #[test]
+    fn from_scalar() {
+        let x = Tensor::from(7.0);
+
+        assert!(x.shape.is_empty(), "a number has no dimensions");
+        assert_eq!(*x.data, [7.0], "a number is the only element");
     }
 
-    fn tensor(shape: &[usize], data: &[f32]) -> Tensor {
-        Tensor {
-            data: data.into(),
-            shape: shape.into(),
-        }
+    #[test]
+    fn from_vector() {
+        let x = Tensor::from([1.0, 2.0, 3.0]);
+
+        assert_eq!(*x.shape, [3], "an array has one dimension");
+        assert_eq!(*x.data, [1.0, 2.0, 3.0], "an array keeps its order");
+    }
+
+    #[test]
+    fn from_matrix() {
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+
+        assert_eq!(*x.shape, [2, 3], "the shape is rows, then columns");
+        assert_eq!(
+            *x.data,
+            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "rows are stored one after another"
+        );
+    }
+
+    #[test]
+    fn from_three_dimensions() {
+        let x = Tensor::from([[[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]]]);
+
+        assert_eq!(*x.shape, [2, 2, 2], "the shape reads from the outside in");
+        assert_eq!(
+            *x.data,
+            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+            "matrices are stored one after another"
+        );
+    }
+
+    #[test]
+    fn from_empty() {
+        let x = Tensor::from([[0.0; 3]; 0]);
+
+        assert_eq!(*x.shape, [0, 3], "an empty array keeps its inner length");
+        assert!(x.data.is_empty(), "an empty array has no elements");
+    }
+
+    fn tensor_2x3x2() -> Tensor {
+        Tensor::from([
+            [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]],
+            [[7.0, 8.0], [9.0, 10.0], [11.0, 12.0]],
+        ])
     }
 }
