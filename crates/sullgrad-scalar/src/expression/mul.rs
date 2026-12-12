@@ -5,7 +5,7 @@ use super::{Expr, Expression};
 impl<R: Into<Self>> Mul<R> for Expression {
     type Output = Self;
 
-    fn mul(self, rhs: R) -> Self {
+    fn mul(self, rhs: R) -> Self::Output {
         MulExpr::new(self, rhs.into()).into()
     }
 }
@@ -13,7 +13,7 @@ impl<R: Into<Self>> Mul<R> for Expression {
 impl<R: Into<Expression>> Mul<R> for &Expression {
     type Output = Expression;
 
-    fn mul(self, rhs: R) -> Expression {
+    fn mul(self, rhs: R) -> Self::Output {
         self.clone() * rhs
     }
 }

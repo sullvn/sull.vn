@@ -5,7 +5,7 @@ use super::Expression;
 impl<R: Into<Self>> Div<R> for Expression {
     type Output = Self;
 
-    fn div(self, rhs: R) -> Self {
+    fn div(self, rhs: R) -> Self::Output {
         self * rhs.into().pow(-1.0)
     }
 }
@@ -13,7 +13,7 @@ impl<R: Into<Self>> Div<R> for Expression {
 impl<R: Into<Expression>> Div<R> for &Expression {
     type Output = Expression;
 
-    fn div(self, rhs: R) -> Expression {
+    fn div(self, rhs: R) -> Self::Output {
         self.clone() / rhs
     }
 }

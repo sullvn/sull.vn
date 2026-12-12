@@ -5,7 +5,7 @@ use super::Expression;
 impl Neg for Expression {
     type Output = Self;
 
-    fn neg(self) -> Self {
+    fn neg(self) -> Self::Output {
         self * -1.0
     }
 }
@@ -13,7 +13,7 @@ impl Neg for Expression {
 impl Neg for &Expression {
     type Output = Expression;
 
-    fn neg(self) -> Expression {
+    fn neg(self) -> Self::Output {
         -self.clone()
     }
 }
