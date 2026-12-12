@@ -56,8 +56,17 @@ impl Tensor {
     }
 
     ///
-    /// How many times in a row each of `other`'s elements
-    /// repeats to fill this tensor, if `other` fits
+    /// How many elements in a row each element of
+    /// `other` stands for.
+    ///
+    /// The last axes of `other` can have length 1. One
+    /// element then stands for several in a row, as
+    /// many as this tensor has along those axes.
+    /// Without such axes, each element stands for
+    /// just one.
+    ///
+    /// Gives `None` when the shape of `other` doesn't
+    /// fit this tensor's.
     ///
     fn repeats(&self, other: &Self) -> Option<usize> {
         //
