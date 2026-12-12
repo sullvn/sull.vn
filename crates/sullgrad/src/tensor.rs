@@ -70,7 +70,7 @@ impl Tensor {
     /// WARNING: This currently only supports 2D tensors.
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    fn transpose(&self) -> Result<Self, ()> {
+    fn t(&self) -> Result<Self, ()> {
         let (Some(&rows_n), Some(&cols_n)) = (self.shape.first(), self.shape.last()) else {
             return Err(());
         };
@@ -136,10 +136,11 @@ impl Tensor {
     ///
     /// Element-wise logarithm, base `e`, of each element.
     ///
-    /// Mirrors the function signature of [`f64::ln`].
+    /// Named after `PyTorch`'s `Tensor.log`. Rust calls
+    /// it [`f32::ln`].
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    fn ln(&self) -> Self {
+    fn log(&self) -> Self {
         self.map(f32::ln)
     }
 
@@ -313,22 +314,22 @@ mod tests {
     }
 
     #[test]
-    fn transpose() {
+    fn t() {
         let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
 
         assert_eq!(
-            x.transpose(),
+            x.t(),
             Ok(Tensor::from([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])),
             "the rows become the columns"
         );
     }
 
     #[test]
-    fn transpose_twice() {
+    fn t_twice() {
         let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-        let x_t = x.transpose().unwrap();
+        let x_t = x.t().unwrap();
 
-        assert_eq!(x_t.transpose(), Ok(x), "transposing twice changes nothing");
+        assert_eq!(x_t.t(), Ok(x), "transposing twice changes nothing");
     }
 
     #[test]
@@ -451,11 +452,11 @@ mod tests {
     }
 
     #[test]
-    fn ln() {
+    fn log() {
         let x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            x.ln(),
+            x.log(),
             Tensor::from([1.0_f32.ln(), 2.0_f32.ln()]),
             "each value is the natural logarithm of the value at its position"
         );
