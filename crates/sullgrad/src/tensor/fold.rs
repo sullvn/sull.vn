@@ -8,7 +8,6 @@ impl Tensor {
     ///
     /// Takes [`Iterator::fold`]'s arguments after the axis.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(super) fn fold(
         &self,
         axis: impl Into<Axis>,
