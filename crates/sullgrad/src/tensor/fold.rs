@@ -3,10 +3,25 @@ use super::axis::Axis;
 
 impl Tensor {
     ///
-    /// Folds each fiber along `axis` into one element,
-    /// starting from `init`.
+    /// Reduces the tensor along `axis`, combining the
+    /// elements that lie along it into one.
     ///
-    /// Takes [`Iterator::fold`]'s arguments after the axis.
+    /// Works like [`Iterator::fold`] and takes its
+    /// arguments after the axis. Each line of elements
+    /// along `axis` is folded on its own, starting
+    /// from `init`:
+    ///
+    /// ```text
+    /// x                         1 2 3
+    ///                           4 5 6
+    ///
+    /// x.fold(0, 0.0, f32::add)  5 7 9
+    /// x.fold(1, 0.0, f32::add)  6 15
+    /// ```
+    ///
+    /// The axis drops out of the shape. An axis that
+    /// asks to stay, as `1.keepdim()` does, is left
+    /// with length 1.
     ///
     pub(super) fn fold(
         &self,
