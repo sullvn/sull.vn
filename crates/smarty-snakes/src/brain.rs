@@ -2,8 +2,8 @@ use std::collections::VecDeque;
 
 use rand::seq::IteratorRandom;
 use rand::{Rng, RngExt};
-use sullgrad::error::LengthError;
-use sullgrad::{Model, Sample};
+use sullgrad_scalar::error::LengthError;
+use sullgrad_scalar::{Model, Sample};
 
 use crate::config::{
     BATCH_SAMPLES, HIDDEN_NEURONS, INITIAL_WEIGHT, LEARNING_RATE, MAX_SAMPLES, MIN_SAMPLES,

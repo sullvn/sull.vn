@@ -1,30 +1,8 @@
 use std::cell::Cell;
-use std::fmt::Debug;
 use std::ops::Deref;
 use std::rc::Rc;
 
-mod add;
-mod backward;
-mod div;
-mod exp;
-mod lit;
-mod mul;
-mod neg;
-mod pow;
-mod sub;
-mod sum;
-mod tanh;
-mod walk;
-
-#[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-pub(crate) trait Expr: Debug {
-    fn propagate(&self, grad: f64);
-
-    fn data(&self) -> f64;
-    fn left(&self) -> Option<&Expression>;
-    fn right(&self) -> Option<&Expression>;
-    fn symbol(&self) -> &'static str;
-}
+use super::Expr;
 
 #[derive(Debug)]
 struct Node<T: ?Sized> {
@@ -36,7 +14,7 @@ struct Node<T: ?Sized> {
 pub(crate) struct Expression(Rc<Node<dyn Expr>>);
 
 impl Expression {
-    fn propagate(&self) {
+    pub(super) fn propagate(&self) {
         let Self(node) = self;
         node.expr.propagate(node.grad.get());
     }
@@ -51,7 +29,7 @@ impl Expression {
         node.grad.get()
     }
 
-    fn add_grad(&self, grad: f64) {
+    pub(super) fn add_grad(&self, grad: f64) {
         let Self(node) = self;
         node.grad.set(node.grad.get() + grad);
     }
@@ -62,9 +40,14 @@ impl Expression {
     /// An expression's gradient with respect to itself
     /// is `1`.
     ///
-    fn seed_grad(&self) {
+    pub(super) fn seed_grad(&self) {
         let Self(node) = self;
         node.grad.set(1.0);
+    }
+
+    pub(super) fn id(&self) -> usize {
+        let Self(node) = self;
+        Rc::as_ptr(node).addr()
     }
 }
 

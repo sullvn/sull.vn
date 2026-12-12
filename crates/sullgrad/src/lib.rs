@@ -1,14 +1,9 @@
-//! A humble micrograd implementation
-pub mod error;
-mod expression;
-mod layer;
-mod loss;
-mod math;
-mod mlp;
-mod model;
-mod neuron;
+//!
+//! Tensors and the math on them, for writing a
+//! neural network by hand.
+//!
+//! Takes inspiration from `PyTorch` where it can.
+//!
 
-#[cfg(test)]
-mod testing;
-
-pub use model::{Model, Sample};
+mod error;
+mod tensor;
