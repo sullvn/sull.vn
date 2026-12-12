@@ -17,7 +17,6 @@ impl Tensor {
     /// `Tensor::from(7.0)` is. A tensor with no elements
     /// has an axis of length 0.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(super) fn from_fn<const N: usize>(shape: [usize; N], f: impl FnMut(usize) -> f32) -> Self {
         let elements_n: usize = shape.iter().product();
         let data = (0..elements_n).map(f).collect();

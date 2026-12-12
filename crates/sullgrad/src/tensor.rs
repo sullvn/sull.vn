@@ -12,6 +12,7 @@ mod log;
 mod matmul;
 mod max;
 mod mul;
+mod randn;
 mod sub;
 mod sum;
 mod t;

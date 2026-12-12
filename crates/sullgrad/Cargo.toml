@@ -2,5 +2,9 @@
 name = "sullgrad"
 edition.workspace = true
 
+[dependencies]
+rand = { version = "0.10", default-features = false }
+rand_distr = { version = "0.6", default-features = false }
+
 [lints]
 workspace = true
