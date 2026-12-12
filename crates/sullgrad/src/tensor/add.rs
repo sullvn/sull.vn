@@ -7,7 +7,7 @@ impl Add<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn add(self, rhs: &Tensor) -> Self::Output {
-        self.broadcast(rhs, |s, r| s + r)
+        self.broadcast(rhs, f32::add)
     }
 }
 

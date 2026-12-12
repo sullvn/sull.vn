@@ -7,7 +7,7 @@ impl Mul<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn mul(self, rhs: &Tensor) -> Self::Output {
-        self.broadcast(rhs, |s, r| s * r)
+        self.broadcast(rhs, f32::mul)
     }
 }
 
