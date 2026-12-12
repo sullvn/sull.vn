@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             x.tanh(),
             Tensor::from([1.0_f32.tanh(), 2.0_f32.tanh()]),
-            "each value is the hyperbolic tangent of the value at its position"
+            "each element is the hyperbolic tangent of the element at its position"
         );
     }
 }

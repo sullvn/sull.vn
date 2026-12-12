@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             &left / &right,
             Ok(Tensor::from([[0.1, 0.1], [0.1, 0.1]])),
-            "each value is the quotient of the values at its position"
+            "each element is the quotient of the elements at its position"
         );
     }
 }

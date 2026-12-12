@@ -83,7 +83,7 @@ mod tests {
         assert_eq!(
             x.fold(0, 0.0, f32::add),
             Tensor::from(6.0),
-            "folding a vector's only axis leaves no dimensions"
+            "folding a vector's only axis leaves no axes"
         );
     }
 

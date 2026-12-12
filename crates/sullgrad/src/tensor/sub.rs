@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             &left - &right,
             Ok(Tensor::from([[-9.0, -18.0], [-27.0, -36.0]])),
-            "each value is the difference of the values at its position"
+            "each element is the difference of the elements at its position"
         );
     }
 }

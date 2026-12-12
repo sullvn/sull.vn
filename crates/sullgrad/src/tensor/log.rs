@@ -24,7 +24,7 @@ mod tests {
         assert_eq!(
             x.log(),
             Tensor::from([1.0_f32.ln(), 2.0_f32.ln()]),
-            "each value is the natural logarithm of the value at its position"
+            "each element is the natural logarithm of the element at its position"
         );
     }
 }

@@ -11,10 +11,10 @@ impl Tensor {
     /// axis of length 1, so each element is its own fiber.
     ///
     pub(super) fn fibers(&self, axis: usize) -> impl Iterator<Item = impl Iterator<Item = f32>> {
-        let mut dims = self.shape.iter().copied();
-        let outer_n: usize = dims.by_ref().take(axis).product();
-        let axis_n = dims.next().unwrap_or(1);
-        let inner_n: usize = dims.product();
+        let mut lengths = self.shape.iter().copied();
+        let outer_n: usize = lengths.by_ref().take(axis).product();
+        let axis_n = lengths.next().unwrap_or(1);
+        let inner_n: usize = lengths.product();
         let block_n = axis_n * inner_n;
 
         //

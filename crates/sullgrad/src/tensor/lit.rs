@@ -44,7 +44,7 @@ mod tests {
     fn scalar() {
         let x = Tensor::from(7.0);
 
-        assert!(x.shape.is_empty(), "a number has no dimensions");
+        assert!(x.shape.is_empty(), "a number has no axes");
         assert_eq!(*x.data, [7.0], "a number is the only element");
     }
 
@@ -52,7 +52,7 @@ mod tests {
     fn vector() {
         let x = Tensor::from([1.0, 2.0, 3.0]);
 
-        assert_eq!(*x.shape, [3], "an array has one dimension");
+        assert_eq!(*x.shape, [3], "an array has one axis");
         assert_eq!(*x.data, [1.0, 2.0, 3.0], "an array keeps its order");
     }
 
@@ -69,7 +69,7 @@ mod tests {
     }
 
     #[test]
-    fn three_dimensions() {
+    fn three_axes() {
         let x = Tensor::from([[[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]]]);
 
         assert_eq!(*x.shape, [2, 2, 2], "the shape reads from the outside in");

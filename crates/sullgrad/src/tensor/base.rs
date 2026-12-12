@@ -1,5 +1,5 @@
 ///
-/// A grid of numbers with any number of dimensions.
+/// A grid of numbers with any number of axes.
 ///
 /// `data` holds them row by row, so its length is
 /// always the product of `shape`.

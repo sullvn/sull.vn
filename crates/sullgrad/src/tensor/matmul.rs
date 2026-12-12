@@ -103,7 +103,7 @@ mod tests {
                 [38.0, 44.0, 50.0, 56.0],
                 [83.0, 98.0, 113.0, 128.0],
             ])),
-            "each value is the dot product of a left row and a right column"
+            "each element is the dot product of a left row and a right column"
         );
     }
 
@@ -151,7 +151,7 @@ mod tests {
         assert_eq!(
             left.matmul(&right),
             Ok(Tensor::from(32.0)),
-            "two vectors give their dot product, without dimensions"
+            "two vectors give their dot product, without axes"
         );
     }
 
@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(
             left.matmul(&right),
             Ok(Tensor::from([[0.0; 3]; 2])),
-            "with no inner dimension, every dot product is an empty sum"
+            "with an inner dimension of 0, every dot product is an empty sum"
         );
     }
 
@@ -214,12 +214,12 @@ mod tests {
         assert_eq!(
             scalar.matmul(&vector),
             Err(TensorError::Shape),
-            "matmul rejects a left without dimensions"
+            "matmul rejects a left without axes"
         );
         assert_eq!(
             vector.matmul(&scalar),
             Err(TensorError::Shape),
-            "matmul rejects a right without dimensions"
+            "matmul rejects a right without axes"
         );
     }
 

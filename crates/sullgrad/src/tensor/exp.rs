@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             x.exp(),
             Tensor::from([1.0_f32.exp(), 2.0_f32.exp()]),
-            "each value is the exponential of the value at its position"
+            "each element is the exponential of the element at its position"
         );
     }
 }

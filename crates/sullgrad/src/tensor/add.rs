@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             &left + &right,
             Ok(Tensor::from([[11.0, 22.0], [33.0, 44.0]])),
-            "each value is the sum of the values at its position"
+            "each element is the sum of the elements at its position"
         );
     }
 }

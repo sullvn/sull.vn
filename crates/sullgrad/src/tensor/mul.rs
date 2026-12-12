@@ -23,7 +23,7 @@ mod tests {
         assert_eq!(
             &left * &right,
             Ok(Tensor::from([[10.0, 40.0], [90.0, 160.0]])),
-            "each value is the product of the values at its position"
+            "each element is the product of the elements at its position"
         );
     }
 }
