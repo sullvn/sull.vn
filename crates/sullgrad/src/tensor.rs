@@ -1,6 +1,8 @@
 use std::iter::zip;
 use std::ops::{Add, Mul, Sub};
 
+use crate::error::TensorError;
+
 struct Tensor {
     data: Box<[f32]>,
     shape: Box<[usize]>,
@@ -13,16 +15,16 @@ impl Tensor {
     /// WARNING: This currently only supports 2D tensors.
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    fn matmul(&self, other: &Self) -> Result<Self, ()> {
+    fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
         let is_mismatched_inner_dim = self.shape.last() != other.shape.first();
         if is_mismatched_inner_dim {
-            return Err(());
+            return Err(TensorError::Shape);
         }
 
         let (Some(&rows_n), Some(&cols_n), Some(&inner_n)) =
             (self.shape.first(), other.shape.last(), self.shape.last())
         else {
-            return Err(());
+            return Err(TensorError::Shape);
         };
 
         let mut result = Self {
@@ -37,14 +39,17 @@ impl Tensor {
 
                 // Iterate through matching row/column of input tensors
                 for i in 0..inner_n {
-                    let left = self.data.get(r * inner_n + i).ok_or(())?;
-                    let right = other.data.get(i * cols_n + c).ok_or(())?;
+                    let left = self.data.get(r * inner_n + i).ok_or(TensorError::Shape)?;
+                    let right = other.data.get(i * cols_n + c).ok_or(TensorError::Shape)?;
 
                     let summand: f32 = left * right;
                     sum += summand;
                 }
 
-                let dst = result.data.get_mut(r * cols_n + c).ok_or(())?;
+                let dst = result
+                    .data
+                    .get_mut(r * cols_n + c)
+                    .ok_or(TensorError::Shape)?;
                 *dst = sum;
             }
         }
@@ -156,10 +161,14 @@ impl Tensor {
     /// The right-hand side operand can either be a tensor of
     /// the same shape, or a valid vector operand.
     ///
-    fn broadcast(&self, other: &Self, mut f: impl FnMut(f32, f32) -> f32) -> Result<Self, ()> {
+    fn broadcast(
+        &self,
+        other: &Self,
+        mut f: impl FnMut(f32, f32) -> f32,
+    ) -> Result<Self, TensorError> {
         let (Some(&self_last_n), Some(&other_first_n)) = (self.shape.last(), other.shape.first())
         else {
-            return Err(());
+            return Err(TensorError::Shape);
         };
 
         if self.shape == other.shape {
@@ -186,7 +195,7 @@ impl Tensor {
                 shape: self.shape.clone(),
             })
         } else {
-            Err(())
+            Err(TensorError::Shape)
         }
     }
 
@@ -202,25 +211,25 @@ impl Tensor {
 }
 
 impl Add<&Tensor> for &Tensor {
-    type Output = Result<Tensor, ()>;
+    type Output = Result<Tensor, TensorError>;
 
-    fn add(self, rhs: &Tensor) -> Result<Tensor, ()> {
+    fn add(self, rhs: &Tensor) -> Self::Output {
         self.broadcast(rhs, |s, r| s + r)
     }
 }
 
 impl Mul<&Tensor> for &Tensor {
-    type Output = Result<Tensor, ()>;
+    type Output = Result<Tensor, TensorError>;
 
-    fn mul(self, rhs: &Tensor) -> Result<Tensor, ()> {
+    fn mul(self, rhs: &Tensor) -> Self::Output {
         self.broadcast(rhs, |s, r| s * r)
     }
 }
 
 impl Sub<&Tensor> for &Tensor {
-    type Output = Result<Tensor, ()>;
+    type Output = Result<Tensor, TensorError>;
 
-    fn sub(self, rhs: &Tensor) -> Result<Tensor, ()> {
+    fn sub(self, rhs: &Tensor) -> Self::Output {
         self.broadcast(rhs, |s, r| s - r)
     }
 }
