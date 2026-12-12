@@ -8,6 +8,7 @@ mod fold;
 mod lit;
 mod log;
 mod matmul;
+mod max;
 mod mul;
 mod sub;
 mod sum;
