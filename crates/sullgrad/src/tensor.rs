@@ -6,6 +6,7 @@ mod div;
 mod exp;
 mod fibers;
 mod fold;
+mod from_fn;
 mod lit;
 mod log;
 mod matmul;
