@@ -1,32 +1,32 @@
+use std::mem;
+
 use super::Tensor;
 
 impl Tensor {
     ///
     /// Transpose the tensor, the rows becoming columns and vice versa.
     ///
-    /// WARNING: This currently only supports 2D tensors.
+    /// Swaps the last two axes, so each matrix in a batch
+    /// is transposed. A tensor with fewer than two axes
+    /// comes back unchanged.
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    pub(crate) fn t(&self) -> Result<Self, ()> {
-        let (Some(&rows_n), Some(&cols_n)) = (self.shape.first(), self.shape.last()) else {
-            return Err(());
-        };
+    pub(crate) fn t(&self) -> Self {
+        let row_axis = self.shape.len().saturating_sub(2);
 
-        let mut result = Self {
-            data: vec![0.0; rows_n * cols_n].into_boxed_slice(),
-            shape: vec![cols_n, rows_n].into_boxed_slice(),
-        };
+        // Fibers along the rows' axis are the columns, which become the rows
+        let mut data = Vec::with_capacity(self.data.len());
+        self.fibers(row_axis).for_each(|fiber| data.extend(fiber));
 
-        for r in 0..rows_n {
-            for c in 0..cols_n {
-                let src = self.data.get(r * cols_n + c).ok_or(())?;
-                let dst = result.data.get_mut(c * rows_n + r).ok_or(())?;
-
-                *dst = *src;
-            }
+        let mut shape = self.shape.clone();
+        if let [.., rows_n, cols_n] = &mut *shape {
+            mem::swap(rows_n, cols_n);
         }
 
-        Ok(result)
+        Self {
+            data: data.into(),
+            shape,
+        }
     }
 }
 
@@ -40,7 +40,7 @@ mod tests {
 
         assert_eq!(
             x.t(),
-            Ok(Tensor::from([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])),
+            Tensor::from([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]]),
             "the rows become the columns"
         );
     }
@@ -48,8 +48,41 @@ mod tests {
     #[test]
     fn twice() {
         let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-        let x_t = x.t().unwrap();
 
-        assert_eq!(x_t.t(), Ok(x), "transposing twice changes nothing");
+        assert_eq!(x.t().t(), x, "transposing twice changes nothing");
+    }
+
+    #[test]
+    fn batch() {
+        let x = Tensor::from([[[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]]]);
+
+        assert_eq!(
+            x.t(),
+            Tensor::from([[[1.0, 3.0], [2.0, 4.0]], [[5.0, 7.0], [6.0, 8.0]]]),
+            "each matrix in a batch is transposed on its own"
+        );
+    }
+
+    #[test]
+    fn vector() {
+        let x = Tensor::from([1.0, 2.0, 3.0]);
+
+        assert_eq!(x.t(), x, "a vector has no rows and columns to swap");
+    }
+
+    #[test]
+    fn scalar() {
+        let x = Tensor::from(7.0);
+
+        assert_eq!(x.t(), x, "a number has no rows and columns to swap");
+    }
+
+    #[test]
+    fn empty() {
+        let no_rows = Tensor::from([[0.0; 3]; 0]);
+        let no_columns = Tensor::from([[0.0; 0]; 3]);
+
+        assert_eq!(no_rows.t(), no_columns, "no rows become no columns");
+        assert_eq!(no_columns.t(), no_rows, "no columns become no rows");
     }
 }
