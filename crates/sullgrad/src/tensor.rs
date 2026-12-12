@@ -1,8 +1,10 @@
 mod add;
+mod axis;
 mod base;
 mod broadcast;
 mod exp;
 mod fibers;
+mod fold;
 mod lit;
 mod log;
 mod matmul;

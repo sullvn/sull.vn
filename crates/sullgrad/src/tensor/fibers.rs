@@ -10,7 +10,6 @@ impl Tensor {
     /// An axis the tensor doesn't have counts as an
     /// axis of length 1, so each element is its own fiber.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(super) fn fibers(&self, axis: usize) -> impl Iterator<Item = impl Iterator<Item = f32>> {
         let mut dims = self.shape.iter().copied();
         let outer_n: usize = dims.by_ref().take(axis).product();
