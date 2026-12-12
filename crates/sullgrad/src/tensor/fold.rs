@@ -17,7 +17,7 @@ impl Tensor {
         let axis = axis.into();
         let folded = |(index, &n)| {
             if index == axis.index {
-                axis.keepdim.then_some(1)
+                axis.keep.then_some(1)
             } else {
                 Some(n)
             }

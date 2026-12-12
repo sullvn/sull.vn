@@ -9,7 +9,7 @@
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Axis {
     pub(super) index: usize,
-    pub(super) keepdim: bool,
+    pub(super) keep: bool,
 }
 
 ///
@@ -26,10 +26,7 @@ pub(crate) trait Keepdim {
 
 impl From<usize> for Axis {
     fn from(index: usize) -> Self {
-        Self {
-            index,
-            keepdim: false,
-        }
+        Self { index, keep: false }
     }
 }
 
@@ -37,7 +34,7 @@ impl Keepdim for usize {
     fn keepdim(self) -> Axis {
         Axis {
             index: self,
-            keepdim: true,
+            keep: true,
         }
     }
 }
