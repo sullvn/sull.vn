@@ -2,6 +2,7 @@ mod add;
 mod base;
 mod broadcast;
 mod exp;
+mod fibers;
 mod lit;
 mod log;
 mod matmul;
