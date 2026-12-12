@@ -2,6 +2,7 @@ mod add;
 mod axis;
 mod base;
 mod broadcast;
+mod div;
 mod exp;
 mod fibers;
 mod fold;
