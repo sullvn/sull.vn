@@ -4,10 +4,18 @@ impl Tensor {
     ///
     /// Every fiber along `axis`.
     ///
-    /// A fiber is a line of elements running along one
-    /// axis, as tensor maths defines it. A matrix's
-    /// fibers along its first axis are its columns,
-    /// and along its last axis its rows:
+    /// A fiber is a line of elements through the
+    /// tensor, as tensor maths defines it. Along a
+    /// fiber, the index on `axis` moves, counting up
+    /// from 0, while every other index is held still.
+    /// Each way of holding the other indices still
+    /// gives a fiber of its own.
+    ///
+    /// A matrix's elements are at `(row, column)`.
+    /// Along axis 0 the row moves and the column is
+    /// held still, so the fibers are the columns.
+    /// Along axis 1 the column moves, so the fibers
+    /// are the rows:
     ///
     /// ```text
     /// x            1 2 3
@@ -17,19 +25,27 @@ impl Tensor {
     /// x.fibers(1)  [1, 2, 3] [4, 5, 6]
     /// ```
     ///
-    /// With more axes, a fiber still runs along one
-    /// axis while its place along every other axis
-    /// stays the same. Here `x` is two matrices, and
-    /// its fibers along the middle axis are the
-    /// columns of each:
+    /// So where does the element at `(i, j, k)` go
+    /// along axis 1? The index that moves, `j`, is its
+    /// place in a fiber. The indices held still, `i`
+    /// and `k`, pick the fiber. Here `x` has shape
+    /// `[2, 3, 2]`, drawn as two matrices side by side:
     ///
     /// ```text
     /// x            1 2     7  8
     ///              3 4     9 10
     ///              5 6    11 12
     ///
-    /// x.fibers(1)  [1, 3, 5] [2, 4, 6] [7, 9, 11] [8, 10, 12]
+    /// x.fibers(1)  [1, 3, 5]      i = 0, k = 0
+    ///              [2, 4, 6]      i = 0, k = 1
+    ///              [7, 9, 11]     i = 1, k = 0
+    ///              [8, 10, 12]    i = 1, k = 1
     /// ```
+    ///
+    /// The 10 is at `(1, 1, 1)`, so it's element 1 of
+    /// the last fiber. Fibers come in the order of the
+    /// indices held still, with the last one counting
+    /// up fastest.
     ///
     /// An axis the tensor doesn't have counts as an
     /// axis of length 1, so each element is its own
