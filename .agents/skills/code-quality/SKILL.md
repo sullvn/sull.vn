@@ -14,12 +14,15 @@ Name things for what they mean to the reader. Use the word someone in the field 
 - Give one concept one name, and one name one concept. Keep it the same across boundaries such as a worker, a binding or an API, and in identifiers, comments and tests alike.
 - Name a part of the program for what it is, not where it runs. Code moves between a page, a worker and a server, but it stays the same game.
 - Name a value for what it holds. Destructure an array element into a named variable rather than reading it by index, as `const [head, ...tail] = cells` reads better than `cells[0]`. An index relative to another, such as `index + 1`, usually wants a named neighbor instead.
+- Give two things in one scope names that differ in plain English. `repeated` and `expanded` read as the same thing, where `repeated` and `tiled` don't.
 
 ## Reading Order
 
 Let the reader go from top to bottom. Deal with the exceptional cases first and return early, then let the main path read as a short list of steps.
 
 Give a name to anything that needs a second look: a step with branches, a formula, or a non-trivial inline function.
+
+Name intermediate values rather than nesting calls, so each step reads on its own.
 
 Let the shape of the code show its control flow. Write a branch or loop that does work as an indented block, even when it would fit on one line. Lines saved by packing branches together cost the reader more. An early return can stay on one line, as that shape is familiar at a glance.
 
@@ -40,6 +43,8 @@ Shape data for the questions asked of it.
 Everything earns its place. For every constant, mechanic, dependency, allocation and exception to a rule, be able to state why it's there.
 
 Where the reason is "it works better", measure it. If no reason can be found, remove the thing.
+
+When simplicity and speed pull apart, choose simplicity. Remove a branch that exists only for speed.
 
 Prefer what the ecosystem already provides to a hand-written version, after checking what it costs.
 
@@ -73,6 +78,8 @@ Give the reason the code at hand actually has. A guard on one side of a boundary
 When behavior changes, update everything that describes it: comments, docs, test names and test messages.
 
 Write sentences a reader takes in on the first pass. If one needs a second read, split it, or cut it when the code already says it. Don't explain what a conventional name already promises, such as `main`.
+
+Explain an algorithm with one worked example.
 
 ### Punctuation
 
