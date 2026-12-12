@@ -27,7 +27,7 @@ fn maximum(a: f32, b: f32) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::super::axis::Keepdim;
+    use super::super::axis::Keep;
     use super::*;
 
     #[test]
@@ -42,11 +42,11 @@ mod tests {
     }
 
     #[test]
-    fn keepdim() {
+    fn keep() {
         let x = Tensor::from([[1.0, 5.0, 3.0], [6.0, 2.0, 4.0]]);
 
         assert_eq!(
-            x.max(1.keepdim()),
+            x.max(1.keep()),
             Tensor::from([[5.0], [6.0]]),
             "each row is left holding its largest element"
         );

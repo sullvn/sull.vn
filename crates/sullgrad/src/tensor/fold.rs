@@ -20,7 +20,7 @@ impl Tensor {
     /// ```
     ///
     /// The axis drops out of the shape. An axis that
-    /// asks to stay, as `1.keepdim()` does, is left
+    /// asks to stay, as `1.keep()` does, is left
     /// with length 1.
     ///
     pub(super) fn fold(
@@ -52,7 +52,7 @@ impl Tensor {
 mod tests {
     use std::ops::Add;
 
-    use super::super::axis::Keepdim;
+    use super::super::axis::Keep;
     use super::*;
 
     #[test]
@@ -83,9 +83,9 @@ mod tests {
     }
 
     #[test]
-    fn keepdim() {
+    fn keep() {
         assert_eq!(
-            tensor_2x3x2().fold(1.keepdim(), 0.0, f32::add),
+            tensor_2x3x2().fold(1.keep(), 0.0, f32::add),
             Tensor::from([[[9.0, 12.0]], [[27.0, 30.0]]]),
             "a kept axis is left with length 1"
         );
@@ -110,7 +110,7 @@ mod tests {
             "folding an axis the tensor doesn't have changes nothing"
         );
         assert_eq!(
-            tensor_2x3x2().fold(3.keepdim(), 0.0, f32::add),
+            tensor_2x3x2().fold(3.keep(), 0.0, f32::add),
             tensor_2x3x2(),
             "an axis the tensor doesn't have can't be kept"
         );

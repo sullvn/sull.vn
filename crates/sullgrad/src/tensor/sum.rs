@@ -13,7 +13,7 @@ impl Tensor {
 
 #[cfg(test)]
 mod tests {
-    use super::super::axis::Keepdim;
+    use super::super::axis::Keep;
     use super::*;
 
     #[test]
@@ -28,11 +28,11 @@ mod tests {
     }
 
     #[test]
-    fn keepdim() {
+    fn keep() {
         let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
 
         assert_eq!(
-            x.sum(1.keepdim()),
+            x.sum(1.keep()),
             Tensor::from([[6.0], [15.0]]),
             "each row is left holding its sum"
         );

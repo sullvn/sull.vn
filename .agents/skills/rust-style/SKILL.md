@@ -23,7 +23,7 @@ Apply `code-quality` first. These rules add to it for Rust.
 - Give each operation on a type a file of its own. Give an internal helper its own file only when it has unit tests.
 - Give a function the shape of the std function that does the same job, as a `fold` takes `Iterator::fold`'s arguments.
 - Write a trait method's signature with the trait's associated types, as `add` returns `Self::Output`, rather than spelling the type out a second time.
-- Let a caller opt in to a flag on the argument it belongs to, through an extension trait like `1.keepdim()`, rather than through a twin method or a bare `bool`.
+- Let a caller opt in to a flag on the argument it belongs to, through an extension trait like `1.keep()`, rather than through a twin method or a bare `bool`.
 - Declare a variable `mut` only when its data changes in place.
 - Use the narrowest visibility that compiles. Import an item privately rather than re-exporting it when one directory is its only user.
 

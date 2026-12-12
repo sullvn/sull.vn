@@ -15,13 +15,13 @@ pub(crate) struct Axis {
 ///
 /// Lets an axis index ask to stay after a reduction.
 ///
-/// `x.sum(1.keepdim())` is `x.sum(1, keepdim=True)` in
+/// `x.sum(1.keep())` is `x.sum(1, keepdim=True)` in
 /// `PyTorch`.
 ///
 #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-pub(crate) trait Keepdim {
+pub(crate) trait Keep {
     /// This axis, kept with length 1
-    fn keepdim(self) -> Axis;
+    fn keep(self) -> Axis;
 }
 
 impl From<usize> for Axis {
@@ -30,8 +30,8 @@ impl From<usize> for Axis {
     }
 }
 
-impl Keepdim for usize {
-    fn keepdim(self) -> Axis {
+impl Keep for usize {
+    fn keep(self) -> Axis {
         Axis {
             index: self,
             keep: true,
