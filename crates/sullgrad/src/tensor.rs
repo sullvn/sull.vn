@@ -13,6 +13,7 @@ mod lit;
 mod log;
 mod matmul;
 mod max;
+mod mean;
 mod mul;
 mod randn;
 mod sub;
