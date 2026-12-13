@@ -9,6 +9,7 @@ mod fold;
 mod from_fn;
 mod get;
 mod into_shape;
+mod item;
 mod lit;
 mod log;
 mod matmul;
