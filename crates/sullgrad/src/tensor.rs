@@ -8,6 +8,7 @@ mod fibers;
 mod fold;
 mod from_fn;
 mod get;
+mod into_shape;
 mod lit;
 mod log;
 mod matmul;
