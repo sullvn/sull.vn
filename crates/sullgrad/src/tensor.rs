@@ -23,4 +23,5 @@ mod sum;
 mod t;
 mod tanh;
 
+pub(crate) use axis::Keep;
 pub(crate) use base::Tensor;

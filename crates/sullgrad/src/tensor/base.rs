@@ -11,6 +11,11 @@ pub(crate) struct Tensor {
 }
 
 impl Tensor {
+    /// The length of each axis, as `x.shape` gives in `PyTorch`
+    pub(crate) fn shape(&self) -> &[usize] {
+        &self.shape
+    }
+
     /// Applies `f` to each element
     pub(super) fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
         Self {
