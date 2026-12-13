@@ -152,6 +152,7 @@ dependencies = [
 name = "sullgrad"
 version = "0.0.0"
 dependencies = [
+ "num-traits",
  "rand",
  "rand_distr",
 ]
