@@ -15,6 +15,7 @@ mod matmul;
 mod max;
 mod mean;
 mod mul;
+mod neg;
 mod randn;
 mod sub;
 mod sum;
