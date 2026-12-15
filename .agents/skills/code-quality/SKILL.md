@@ -79,7 +79,11 @@ When behavior changes, update everything that describes it: comments, docs, test
 
 Write sentences a reader takes in on the first pass. If one needs a second read, split it, or cut it when the code already says it. Don't explain what a conventional name already promises, such as `main`.
 
-Explain an algorithm with one worked example.
+Check a comment's formulas, numbers and claims as carefully as code, since no test will catch a mistake in them.
+
+Explain an algorithm with one worked example, and carry it through every step. Label its rows with the code's variable names, pick values that make each step do something, and line up the parts that correspond.
+
+Build a longer comment from short paragraphs: what the step does, an example, the problem it avoids, then why it works. Put a formula on its own line rather than describing it in prose.
 
 ### Punctuation
 
