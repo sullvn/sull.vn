@@ -6,4 +6,5 @@
 //!
 
 mod error;
+mod functional;
 mod tensor;
