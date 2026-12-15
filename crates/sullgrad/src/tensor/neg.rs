@@ -5,6 +5,7 @@ use super::Tensor;
 impl Neg for &Tensor {
     type Output = Tensor;
 
+    /// Negation of every element of the tensor
     fn neg(self) -> Self::Output {
         self.map(f32::neg)
     }

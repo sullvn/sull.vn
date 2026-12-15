@@ -5,17 +5,11 @@ use crate::tensor::{Keep, Tensor};
 /// How wrong a model's guesses are, as
 /// `F.cross_entropy(input, target)` gives in `PyTorch`.
 ///
-/// Each row of `input` scores every class for one
-/// sample, and `target` holds each sample's correct
-/// class. A row's scores become probabilities that
-/// add up to 1, and the loss is the mean of `-ln` of
-/// the probability each sample gave its correct
-/// class:
+/// Uses softmax.
 ///
-/// ```text
-/// probability  1    0.5   0.1   0.01
-/// -ln of it    0    0.69  2.3   4.6
-/// ```
+/// Each row of `input` logits scores every class for one
+/// sample, and `target` holds each sample's correct
+/// class.
 ///
 #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
 pub(crate) fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorError> {
@@ -28,30 +22,85 @@ pub(crate) fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, T
     }
 
     //
-    // `exp` of a score past 88 is too large for an
-    // `f32`. Taking each row's largest score off the
-    // whole row makes the largest 0, and changes no
-    // probability, as those depend only on the gaps
-    // between a row's scores:
+    // Shift logits so largest logit is 0, with the
+    // rest being negative.
     //
     //     input    1000  1001  1002
     //     shifted    -2    -1     0
     //
+    // This avoids floating-point overflowing later,
+    // such as using `exp` on a logit above 88 in value.
+    //
+    // And importantly, it doesn't change the end loss
+    // via the following exponential property:
+    //
+    //     exp(logit - shift) = exp(logit) / exp(shift)
+    //
+    // Later on when we compute probabilities via
+    // dividing each `exp` by the sum of its row's
+    // `exp`s, the shift cancels out:
+    //
+    //          exp(logit)       / exp(shift)
+    //     -----------------------------------
+    //      sum(exp(logit), ...) / exp(shift)
+    //
     let shifted = (input - &input.max(1.keep()))?;
 
     //
-    // A probability is `exp(score) / sum`, where `sum`
-    // adds up `exp` of every score in the row. Its
-    // logarithm is `score - ln(sum)`, which stays
-    // finite where the probability itself would round
-    // to 0 and give `ln(0)`.
+    // Compute the log of each logit's probability,
+    // where a probability is `exp(shifted) / sum`.
+    //
+    //     shifted       -2     -1      0
+    //     exp(shifted)   0.14   0.37   1      sum 1.50
+    //     probability    0.09   0.24   0.67
+    //     log_probs     -2.41  -1.41  -0.41
+    //
+    // This avoids computing the probability itself, as
+    // `exp` of a shifted logit below -104 rounds to 0,
+    // and the log of 0 is negative infinity.
+    //
+    // Instead, we skip straight to the log via the
+    // following logarithm properties:
+    //
+    //     ln(a / b)  = ln(a) - ln(b)
+    //     ln(exp(a)) = a
+    //
+    // The division becomes a subtraction, and the `exp`
+    // cancels out:
+    //
+    //     ln(exp(shifted) / sum) = shifted - ln(sum)
     //
     let sums = shifted.exp().sum(1.keep());
     let log_probs = (&shifted - &sums.log())?;
 
-    // Multiplying by a one-hot row leaves only the correct class to sum
+    //
+    // Pick out the log probability of each sample's
+    // correct class. Multiplying by a one-hot row zeros
+    // out the other classes, so the row's sum is the
+    // one that's left.
+    //
+    // For two samples, with correct classes 1 and 2:
+    //
+    //     log_probs  -2.41  -1.41  -0.41
+    //                -2.41  -1.41  -0.41
+    //
+    //     one_hot     0      1      0
+    //                 0      0      1
+    //
+    //     product     0     -1.41   0      sum -1.41
+    //                 0      0     -0.41   sum -0.41
+    //
     let correct = (&log_probs * &one_hot(target, classes_n)?)?.sum(1);
 
+    //
+    // The log of a probability is never above 0, so
+    // negate the mean to get a loss that shrinks toward
+    // 0 as guesses improve:
+    //
+    //     correct  -1.41  -0.41
+    //     mean     -0.91
+    //     loss      0.91
+    //
     Ok(-&correct.mean())
 }
 

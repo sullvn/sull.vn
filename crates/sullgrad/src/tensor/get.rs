@@ -5,14 +5,17 @@ use crate::error::TensorError;
 
 impl Tensor {
     ///
-    /// `indices` with each element replaced by the
-    /// subtensor of this tensor it names, as
+    /// `indices` where each index element is replaced
+    /// by the subtensor it names from `self`, as
     /// `x[indices]` gives in `PyTorch`.
     ///
-    /// A subtensor is what this tensor holds at one
-    /// position along its first axis, and an index is
-    /// that position. A matrix's subtensors are its
-    /// rows:
+    /// This tensor, `self`, holds subtensors at each
+    /// position along its first axis. Each position
+    /// may be addressed by an element in `indices`.
+    ///
+    /// For an example of subtensors, consider a
+    /// rank-2 tensor and rank-2 indices tensor. Each
+    /// subtensor is a row:
     ///
     /// ```text
     /// x                10 11
@@ -26,15 +29,16 @@ impl Tensor {
     ///                  20 21    30 31
     /// ```
     ///
-    /// The result has the shape of `indices` followed by
-    /// the shape of a subtensor.
+    /// The result has the shape of `indices`
+    /// concatenated with the shape of a subtensor
+    /// of `self`.
     ///
     #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn get(&self, indices: &Self) -> Result<Self, TensorError> {
         let (_, subtensor_shape) = self.shape.split_first().ok_or(TensorError::Shape)?;
         let subtensor_elements_n: usize = subtensor_shape.iter().product();
 
-        // Subtensors without elements would ask for chunks of 0, which panics
+        // Subtensors without elements would ask for empty chunks, which panics
         let chunk_n = subtensor_elements_n.max(1);
 
         //
@@ -43,6 +47,10 @@ impl Tensor {
         // stored one after another, so cutting `data`
         // into chunks the size of a subtensor finds
         // them, and an index counts along the chunks:
+        //
+        // Tensors are stored as flat array. So we can
+        // directly pull out subtensor data if we figure
+        // out the corresponding 1-dimensional span.
         //
         //     data   10 11 | 20 21 | 30 31
         //     index    0       1       2
@@ -57,7 +65,7 @@ impl Tensor {
     }
 }
 
-/// The whole number `x` holds, unless it has a fraction or is below 0
+/// Convert `x` to a whole, non-negative integer if possible without loss
 fn whole(x: f32) -> Option<usize> {
     x.to_usize().filter(|_| x.fract() == 0.0)
 }
