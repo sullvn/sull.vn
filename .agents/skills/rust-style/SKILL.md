@@ -26,6 +26,7 @@ Apply `code-quality` first. These rules add to it for Rust.
 - Let a caller opt in to a flag on the argument it belongs to, through an extension trait like `1.keep()`, rather than through a twin method or a bare `bool`.
 - Declare a variable `mut` only when its data changes in place.
 - Use the narrowest visibility that compiles. Import an item privately rather than re-exporting it when one directory is its only user.
+- In an `# Errors` section, put the variant first and the condition after it, as in ``[`TensorError::Shape`] if the new shape holds a different number of elements.`` List the variants when there are two or more.
 
 ## Data
 
