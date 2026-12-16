@@ -24,4 +24,4 @@ mod t;
 mod tanh;
 
 pub(crate) use axis::Keep;
-pub(crate) use base::Tensor;
+pub use base::Tensor;

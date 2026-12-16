@@ -1,0 +1,10 @@
+[package]
+name = "whelming-words"
+edition.workspace = true
+
+[dependencies]
+rand = { version = "0.10", default-features = false }
+sullgrad = { path = "../sullgrad" }
+
+[lints]
+workspace = true

@@ -18,7 +18,6 @@ pub(crate) struct Axis {
 /// `x.sum(1.keep())` is `x.sum(1, keepdim=True)` in
 /// `PyTorch`.
 ///
-#[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
 pub(crate) trait Keep {
     /// This axis, kept with length 1
     fn keep(self) -> Axis;

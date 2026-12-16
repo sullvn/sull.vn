@@ -6,7 +6,6 @@ impl Tensor {
     ///
     /// Mirrors the function signature of [`f32::exp`].
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn exp(&self) -> Self {
         self.map(f32::exp)
     }

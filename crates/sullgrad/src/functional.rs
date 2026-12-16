@@ -1,3 +1,5 @@
+//! Functions on tensors, as `torch.nn.functional` holds in `PyTorch`
+
 use crate::error::TensorError;
 use crate::tensor::{Keep, Tensor};
 
@@ -11,8 +13,16 @@ use crate::tensor::{Keep, Tensor};
 /// sample, and `target` holds each sample's correct
 /// class.
 ///
-#[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-pub(crate) fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorError> {
+/// # Errors
+///
+/// - [`TensorError::Shape`] if `input` isn't a matrix,
+///   or `target` doesn't hold one class for each of
+///   its rows.
+///
+/// - [`TensorError::Index`] if `target` holds
+///   something that isn't one of the classes.
+///
+pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorError> {
     let [samples_n, classes_n] = *input.shape() else {
         return Err(TensorError::Shape);
     };
@@ -116,7 +126,6 @@ pub(crate) fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, T
 ///                      1 0 0
 /// ```
 ///
-#[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
 pub(crate) fn one_hot(tensor: &Tensor, classes_n: usize) -> Result<Tensor, TensorError> {
     //
     // Row `i` of this matrix is the row for class `i`.

@@ -6,8 +6,8 @@ impl Tensor {
     ///
     /// Mirrors the function signature of [`f32::tanh`].
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    pub(crate) fn tanh(&self) -> Self {
+    #[must_use]
+    pub fn tanh(&self) -> Self {
         self.map(f32::tanh)
     }
 }

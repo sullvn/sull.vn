@@ -6,5 +6,8 @@
 //!
 
 mod error;
-mod functional;
+pub mod functional;
 mod tensor;
+
+pub use error::TensorError;
+pub use tensor::Tensor;

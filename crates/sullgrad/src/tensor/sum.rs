@@ -5,7 +5,6 @@ use super::axis::Axis;
 
 impl Tensor {
     /// The sum of the elements along an axis
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn sum(&self, axis: impl Into<Axis>) -> Self {
         self.fold(axis, 0.0, f32::add)
     }

@@ -19,8 +19,12 @@ impl Tensor {
     /// A batch on the right is an error, where `PyTorch`
     /// would pair it up with the left's batch.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    pub(crate) fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
+    /// # Errors
+    ///
+    /// [`TensorError::Shape`] if the two shapes don't fit
+    /// the forms above.
+    ///
+    pub fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
         //
         // The left's last axis has to match the right's
         // first. The left's other axes are its batch,

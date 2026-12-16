@@ -9,7 +9,6 @@ impl Tensor {
     /// Gives the values alone, as `x.max(1).values` does
     /// in `PyTorch`.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn max(&self, axis: impl Into<Axis>) -> Self {
         self.fold(axis, f32::NEG_INFINITY, maximum)
     }
