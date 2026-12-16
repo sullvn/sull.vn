@@ -82,16 +82,6 @@ mod tests {
         };
         let xb = Tensor::from([[0.0, 0.0, 1.0]]);
 
-        //
-        // Each character adds 10 products of 0.5 and
-        // 0.25 to the hidden neuron, or takes them away.
-        // Two add and one takes away, leaving 1.25.
-        //
-        // The numbers up to the `tanh` are halves,
-        // quarters and eighths, which floats hold
-        // exactly, so the scores can be compared with
-        // `==`.
-        //
         let h = (1.25_f32 + 0.25).tanh();
 
         assert_eq!(
