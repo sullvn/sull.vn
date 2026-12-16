@@ -4,10 +4,14 @@ use crate::error::TensorError;
 impl Tensor {
     ///
     /// This tensor's elements in the same order under a
-    /// new shape, as `x.view(shape)` gives in `PyTorch`
+    /// new shape, as `x.view(shape)` gives in `PyTorch`.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    pub(crate) fn into_shape<const N: usize>(self, shape: [usize; N]) -> Result<Self, TensorError> {
+    /// # Errors
+    ///
+    /// [`TensorError::Shape`] if the new shape holds a
+    /// different number of elements.
+    ///
+    pub fn into_shape<const N: usize>(self, shape: [usize; N]) -> Result<Self, TensorError> {
         let elements_n: usize = shape.iter().product();
 
         if elements_n != self.data.len() {

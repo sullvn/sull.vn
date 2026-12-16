@@ -7,7 +7,6 @@ impl Tensor {
     /// The mean of every element, as `x.mean()` gives in
     /// `PyTorch`
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn mean(&self) -> Self {
         let sum: f32 = self.data.iter().sum();
         let elements_n: f32 = self.data.len().as_();

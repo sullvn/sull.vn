@@ -7,7 +7,6 @@ impl Tensor {
     /// Named after `PyTorch`'s `Tensor.log`. Rust calls
     /// it [`f32::ln`].
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn log(&self) -> Self {
         self.map(f32::ln)
     }

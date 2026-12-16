@@ -4,10 +4,14 @@ use crate::error::TensorError;
 impl Tensor {
     ///
     /// The number in a tensor that holds exactly one, as
-    /// `x.item()` gives in `PyTorch`
+    /// `x.item()` gives in `PyTorch`.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
-    pub(crate) fn item(&self) -> Result<f32, TensorError> {
+    /// # Errors
+    ///
+    /// [`TensorError::Shape`] if it holds any other number
+    /// of elements.
+    ///
+    pub fn item(&self) -> Result<f32, TensorError> {
         match *self.data {
             [x] => Ok(x),
             _ => Err(TensorError::Shape),
