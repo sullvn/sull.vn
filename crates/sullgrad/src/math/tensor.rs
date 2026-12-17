@@ -3,6 +3,7 @@ mod axis;
 mod base;
 mod broadcast;
 mod div;
+mod eq;
 mod exp;
 mod fibers;
 mod fold;
