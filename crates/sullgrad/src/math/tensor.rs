@@ -20,6 +20,7 @@ mod neg;
 mod randn;
 mod sub;
 mod sum;
+mod sum_to_size;
 mod t;
 mod tanh;
 mod zeros_like;
