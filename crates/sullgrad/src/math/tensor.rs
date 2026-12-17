@@ -11,7 +11,7 @@ mod get;
 mod into_shape;
 mod item;
 mod lit;
-mod log;
+mod ln;
 mod matmul;
 mod max;
 mod mean;

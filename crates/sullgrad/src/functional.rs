@@ -81,7 +81,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     ln(exp(shifted) / sum) = shifted - ln(sum)
     //
     let sums = shifted.exp().sum(1.keep());
-    let log_probs = (&shifted - &sums.log())?;
+    let log_probs = (&shifted - &sums.ln())?;
 
     //
     // Pick out the log probability of each sample's
