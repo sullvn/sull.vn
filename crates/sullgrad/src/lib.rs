@@ -7,7 +7,7 @@
 
 mod error;
 pub mod functional;
-mod tensor;
+mod math;
 
 pub use error::TensorError;
-pub use tensor::Tensor;
+pub use math::Tensor;

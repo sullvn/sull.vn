@@ -1,7 +1,7 @@
 //! Functions on tensors, as `torch.nn.functional` holds in `PyTorch`
 
 use crate::error::TensorError;
-use crate::tensor::{Keep, Tensor};
+use crate::math::{Keep, Tensor};
 
 ///
 /// How wrong a model's guesses are, as
