@@ -1,6 +1,7 @@
 use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 
+use super::Op;
 use crate::math;
 
 ///
@@ -38,6 +39,10 @@ struct TensorImpl {
     /// mutably then, so the `RefCell` does.
     ///
     grad: RefCell<math::Tensor>,
+
+    /// `None` for a tensor made directly from numbers
+    #[expect(dead_code, reason = "wip")]
+    op: Option<Box<dyn Op>>,
 }
 
 impl Tensor {
@@ -54,20 +59,24 @@ impl Tensor {
         tensor.grad.borrow()
     }
 
-    fn data(&self) -> &math::Tensor {
+    pub(super) fn data(&self) -> &math::Tensor {
         let Self(tensor) = self;
         &tensor.data
     }
 
-    fn new(data: math::Tensor) -> Self {
+    pub(super) fn from_op(data: math::Tensor, op: impl Op + 'static) -> Self {
+        Self::new(data, Some(Box::new(op)))
+    }
+
+    fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {
         let grad = RefCell::new(data.zeros_like());
-        Self(Rc::new(TensorImpl { data, grad }))
+        Self(Rc::new(TensorImpl { data, grad, op }))
     }
 }
 
 impl<T: Into<math::Tensor>> From<T> for Tensor {
     fn from(data: T) -> Self {
-        Self::new(data.into())
+        Self::new(data.into(), None)
     }
 }
 
