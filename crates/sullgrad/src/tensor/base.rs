@@ -86,9 +86,9 @@ impl Tensor {
         let (operand, other) = op.operands();
         let (grad, other_grad) = op.gradient(&self.grad(), self.data())?;
 
-        operand.add_grad(&grad)?;
+        operand.add_grad(grad)?;
         if let (Some(other), Some(other_grad)) = (other, other_grad) {
-            other.add_grad(&other_grad)?;
+            other.add_grad(other_grad)?;
         }
 
         Ok(())
@@ -114,9 +114,28 @@ impl Tensor {
         Self(Rc::new(TensorImpl { data, grad, op }))
     }
 
-    fn add_grad(&self, grad: &math::Tensor) -> Result<(), TensorError> {
+    fn add_grad(&self, grad: math::Tensor) -> Result<(), TensorError> {
         let Self(tensor) = self;
-        let sum = (&*self.grad() + grad)?;
+
+        //
+        // Sum `grad` down to this tensor's shape, in case
+        // an operation broadcast this tensor.
+        //
+        // In `x + b`, each number of the row `b` is added
+        // to every row of `x`. So it's used once per row,
+        // and its gradient is the sum over those uses:
+        //
+        //     x         [2, 3]
+        //     b         [3]
+        //     loss      (x + b).sum()
+        //
+        //     grad      1 1 1    [2, 3]
+        //               1 1 1
+        //
+        //     b.grad()  2 2 2    [3]
+        //
+        let grad = grad.sum_to_size(self.data().shape());
+        let sum = (&*self.grad() + &grad)?;
         tensor.grad.replace(sum);
 
         Ok(())

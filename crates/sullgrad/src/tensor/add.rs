@@ -89,4 +89,24 @@ mod tests {
             "raising a right element raises the sum by as much"
         );
     }
+
+    #[test]
+    fn broadcast_gradient() {
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+        let row = Tensor::from([10.0, 20.0, 30.0]);
+        let column = Tensor::from([[10.0], [20.0]]);
+        let loss = (&(&x + &row).unwrap() + &column).unwrap().sum(0).sum(0);
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *row.grad(),
+            math::Tensor::from([2.0; 3]),
+            "each element of the row is used by 2 rows"
+        );
+        assert_eq!(
+            *column.grad(),
+            math::Tensor::from([[3.0]; 2]),
+            "each element of the column is used by 3 columns"
+        );
+    }
 }

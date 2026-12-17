@@ -20,7 +20,6 @@ impl Tensor {
     ///                        15
     /// ```
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn sum_to_size(self, shape: &[usize]) -> Self {
         //
         // Broadcasting copies in two ways, and each is
