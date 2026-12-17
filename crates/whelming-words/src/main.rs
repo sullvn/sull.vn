@@ -13,8 +13,8 @@ use std::io::{Write, stdout};
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
-use sullgrad::Tensor;
 use sullgrad::functional::cross_entropy;
+use sullgrad::math::Tensor;
 
 use crate::mlp::Mlp;
 

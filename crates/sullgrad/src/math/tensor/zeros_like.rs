@@ -2,7 +2,6 @@ use super::Tensor;
 
 impl Tensor {
     /// A tensor of zeros in this tensor's shape, as `torch.zeros_like(x)` gives in `PyTorch`
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn zeros_like(&self) -> Self {
         self.map(|_| 0.0)
     }
