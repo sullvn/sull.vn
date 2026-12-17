@@ -22,6 +22,7 @@ mod sub;
 mod sum;
 mod t;
 mod tanh;
+mod zeros_like;
 
 pub(crate) use axis::Keep;
 pub use base::Tensor;
