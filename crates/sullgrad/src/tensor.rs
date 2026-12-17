@@ -1,5 +1,6 @@
 mod backward;
 mod base;
+mod mean;
 mod neg;
 mod op;
 mod walk;
