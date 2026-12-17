@@ -46,6 +46,12 @@ struct TensorImpl {
 }
 
 impl Tensor {
+    /// The length of each axis, as `x.shape` gives in `PyTorch`
+    #[must_use]
+    pub fn shape(&self) -> &[usize] {
+        self.data().shape()
+    }
+
     ///
     /// The gradient found by backward passes, as `x.grad`
     /// gives in `PyTorch`.
