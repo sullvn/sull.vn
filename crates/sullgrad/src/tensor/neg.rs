@@ -19,7 +19,6 @@ impl Neg for &Tensor {
 
 #[derive(Debug)]
 struct NegOp {
-    #[expect(dead_code, reason = "wip")]
     operand: Tensor,
 }
 

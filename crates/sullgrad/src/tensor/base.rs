@@ -41,7 +41,6 @@ struct TensorImpl {
     grad: RefCell<math::Tensor>,
 
     /// `None` for a tensor made directly from numbers
-    #[expect(dead_code, reason = "wip")]
     op: Option<Box<dyn Op>>,
 }
 
@@ -66,6 +65,19 @@ impl Tensor {
 
     pub(super) fn from_op(data: math::Tensor, op: impl Op + 'static) -> Self {
         Self::new(data, Some(Box::new(op)))
+    }
+
+    pub(super) fn operands(&self) -> impl Iterator<Item = &Self> {
+        let Self(tensor) = self;
+        let operands = tensor.op.as_ref().map(|op| op.operands());
+        let (operand, other) = operands.unzip();
+
+        operand.into_iter().chain(other.flatten())
+    }
+
+    pub(super) fn id(&self) -> usize {
+        let Self(tensor) = self;
+        Rc::as_ptr(tensor).addr()
     }
 
     fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {

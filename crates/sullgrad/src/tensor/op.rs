@@ -13,7 +13,6 @@ use crate::math;
 /// By the chain rule, each `Op` only needs to know its
 /// own derivative.
 ///
-#[expect(dead_code, reason = "wip")]
 pub(super) trait Op: Debug {
     fn operands(&self) -> (&Tensor, Option<&Tensor>);
 
@@ -24,6 +23,7 @@ pub(super) trait Op: Debug {
     /// the operation computed. Gives the gradient of
     /// each operand.
     ///
+    #[expect(dead_code, reason = "wip")]
     fn gradient(
         &self,
         grad: &math::Tensor,
