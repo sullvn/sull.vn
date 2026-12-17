@@ -1,6 +1,7 @@
 mod add;
 mod backward;
 mod base;
+mod ln;
 mod mean;
 mod mul;
 mod neg;
