@@ -3,6 +3,7 @@ mod backward;
 mod base;
 mod exp;
 mod ln;
+mod max;
 mod mean;
 mod mul;
 mod neg;

@@ -7,7 +7,6 @@ impl Tensor {
     /// and 0 elsewhere, as `torch.eq(x, other)` gives in
     /// `PyTorch`.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn eq(&self, other: &Self) -> Result<Self, TensorError> {
         self.broadcast(other, |x, other_x| f32::from(x.total_cmp(&other_x).is_eq()))
     }
