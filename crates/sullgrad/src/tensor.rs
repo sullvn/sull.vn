@@ -5,6 +5,7 @@ mod mean;
 mod mul;
 mod neg;
 mod op;
+mod sub;
 mod sum;
 mod walk;
 
