@@ -16,7 +16,7 @@
 ///
 /// - Dimension: Position along an axis.
 ///
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tensor {
     pub(super) data: Box<[f32]>,
     pub(super) shape: Box<[usize]>,

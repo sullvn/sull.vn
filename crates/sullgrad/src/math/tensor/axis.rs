@@ -8,7 +8,7 @@
 ///
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Axis {
-    pub(super) index: usize,
+    pub(crate) index: usize,
     pub(super) keep: bool,
 }
 

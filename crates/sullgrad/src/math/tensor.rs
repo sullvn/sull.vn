@@ -24,5 +24,5 @@ mod t;
 mod tanh;
 mod zeros_like;
 
-pub(crate) use axis::Keep;
+pub(crate) use axis::{Axis, Keep};
 pub use base::Tensor;
