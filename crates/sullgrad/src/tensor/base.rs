@@ -2,6 +2,7 @@ use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 
 use super::Op;
+use crate::error::TensorError;
 use crate::math;
 
 ///
@@ -75,6 +76,34 @@ impl Tensor {
         operand.into_iter().chain(other.flatten())
     }
 
+    /// Adds this tensor's contribution to the gradients of its operands
+    pub(super) fn propagate_grad(&self) -> Result<(), TensorError> {
+        let Self(tensor) = self;
+        let Some(op) = &tensor.op else {
+            return Ok(());
+        };
+
+        let (operand, other) = op.operands();
+        let (grad, other_grad) = op.gradient(&self.grad(), self.data())?;
+
+        operand.add_grad(&grad)?;
+        if let (Some(other), Some(other_grad)) = (other, other_grad) {
+            other.add_grad(&other_grad)?;
+        }
+
+        Ok(())
+    }
+
+    ///
+    /// Seeds the gradients for backpropagation.
+    ///
+    /// A tensor's gradient with respect to itself is `1`.
+    ///
+    pub(super) fn seed_grad(&self) {
+        let Self(tensor) = self;
+        tensor.grad.replace(math::Tensor::from(1.0));
+    }
+
     pub(super) fn id(&self) -> usize {
         let Self(tensor) = self;
         Rc::as_ptr(tensor).addr()
@@ -83,6 +112,14 @@ impl Tensor {
     fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {
         let grad = RefCell::new(data.zeros_like());
         Self(Rc::new(TensorImpl { data, grad, op }))
+    }
+
+    fn add_grad(&self, grad: &math::Tensor) -> Result<(), TensorError> {
+        let Self(tensor) = self;
+        let sum = (&*self.grad() + grad)?;
+        tensor.grad.replace(sum);
+
+        Ok(())
     }
 }
 

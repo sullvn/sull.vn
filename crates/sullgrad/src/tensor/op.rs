@@ -23,7 +23,6 @@ pub(super) trait Op: Debug {
     /// the operation computed. Gives the gradient of
     /// each operand.
     ///
-    #[expect(dead_code, reason = "wip")]
     fn gradient(
         &self,
         grad: &math::Tensor,

@@ -33,7 +33,6 @@ impl Tensor {
     /// c.walk()      c, b, a, x, y
     /// ```
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(super) fn walk(&self) -> impl Iterator<Item = Self> {
         let mut seen = HashSet::new();
         let mut order = Vec::new();

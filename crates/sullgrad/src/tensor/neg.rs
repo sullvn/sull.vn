@@ -63,4 +63,17 @@ mod tests {
             "each element changes its sign"
         );
     }
+
+    #[test]
+    fn gradient() {
+        let x = Tensor::from(2.0);
+        let loss = -&x;
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *x.grad(),
+            math::Tensor::from(-1.0),
+            "raising the operand lowers its negation by as much"
+        );
+    }
 }
