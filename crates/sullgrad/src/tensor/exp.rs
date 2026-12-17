@@ -4,7 +4,6 @@ use crate::math;
 
 impl Tensor {
     /// `e` raised to the power of each element, as [`f32::exp`] gives
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn exp(&self) -> Self {
         let op = ExpOp {
             operand: self.clone(),

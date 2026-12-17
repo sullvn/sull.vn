@@ -4,7 +4,6 @@ use crate::math;
 
 impl Tensor {
     /// The natural logarithm of each element, as [`f32::ln`] gives
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn ln(&self) -> Self {
         let op = LnOp {
             operand: self.clone(),

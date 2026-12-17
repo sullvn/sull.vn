@@ -4,7 +4,6 @@ use crate::math::{self, Axis, Keep};
 
 impl Tensor {
     /// The largest element along an axis
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn max(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
         let op = MaxOp {

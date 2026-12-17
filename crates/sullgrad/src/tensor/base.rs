@@ -65,7 +65,7 @@ impl Tensor {
         tensor.grad.borrow()
     }
 
-    pub(super) fn data(&self) -> &math::Tensor {
+    pub(crate) fn data(&self) -> &math::Tensor {
         let Self(tensor) = self;
         &tensor.data
     }

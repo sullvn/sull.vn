@@ -4,7 +4,6 @@ use crate::math::{self, Axis};
 
 impl Tensor {
     /// The sum of the elements along an axis
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn sum(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
         let op = SumOp {
