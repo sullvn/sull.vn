@@ -110,6 +110,20 @@ mod tests {
     }
 
     #[test]
+    fn gradient_per_row() {
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
+        let weights = Tensor::from([7.0, 8.0]);
+        let loss = (&x.sum(1) * &weights).unwrap().sum(0);
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *x.grad(),
+            math::Tensor::from([[7.0; 3], [8.0; 3]]),
+            "each element gets the gradient of its own row's sum"
+        );
+    }
+
+    #[test]
     fn keep_gradient() {
         let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
         let loss = x.sum(1.keep()).mean();

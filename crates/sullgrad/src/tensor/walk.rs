@@ -67,4 +67,18 @@ mod tests {
 
         assert_eq!(order, [b, a, x], "walk visits results before operands");
     }
+
+    #[test]
+    fn shared_operand() {
+        let x = Tensor::from(5.0);
+        let a = -&x;
+        let b = (&a * &x).unwrap();
+        let order: Vec<_> = b.walk().collect();
+
+        assert_eq!(
+            order,
+            [b, a, x],
+            "walk visits a tensor used twice once, after both results"
+        );
+    }
 }
