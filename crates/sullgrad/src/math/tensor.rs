@@ -18,6 +18,7 @@ mod max;
 mod mean;
 mod mul;
 mod neg;
+mod one_hot;
 mod randn;
 mod sub;
 mod sum;
@@ -28,3 +29,4 @@ mod zeros_like;
 
 pub(crate) use axis::{Axis, Keep};
 pub use base::Tensor;
+pub(crate) use one_hot::one_hot;

@@ -101,7 +101,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     product     0     -1.41   0      sum -1.41
     //                 0      0     -0.41   sum -0.41
     //
-    let one_hot_target = one_hot(target.clone(), classes_n)?;
+    let one_hot_target = Tensor::from(math::tensor::one_hot(target.data(), classes_n)?);
     let correct = (&log_probs * &one_hot_target)?.sum(1);
 
     //
@@ -114,37 +114,6 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     loss      0.91
     //
     Ok(-&correct.mean())
-}
-
-///
-/// `tensor` with each class replaced by a row of zeros
-/// holding a single 1 at that class, as
-/// `F.one_hot(tensor, num_classes)` gives in `PyTorch`:
-///
-/// ```text
-/// tensor               2 0
-///
-/// one_hot(&tensor, 3)  0 0 1
-///                      1 0 0
-/// ```
-///
-pub(crate) fn one_hot(tensor: impl Into<Tensor>, classes_n: usize) -> Result<Tensor, TensorError> {
-    //
-    // Row `i` of this matrix is the row for class `i`.
-    // Counting row by row, its ones are every element
-    // whose index is a multiple of `classes_n + 1`:
-    //
-    //     0 1 2      1 0 0
-    //     3 4 5      0 1 0
-    //     6 7 8      0 0 1
-    //
-    let on_diagonal = |i| f32::from(i % (classes_n + 1) == 0);
-    let rows = math::Tensor::from_fn([classes_n, classes_n], on_diagonal);
-
-    let tensor = tensor.into();
-    let classes = rows.get(tensor.data())?;
-
-    Ok(Tensor::from(classes))
 }
 
 #[cfg(test)]
@@ -261,35 +230,6 @@ mod tests {
             loss.and_then(|loss| loss.item()).unwrap().is_nan(),
             "the mean over no samples is NaN"
         );
-    }
-
-    #[test]
-    fn one_hot_vector() {
-        assert_eq!(
-            one_hot([2.0, 0.0], 3),
-            Ok(Tensor::from([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])),
-            "each class becomes a row holding a single 1"
-        );
-    }
-
-    #[test]
-    fn one_hot_single() {
-        assert_eq!(
-            one_hot(1.0, 3),
-            Ok(Tensor::from([0.0, 1.0, 0.0])),
-            "a single class becomes a single row"
-        );
-    }
-
-    #[test]
-    fn one_hot_not_a_class() {
-        for class in [3.0, 1.5, -1.0] {
-            assert_eq!(
-                one_hot([0.0, class], 3),
-                Err(TensorError::Index),
-                "one_hot rejects {class}, which isn't one of 3 classes"
-            );
-        }
     }
 
     /// Asserts `loss` is nearly `expected`, as `exp` and `ln` round
