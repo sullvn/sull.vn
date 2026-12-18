@@ -1,13 +1,57 @@
 use std::ops::Mul;
 
-use super::Tensor;
+use super::{Op, Tensor};
 use crate::error::TensorError;
+use crate::math;
 
 impl Mul<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn mul(self, rhs: &Tensor) -> Self::Output {
-        self.broadcast(rhs, f32::mul)
+        let op = MulOp {
+            left: self.clone(),
+            right: rhs.clone(),
+        };
+        let product = (self.data() * rhs.data())?;
+
+        Ok(Tensor::from_op(product, op))
+    }
+}
+
+#[derive(Debug)]
+struct MulOp {
+    left: Tensor,
+    right: Tensor,
+}
+
+impl Op for MulOp {
+    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
+        (&self.left, Some(&self.right))
+    }
+
+    ///
+    /// Gradient for multiplication.
+    ///
+    /// Follows from:
+    ///
+    /// ```text
+    /// f(l, r) = l * r
+    /// ∂f/∂l   = r
+    /// ∂f/∂r   = l
+    /// ```
+    ///
+    /// By the chain rule, each operand's gradient is
+    /// `grad` times the other operand.
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+        let left_grad = (grad * self.right.data())?;
+        let right_grad = (grad * self.left.data())?;
+
+        Ok((left_grad, Some(right_grad)))
     }
 }
 
@@ -17,13 +61,45 @@ mod tests {
 
     #[test]
     fn mul() {
-        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
-        let right = Tensor::from([[10.0, 20.0], [30.0, 40.0]]);
+        let left = Tensor::from([1.0, 2.0]);
+        let right = Tensor::from([10.0, 20.0]);
 
         assert_eq!(
             &left * &right,
-            Ok(Tensor::from([[10.0, 40.0], [90.0, 160.0]])),
+            Ok(Tensor::from([10.0, 40.0])),
             "each element is the product of the elements at its position"
+        );
+    }
+
+    #[test]
+    fn gradient() {
+        let left = Tensor::from([1.0, 2.0]);
+        let right = Tensor::from([10.0, 20.0]);
+        let loss = (&left * &right).unwrap().sum(0);
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *left.grad(),
+            math::Tensor::from([10.0, 20.0]),
+            "raising a left element raises the product by the right one"
+        );
+        assert_eq!(
+            *right.grad(),
+            math::Tensor::from([1.0, 2.0]),
+            "raising a right element raises the product by the left one"
+        );
+    }
+
+    #[test]
+    fn shared_operand() {
+        let x = Tensor::from(3.0);
+        let loss = (&x * &x).unwrap();
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *x.grad(),
+            math::Tensor::from(6.0),
+            "a tensor used twice adds up both gradients"
         );
     }
 }

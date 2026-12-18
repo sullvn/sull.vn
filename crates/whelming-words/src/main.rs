@@ -13,8 +13,8 @@ use std::io::{Write, stdout};
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
-use sullgrad::Tensor;
 use sullgrad::functional::cross_entropy;
+use sullgrad::math::Tensor;
 
 use crate::mlp::Mlp;
 
@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let yb = Tensor::from([5.0, 13.0, 13.0, 1.0, 0.0]);
 
     let logits = model.forward(&xb)?;
-    let loss = cross_entropy(&logits, &yb)?.item()?;
+    let loss = cross_entropy(&logits.into(), &yb.into())?.item()?;
     writeln!(stdout(), "loss: {loss}")?;
 
     Ok(())

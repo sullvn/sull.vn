@@ -48,6 +48,8 @@ When simplicity and speed pull apart, choose simplicity. Remove a branch that ex
 
 Prefer what the ecosystem already provides to a hand-written version, after checking what it costs.
 
+Take a library's default, or the choice the repo already makes, over a specialized one. A specialized choice has to buy something the program needs today.
+
 Treat a lint exception as a prompt to find another formulation. Add one only when a tool leaves no alternative.
 
 Don't guard against a state that can't happen. Before keeping a defensive check, such as `Math.max`, `??` or a wrapper type, work out whether any input can reach it. If none can, remove it.
@@ -163,6 +165,10 @@ Avoid long functions, files and component scripts. When they grow unwieldy, brea
 ## Purity and Testability
 
 Prefer pure functions over those with side effects. For functions that need side-effectful dependencies, pass them as arguments or via a context parameter (e.g., `env`). This enables easy mocking in tests.
+
+Test a unit through what its callers use. Don't assert on private fields, or that a constructor stored what it was given. A test like that breaks when the inside changes and the behavior doesn't.
+
+Test the code at hand, not its dependencies. Whether a library's random numbers are well spread is that library's test to write.
 
 ## Test Location
 

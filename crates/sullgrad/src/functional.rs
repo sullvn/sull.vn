@@ -1,7 +1,8 @@
 //! Functions on tensors, as `torch.nn.functional` holds in `PyTorch`
 
+use crate::Tensor;
 use crate::error::TensorError;
-use crate::tensor::{Keep, Tensor};
+use crate::math::{self, Keep};
 
 ///
 /// How wrong a model's guesses are, as
@@ -81,7 +82,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     ln(exp(shifted) / sum) = shifted - ln(sum)
     //
     let sums = shifted.exp().sum(1.keep());
-    let log_probs = (&shifted - &sums.log())?;
+    let log_probs = (&shifted - &sums.ln())?;
 
     //
     // Pick out the log probability of each sample's
@@ -100,7 +101,8 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     product     0     -1.41   0      sum -1.41
     //                 0      0     -0.41   sum -0.41
     //
-    let correct = (&log_probs * &one_hot(target, classes_n)?)?.sum(1);
+    let one_hot_target = Tensor::from(math::tensor::one_hot(target.data(), classes_n)?);
+    let correct = (&log_probs * &one_hot_target)?.sum(1);
 
     //
     // The log of a probability is never above 0, so
@@ -112,34 +114,6 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     loss      0.91
     //
     Ok(-&correct.mean())
-}
-
-///
-/// `tensor` with each class replaced by a row of zeros
-/// holding a single 1 at that class, as
-/// `F.one_hot(tensor, num_classes)` gives in `PyTorch`:
-///
-/// ```text
-/// tensor               2 0
-///
-/// one_hot(&tensor, 3)  0 0 1
-///                      1 0 0
-/// ```
-///
-pub(crate) fn one_hot(tensor: &Tensor, classes_n: usize) -> Result<Tensor, TensorError> {
-    //
-    // Row `i` of this matrix is the row for class `i`.
-    // Counting row by row, its ones are every element
-    // whose index is a multiple of `classes_n + 1`:
-    //
-    //     0 1 2      1 0 0
-    //     3 4 5      0 1 0
-    //     6 7 8      0 0 1
-    //
-    let on_diagonal = |i| f32::from(i % (classes_n + 1) == 0);
-    let rows = Tensor::from_fn([classes_n, classes_n], on_diagonal);
-
-    rows.get(tensor)
 }
 
 #[cfg(test)]
@@ -196,6 +170,20 @@ mod tests {
     }
 
     #[test]
+    fn gradient() {
+        let input = Tensor::from([[0.0; 4]; 2]);
+        let target = Tensor::from([1.0, 3.0]);
+        let loss = cross_entropy(&input, &target).unwrap();
+        loss.backward().unwrap();
+
+        assert_eq!(
+            *input.grad(),
+            math::Tensor::from([[0.125, -0.375, 0.125, 0.125], [0.125, 0.125, 0.125, -0.375]]),
+            "each gradient is a probability, less 1 at the correct class, over 2 samples"
+        );
+    }
+
+    #[test]
     fn not_a_class() {
         let input = Tensor::from([[0.0; 3]; 2]);
 
@@ -242,35 +230,6 @@ mod tests {
             loss.and_then(|loss| loss.item()).unwrap().is_nan(),
             "the mean over no samples is NaN"
         );
-    }
-
-    #[test]
-    fn one_hot_vector() {
-        assert_eq!(
-            one_hot(&Tensor::from([2.0, 0.0]), 3),
-            Ok(Tensor::from([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])),
-            "each class becomes a row holding a single 1"
-        );
-    }
-
-    #[test]
-    fn one_hot_single() {
-        assert_eq!(
-            one_hot(&Tensor::from(1.0), 3),
-            Ok(Tensor::from([0.0, 1.0, 0.0])),
-            "a single class becomes a single row"
-        );
-    }
-
-    #[test]
-    fn one_hot_not_a_class() {
-        for class in [3.0, 1.5, -1.0] {
-            assert_eq!(
-                one_hot(&Tensor::from([0.0, class]), 3),
-                Err(TensorError::Index),
-                "one_hot rejects {class}, which isn't one of 3 classes"
-            );
-        }
     }
 
     /// Asserts `loss` is nearly `expected`, as `exp` and `ln` round

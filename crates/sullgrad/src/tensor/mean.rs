@@ -1,17 +1,54 @@
 use num_traits::AsPrimitive;
 
-use super::Tensor;
+use super::{Op, Tensor};
+use crate::error::TensorError;
+use crate::math;
 
 impl Tensor {
-    ///
-    /// The mean of every element, as `x.mean()` gives in
-    /// `PyTorch`
-    ///
+    /// The mean of every element, as `x.mean()` gives in `PyTorch`
     pub(crate) fn mean(&self) -> Self {
-        let sum: f32 = self.data.iter().sum();
-        let elements_n: f32 = self.data.len().as_();
+        let op = MeanOp {
+            operand: self.clone(),
+        };
 
-        Self::from(sum / elements_n)
+        Self::from_op(self.data().mean(), op)
+    }
+}
+
+#[derive(Debug)]
+struct MeanOp {
+    operand: Tensor,
+}
+
+impl Op for MeanOp {
+    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
+        (&self.operand, None)
+    }
+
+    ///
+    /// Gradient for the mean.
+    ///
+    /// Follows from, for each of the `n` elements:
+    ///
+    /// ```text
+    /// f(x)   = (x1 + x2 + ... + xn) / n
+    /// df/dxi = 1 / n
+    /// ```
+    ///
+    /// By the chain rule, the gradient of every element
+    /// is `grad * 1 / n`.
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+        let operand = self.operand.data();
+        let elements_n: usize = operand.shape().iter().product();
+        let n: f32 = elements_n.as_();
+        let element_grad = (grad / &math::Tensor::from(n))?;
+
+        Ok(((&operand.zeros_like() + &element_grad)?, None))
     }
 }
 
@@ -20,31 +57,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn vector() {
+    fn mean() {
+        let x = Tensor::from([1.0, 2.0, 6.0]);
+
         assert_eq!(
-            Tensor::from([1.0, 2.0, 6.0]).mean(),
+            x.mean(),
             Tensor::from(3.0),
             "the mean of a vector is a single number"
         );
     }
 
     #[test]
-    fn matrix() {
+    fn gradient() {
+        let x = Tensor::from([[1.0, 2.0], [3.0, 6.0]]);
+        let loss = -&x.mean();
+        loss.backward().unwrap();
+
         assert_eq!(
-            Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 9.0]]).mean(),
-            Tensor::from(4.0),
-            "every element counts, whatever the shape"
-        );
-    }
-
-    #[test]
-    fn no_elements() {
-        let mean = Tensor::from([0.0; 0]).mean();
-
-        assert_eq!(*mean.shape, [], "the mean is still a single number");
-        assert!(
-            mean.data.iter().all(|x| x.is_nan()),
-            "the mean of no elements is NaN"
+            *x.grad(),
+            math::Tensor::from([[-0.25; 2]; 2]),
+            "each of the 4 elements moves the mean by a quarter as much"
         );
     }
 }
