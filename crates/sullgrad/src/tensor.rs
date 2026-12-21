@@ -12,6 +12,7 @@ mod mean;
 mod mul;
 mod neg;
 mod op;
+mod randn;
 mod sub;
 mod sum;
 mod tanh;
