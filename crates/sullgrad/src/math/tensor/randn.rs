@@ -12,7 +12,7 @@ impl Tensor {
     /// `Tensor::randn([27, 10], &mut rng)` is
     /// `torch.randn((27, 10), generator=g)` in `PyTorch`.
     ///
-    pub fn randn<const N: usize>(shape: [usize; N], rng: &mut impl Rng) -> Self {
+    pub fn randn(shape: impl Into<Box<[usize]>>, rng: &mut impl Rng) -> Self {
         Self::from_fn(shape, |_| rng.sample(StandardNormal))
     }
 }
