@@ -1,6 +1,5 @@
 use rand::Rng;
-use sullgrad::TensorError;
-use sullgrad::math::Tensor;
+use sullgrad::{Tensor, TensorError};
 
 ///
 /// A multilayer perceptron that reads 3 characters
