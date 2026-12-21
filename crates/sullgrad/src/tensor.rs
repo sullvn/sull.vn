@@ -2,6 +2,7 @@ mod add;
 mod backward;
 mod base;
 mod exp;
+mod get;
 mod item;
 mod ln;
 mod max;

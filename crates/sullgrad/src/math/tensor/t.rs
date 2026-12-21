@@ -11,7 +11,6 @@ impl Tensor {
     /// is transposed. A tensor with fewer than two axes
     /// comes back unchanged.
     ///
-    #[cfg_attr(not(test), expect(dead_code, reason = "wip"))]
     pub(crate) fn t(&self) -> Self {
         let row_axis = self.shape.len().saturating_sub(2);
 
