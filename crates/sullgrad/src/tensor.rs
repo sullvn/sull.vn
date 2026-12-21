@@ -3,6 +3,7 @@ mod backward;
 mod base;
 mod exp;
 mod get;
+mod into_shape;
 mod item;
 mod ln;
 mod max;
