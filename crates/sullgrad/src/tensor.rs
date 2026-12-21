@@ -6,6 +6,7 @@ mod get;
 mod into_shape;
 mod item;
 mod ln;
+mod matmul;
 mod max;
 mod mean;
 mod mul;
