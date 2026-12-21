@@ -48,6 +48,8 @@ When simplicity and speed pull apart, choose simplicity. Remove a branch that ex
 
 Prefer what the ecosystem already provides to a hand-written version, after checking what it costs.
 
+Use an existing general function over a new helper for one special case. Leave short logic duplicated until it appears a third time.
+
 Take a library's default, or the choice the repo already makes, over a specialized one. A specialized choice has to buy something the program needs today.
 
 Treat a lint exception as a prompt to find another formulation. Add one only when a tool leaves no alternative.
@@ -67,6 +69,8 @@ Before keeping a comment, ask whether a reader would miss it if it were gone. A 
 Keep the why evergreen. A comment must make sense to someone reading the code long after it was written, so never describe the change that introduced it or the discussion behind it. That belongs in the commit message or pull request.
 
 A declaration's comment says what the thing is for and what it promises. Notes on how it works go inside the body.
+
+On a type or trait, say how it fits the larger design, as the code only shows its parts. `Op` is "stored for use during backpropagation", where listing its methods would repeat the code.
 
 Put the reason for a choice where a reader will ask about it:
 
@@ -114,7 +118,14 @@ A delimiter line with no text on it, such as `/**` or `*/`, already looks empty,
 ///
 ```
 
-A comment that fits on one line needs no spacing.
+A comment that fits on one line needs no empty comment lines around its text. When it follows code in the same block, leave an empty line above it:
+
+```rust
+let squared = (result * result)?;
+
+// `1` goes on the right, as only the right operand broadcasts
+let slope = (&-&squared + &math::Tensor::from(1.0))?;
+```
 
 Put an empty line between the items of a bulleted or numbered list in a comment:
 
