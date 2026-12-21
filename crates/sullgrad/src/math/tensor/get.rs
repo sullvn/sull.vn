@@ -40,7 +40,7 @@ impl Tensor {
     /// - [`TensorError::Index`] if an index isn't a whole
     ///   number, or is past the end of the first axis.
     ///
-    pub fn get(&self, indices: &Self) -> Result<Self, TensorError> {
+    pub(crate) fn get(&self, indices: &Self) -> Result<Self, TensorError> {
         let (_, subtensor_shape) = self.shape.split_first().ok_or(TensorError::Shape)?;
         let subtensor_elements_n: usize = subtensor_shape.iter().product();
 

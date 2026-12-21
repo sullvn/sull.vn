@@ -11,7 +11,7 @@ impl Tensor {
     /// [`TensorError::Shape`] if it holds any other number
     /// of elements.
     ///
-    pub fn item(&self) -> Result<f32, TensorError> {
+    pub(crate) fn item(&self) -> Result<f32, TensorError> {
         match *self.data {
             [x] => Ok(x),
             _ => Err(TensorError::Shape),

@@ -24,7 +24,7 @@ impl Tensor {
     /// [`TensorError::Shape`] if the two shapes don't fit
     /// the forms above.
     ///
-    pub fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
+    pub(crate) fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
         //
         // The left's last axis has to match the right's
         // first. The left's other axes are its batch,

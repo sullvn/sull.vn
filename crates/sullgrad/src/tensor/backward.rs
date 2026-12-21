@@ -17,11 +17,6 @@ impl Tensor {
     /// `x`, so gradients have the same shape as their
     /// data.
     ///
-    /// # Panics
-    ///
-    /// If a gradient given by [`Tensor::grad`] is still
-    /// borrowed.
-    ///
     pub fn backward(&self) -> Result<(), TensorError> {
         if !self.data().shape().is_empty() {
             return Err(TensorError::Shape);

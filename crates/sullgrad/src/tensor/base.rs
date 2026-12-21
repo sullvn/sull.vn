@@ -59,8 +59,10 @@ impl Tensor {
     /// Zeros until a backward pass reaches this tensor,
     /// where `PyTorch` gives `None`.
     ///
-    #[must_use]
-    pub fn grad(&self) -> Ref<'_, math::Tensor> {
+    /// Drop the borrow before the next backward pass,
+    /// which panics if it can't write the gradient.
+    ///
+    pub(crate) fn grad(&self) -> Ref<'_, math::Tensor> {
         let Self(tensor) = self;
         tensor.grad.borrow()
     }

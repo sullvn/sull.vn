@@ -17,15 +17,14 @@
 /// - Dimension: Position along an axis.
 ///
 #[derive(Clone, Debug, PartialEq)]
-pub struct Tensor {
+pub(crate) struct Tensor {
     pub(super) data: Box<[f32]>,
     pub(super) shape: Box<[usize]>,
 }
 
 impl Tensor {
     /// The length of each axis, as `x.shape` gives in `PyTorch`
-    #[must_use]
-    pub fn shape(&self) -> &[usize] {
+    pub(crate) fn shape(&self) -> &[usize] {
         &self.shape
     }
 

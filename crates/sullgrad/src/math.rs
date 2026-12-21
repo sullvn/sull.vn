@@ -2,5 +2,4 @@
 
 pub(crate) mod tensor;
 
-pub use tensor::Tensor;
-pub(crate) use tensor::{Axis, Keep};
+pub(crate) use tensor::{Axis, Keep, Tensor};

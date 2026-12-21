@@ -11,7 +11,7 @@ impl Tensor {
     /// [`TensorError::Shape`] if the new shape holds a
     /// different number of elements.
     ///
-    pub fn into_shape(self, shape: impl Into<Box<[usize]>>) -> Result<Self, TensorError> {
+    pub(crate) fn into_shape(self, shape: impl Into<Box<[usize]>>) -> Result<Self, TensorError> {
         let shape = shape.into();
         let elements_n: usize = shape.iter().product();
 
