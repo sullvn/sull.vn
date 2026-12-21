@@ -14,6 +14,7 @@ mod neg;
 mod op;
 mod sub;
 mod sum;
+mod tanh;
 mod walk;
 
 pub use base::Tensor;
