@@ -35,14 +35,11 @@ export interface Pause {
 }
 
 /**
- * A key press, tap or click, by its name in `Input`.
- *
- * Names rather than codes keep the game from loading its WASM outside the
- * worker.
+ * A key press, tap or click
  */
 export interface Press {
   type: 'press'
-  input: Exclude<keyof typeof Wasm.Input, 'None'>
+  input: Wasm.Input
 }
 
 /**

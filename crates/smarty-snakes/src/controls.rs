@@ -1,8 +1,3 @@
-#![expect(
-    clippy::float_cmp,
-    reason = "wasm-bindgen passes `Input` as an f64, where whole numbers compare exactly"
-)]
-
 use wasm_bindgen::prelude::*;
 
 use crate::turn::Turn;
@@ -18,29 +13,26 @@ use crate::world::Direction;
 #[wasm_bindgen]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Input {
-    /// Nothing, so the player's snake goes straight
-    None = 0,
-
     /// The up arrow
-    Up = 1,
+    Up = "Up",
 
     /// The right arrow
-    Right = 2,
+    Right = "Right",
 
     /// The down arrow
-    Down = 3,
+    Down = "Down",
 
     /// The left arrow
-    Left = 4,
+    Left = "Left",
 
     /// A tap on the left half of the screen
-    TapLeft = 5,
+    TapLeft = "TapLeft",
 
     /// A tap on the right half of the screen
-    TapRight = 6,
+    TapRight = "TapRight",
 
     /// A click or tap on the board, which sets a parked snake off straight
-    Click = 7,
+    Click = "Click",
 }
 
 ///
@@ -51,7 +43,7 @@ pub enum Input {
 ///
 pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
     match input {
-        Input::None | Input::Click => Turn::Straight,
+        Input::Click | Input::__Invalid => Turn::Straight,
         Input::TapLeft => Turn::Left,
         Input::TapRight => Turn::Right,
         Input::Up => toward(heading, Direction::North),
@@ -62,18 +54,16 @@ pub(crate) fn steer(input: Input, heading: Direction) -> Turn {
 }
 
 ///
-/// The move a parked snake wakes with, if `input` wakes
-/// it.
+/// The move a parked snake wakes with.
 ///
 /// Any arrow wakes it, so the player never wonders
 /// which one to press. The arrow behind it can't
 /// reverse, so like a tap or click it sets off straight.
 ///
-pub(crate) fn wake(input: Input, heading: Direction) -> Option<Turn> {
+pub(crate) fn wake(input: Input, heading: Direction) -> Turn {
     match input {
-        Input::None => None,
-        Input::TapLeft | Input::TapRight | Input::Click => Some(Turn::Straight),
-        Input::Up | Input::Right | Input::Down | Input::Left => Some(steer(input, heading)),
+        Input::TapLeft | Input::TapRight | Input::Click | Input::__Invalid => Turn::Straight,
+        Input::Up | Input::Right | Input::Down | Input::Left => steer(input, heading),
     }
 }
 
@@ -92,7 +82,6 @@ mod tests {
             INPUTS.map(|input| super::steer(input, Direction::North)),
             [
                 Turn::Straight,
-                Turn::Straight,
                 Turn::Right,
                 Turn::Straight,
                 Turn::Left,
@@ -100,7 +89,7 @@ mod tests {
                 Turn::Right,
                 Turn::Straight,
             ],
-            "steer goes straight for nothing, a click, the forward arrow, or the reverse arrow"
+            "steer goes straight for a click, the forward arrow, or the reverse arrow"
         );
     }
 
@@ -119,21 +108,19 @@ mod tests {
         assert_eq!(
             INPUTS.map(|input| super::wake(input, Direction::North)),
             [
-                None,
-                Some(Turn::Straight),
-                Some(Turn::Right),
-                Some(Turn::Straight),
-                Some(Turn::Left),
-                Some(Turn::Straight),
-                Some(Turn::Straight),
-                Some(Turn::Straight),
+                Turn::Straight,
+                Turn::Right,
+                Turn::Straight,
+                Turn::Left,
+                Turn::Straight,
+                Turn::Straight,
+                Turn::Straight,
             ],
-            "wake ignores nothing, sets off straight for the reverse arrow, and taps and clicks only wake"
+            "wake sets off straight for the reverse arrow, and taps and clicks only wake"
         );
     }
 
-    const INPUTS: [Input; 8] = [
-        Input::None,
+    const INPUTS: [Input; 7] = [
         Input::Up,
         Input::Right,
         Input::Down,

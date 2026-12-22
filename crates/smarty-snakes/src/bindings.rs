@@ -46,7 +46,7 @@ impl Game {
     /// If the brain's shape doesn't fit what snakes sense,
     /// which is a bug.
     ///
-    pub fn tick(&mut self, input: Input) -> Result<(), JsError> {
+    pub fn tick(&mut self, input: Option<Input>) -> Result<(), JsError> {
         let Self(game) = self;
 
         game.tick(input)

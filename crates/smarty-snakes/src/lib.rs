@@ -36,4 +36,3 @@ mod testing;
 
 pub use bindings::Game;
 pub use body::SnakeBody;
-pub use controls::Input;
