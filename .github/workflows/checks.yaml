@@ -28,13 +28,13 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31.11.1
+        uses: cachix/install-nix-action@v32.1.1
 
       - name: Check Nix cache
         run: .github/scripts/check-nix-cache
 
       - name: Cache Rust
-        uses: Swatinem/rust-cache@v2.9.2
+        uses: Swatinem/rust-cache@v2.9.3
         with:
           cmd-format: nix develop .#ci --no-update-lock-file -c {0}
 
