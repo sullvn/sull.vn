@@ -120,7 +120,7 @@ impl Tensor {
 
         //
         // Sum `grad` down to this tensor's shape, in case
-        // an operation broadcast this tensor.
+        // an operation broadcasted this tensor.
         //
         // In `x + b`, each number of the row `b` is added
         // to every row of `x`. So it's used once per row,
