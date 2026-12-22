@@ -48,7 +48,7 @@ pub(super) enum Op {
 /// own derivative.
 ///
 pub(super) trait Operation {
-    /// The tensors that get a gradient from this operation
+    /// The operation's inputs, left then right
     fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>);
 
     ///
