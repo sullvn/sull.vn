@@ -2,7 +2,8 @@
 
 use crate::Tensor;
 use crate::error::TensorError;
-use crate::math::{self, Keep};
+use crate::math::Keep;
+use crate::math::tensor::one_hot;
 
 ///
 /// How wrong a model's guesses are, as
@@ -101,7 +102,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     product     0     -1.41   0      sum -1.41
     //                 0      0     -0.41   sum -0.41
     //
-    let one_hot_target = Tensor::from(math::tensor::one_hot(target.data(), classes_n)?);
+    let one_hot_target = Tensor::from(one_hot(target.data(), classes_n)?);
     let correct = (&log_probs * &one_hot_target)?.sum(1);
 
     //
@@ -119,6 +120,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::math;
 
     #[test]
     fn known_probabilities() {
