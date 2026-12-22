@@ -21,6 +21,7 @@ Apply `code-quality` first. These rules add to it for Rust.
 - Keep `lib.rs`, and any `foo.rs` beside a `foo/` directory, to `mod` lines, re-exports and the top comment.
 - Put the definitions a directory is named after in its `base.rs`, as `expression/base.rs` holds `Expression`.
 - Give each operation on a type a file of its own. Give an internal helper its own file only when it has unit tests.
+- Match an enum's shape to its variants. Keep it plain, with the logic in its `match`, when there are few variants with little code of their own. When each has a lot of its own code and the list will grow, wrap a struct per variant and keep that code in the struct's module, as `Op::Add` wraps `AddOp`.
 - Give a function the shape of the std function that does the same job, as a `fold` takes `Iterator::fold`'s arguments.
 - Write a trait method's signature with the trait's associated types, as `add` returns `Self::Output`, rather than spelling the type out a second time.
 - Let a caller opt in to a flag on the argument it belongs to, through an extension trait like `1.keep()`, rather than through a twin method or a bare `bool`.

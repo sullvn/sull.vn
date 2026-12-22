@@ -8,6 +8,7 @@ description: Code quality standards to apply when writing or reviewing code.
 Name things for what they mean to the reader. Use the word someone in the field already knows, and name a thing for what it is in the problem, not for how it's stored, what type it has, or the story around it.
 
 - Prefer the standard term, such as `Sample` over `Lesson`. Add a qualifier only when the plain term collides with one already in scope.
+- Prefer a word the code already uses over a new one, even when the new one is more precise. Each new term is one more for the reader to learn.
 - Avoid storage words such as slot, entry, item and holder.
 - Name a field for its role, not its type: `target: Turn`, not `turn: Turn`.
 - Keep second person out of identifiers, and don't reuse a name from the standard library.
@@ -69,6 +70,8 @@ Before keeping a comment, ask whether a reader would miss it if it were gone. A 
 Keep the why evergreen. A comment must make sense to someone reading the code long after it was written, so never describe the change that introduced it or the discussion behind it. That belongs in the commit message or pull request.
 
 A declaration's comment says what the thing is for and what it promises. Notes on how it works go inside the body.
+
+Name and describe a thing for what it is, not for what one caller does with it. `operands` gives "the operation's inputs", not "the tensors that get a gradient".
 
 On a type or trait, say how it fits the larger design, as the code only shows its parts. `Op` is "stored for use during backpropagation", where listing its methods would repeat the code.
 
