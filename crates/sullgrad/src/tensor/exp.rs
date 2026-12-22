@@ -6,11 +6,12 @@ use crate::math;
 impl Tensor {
     /// `e` raised to the power of each element, as [`f32::exp`] gives
     pub(crate) fn exp(&self) -> Self {
+        let result = self.data().exp();
         let op = Op::Exp(ExpOp {
             operand: self.clone(),
         });
 
-        Self::new(self.data().exp(), op)
+        Self::new(result, op)
     }
 }
 

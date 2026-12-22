@@ -14,10 +14,10 @@ impl Tensor {
     /// different number of elements.
     ///
     pub fn into_shape(self, shape: impl Into<Box<[usize]>>) -> Result<Self, TensorError> {
-        let reshaped = self.data().clone().into_shape(shape)?;
+        let result = self.data().clone().into_shape(shape)?;
         let op = Op::IntoShape(IntoShapeOp { operand: self });
 
-        Ok(Self::new(reshaped, op))
+        Ok(Self::new(result, op))
     }
 }
 

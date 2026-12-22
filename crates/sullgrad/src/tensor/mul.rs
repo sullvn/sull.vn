@@ -9,13 +9,13 @@ impl Mul<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn mul(self, rhs: &Tensor) -> Self::Output {
+        let result = (self.data() * rhs.data())?;
         let op = Op::Mul(MulOp {
             left: self.clone(),
             right: rhs.clone(),
         });
-        let product = (self.data() * rhs.data())?;
 
-        Ok(Tensor::new(product, op))
+        Ok(Tensor::new(result, op))
     }
 }
 

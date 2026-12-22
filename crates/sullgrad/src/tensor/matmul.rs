@@ -25,13 +25,13 @@ impl Tensor {
     /// the forms above.
     ///
     pub fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
-        let product = self.data().matmul(other.data())?;
+        let result = self.data().matmul(other.data())?;
         let op = Op::Matmul(MatmulOp {
             left: self.clone(),
             right: other.clone(),
         });
 
-        Ok(Self::new(product, op))
+        Ok(Self::new(result, op))
     }
 }
 

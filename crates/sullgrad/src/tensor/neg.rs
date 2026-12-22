@@ -10,11 +10,12 @@ impl Neg for &Tensor {
 
     /// Negation of every element of the tensor
     fn neg(self) -> Self::Output {
+        let result = -self.data();
         let op = Op::Neg(NegOp {
             operand: self.clone(),
         });
 
-        Tensor::new(-self.data(), op)
+        Tensor::new(result, op)
     }
 }
 

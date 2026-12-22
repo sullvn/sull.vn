@@ -41,13 +41,13 @@ impl Tensor {
     ///   number, or is past the end of the first axis.
     ///
     pub fn get(&self, indices: &Self) -> Result<Self, TensorError> {
-        let subtensors = self.data().get(indices.data())?;
+        let result = self.data().get(indices.data())?;
         let op = Op::Get(GetOp {
             operand: self.clone(),
             indices: indices.clone(),
         });
 
-        Ok(Self::new(subtensors, op))
+        Ok(Self::new(result, op))
     }
 }
 

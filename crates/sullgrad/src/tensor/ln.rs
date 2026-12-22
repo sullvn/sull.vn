@@ -6,11 +6,12 @@ use crate::math;
 impl Tensor {
     /// The natural logarithm of each element, as [`f32::ln`] gives
     pub(crate) fn ln(&self) -> Self {
+        let result = self.data().ln();
         let op = Op::Ln(LnOp {
             operand: self.clone(),
         });
 
-        Self::new(self.data().ln(), op)
+        Self::new(result, op)
     }
 }
 

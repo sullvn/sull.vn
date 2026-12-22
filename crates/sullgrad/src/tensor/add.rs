@@ -9,13 +9,13 @@ impl Add<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn add(self, rhs: &Tensor) -> Self::Output {
+        let result = (self.data() + rhs.data())?;
         let op = Op::Add(AddOp {
             left: self.clone(),
             right: rhs.clone(),
         });
-        let sum = (self.data() + rhs.data())?;
 
-        Ok(Tensor::new(sum, op))
+        Ok(Tensor::new(result, op))
     }
 }
 

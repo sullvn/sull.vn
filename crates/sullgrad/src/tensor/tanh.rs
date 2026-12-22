@@ -7,11 +7,12 @@ impl Tensor {
     /// The hyperbolic tangent of each element, as [`f32::tanh`] gives
     #[must_use]
     pub fn tanh(&self) -> Self {
+        let result = self.data().tanh();
         let op = Op::Tanh(TanhOp {
             operand: self.clone(),
         });
 
-        Self::new(self.data().tanh(), op)
+        Self::new(result, op)
     }
 }
 

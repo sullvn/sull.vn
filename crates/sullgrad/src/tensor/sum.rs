@@ -7,12 +7,13 @@ impl Tensor {
     /// The sum of the elements along an axis
     pub(crate) fn sum(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
+        let result = self.data().sum(axis);
         let op = Op::Sum(SumOp {
             operand: self.clone(),
             axis,
         });
 
-        Self::new(self.data().sum(axis), op)
+        Self::new(result, op)
     }
 }
 

@@ -7,12 +7,13 @@ impl Tensor {
     /// The largest element along an axis
     pub(crate) fn max(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
+        let result = self.data().max(axis);
         let op = Op::Max(MaxOp {
             operand: self.clone(),
             axis,
         });
 
-        Self::new(self.data().max(axis), op)
+        Self::new(result, op)
     }
 }
 

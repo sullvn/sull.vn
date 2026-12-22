@@ -8,11 +8,12 @@ use crate::math;
 impl Tensor {
     /// The mean of every element, as `x.mean()` gives in `PyTorch`
     pub(crate) fn mean(&self) -> Self {
+        let result = self.data().mean();
         let op = Op::Mean(MeanOp {
             operand: self.clone(),
         });
 
-        Self::new(self.data().mean(), op)
+        Self::new(result, op)
     }
 }
 
