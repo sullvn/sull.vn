@@ -1,3 +1,8 @@
+#![expect(
+    clippy::float_cmp,
+    reason = "wasm-bindgen passes `Input` as an f64, where whole numbers compare exactly"
+)]
+
 use wasm_bindgen::prelude::*;
 
 use crate::turn::Turn;
