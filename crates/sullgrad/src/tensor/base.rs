@@ -117,7 +117,7 @@ impl Tensor {
         Rc::as_ptr(tensor).addr()
     }
 
-    fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {
+    pub(super) fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {
         let grad = RefCell::new(data.zeros_like());
         Self(Rc::new(TensorImpl { data, grad, op }))
     }
@@ -150,30 +150,8 @@ impl Tensor {
     }
 }
 
-impl<T: Into<math::Tensor>> From<T> for Tensor {
-    fn from(data: T) -> Self {
-        Self::new(data.into(), None)
-    }
-}
-
 impl PartialEq for Tensor {
     fn eq(&self, other: &Self) -> bool {
         self.data() == other.data()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn from() {
-        let x = Tensor::from([1.0, 2.0]);
-
-        assert_eq!(
-            *x.grad(),
-            math::Tensor::from([0.0, 0.0]),
-            "a tensor starts with a gradient of zero"
-        );
     }
 }

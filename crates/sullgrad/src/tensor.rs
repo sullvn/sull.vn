@@ -5,6 +5,7 @@ mod exp;
 mod get;
 mod into_shape;
 mod item;
+mod lit;
 mod ln;
 mod matmul;
 mod max;
