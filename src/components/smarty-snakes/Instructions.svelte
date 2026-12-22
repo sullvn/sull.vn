@@ -6,7 +6,7 @@
 </script>
 
 {#each ['mouse', 'touch'] as const as device}
-  {@const { action, hint } = help[device]}
+  {const { action, hint } = $derived(help[device])}
   <span class={device}>
     <span>{action}</span>
     {#if hint}
