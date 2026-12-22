@@ -1,20 +1,55 @@
-use std::fmt::Debug;
+use std::ops::Deref;
 
 use super::Tensor;
+use super::add::AddOp;
+use super::exp::ExpOp;
+use super::get::GetOp;
+use super::into_shape::IntoShapeOp;
+use super::lit::LitOp;
+use super::ln::LnOp;
+use super::matmul::MatmulOp;
+use super::max::MaxOp;
+use super::mean::MeanOp;
+use super::mul::MulOp;
+use super::neg::NegOp;
+use super::sum::SumOp;
+use super::tanh::TanhOp;
 use crate::error::TensorError;
 use crate::math;
 
 ///
-/// An operation on tensors.
+/// Any [`Operation`], as stored in the tensor it made.
 ///
 /// Operations are explicitly stored for use during
-/// backpropagation.
+/// backpropagation. An enum stores them inside the
+/// tensor, without a heap allocation of their own.
 ///
-/// By the chain rule, each `Op` only needs to know its
+#[derive(Debug)]
+pub(super) enum Op {
+    Add(AddOp),
+    Exp(ExpOp),
+    Get(GetOp),
+    IntoShape(IntoShapeOp),
+    Lit(LitOp),
+    Ln(LnOp),
+    Matmul(MatmulOp),
+    Max(MaxOp),
+    Mean(MeanOp),
+    Mul(MulOp),
+    Neg(NegOp),
+    Sum(SumOp),
+    Tanh(TanhOp),
+}
+
+///
+/// An operation on tensors.
+///
+/// By the chain rule, each one only needs to know its
 /// own derivative.
 ///
-pub(super) trait Op: Debug {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>);
+pub(super) trait Operation {
+    /// The tensors that get a gradient from this operation
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>);
 
     ///
     /// Compute the gradient through the operation.
@@ -27,5 +62,27 @@ pub(super) trait Op: Debug {
         &self,
         grad: &math::Tensor,
         result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError>;
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError>;
+}
+
+impl Deref for Op {
+    type Target = dyn Operation;
+
+    fn deref(&self) -> &Self::Target {
+        match self {
+            Self::Add(op) => op,
+            Self::Exp(op) => op,
+            Self::Get(op) => op,
+            Self::IntoShape(op) => op,
+            Self::Lit(op) => op,
+            Self::Ln(op) => op,
+            Self::Matmul(op) => op,
+            Self::Max(op) => op,
+            Self::Mean(op) => op,
+            Self::Mul(op) => op,
+            Self::Neg(op) => op,
+            Self::Sum(op) => op,
+            Self::Tanh(op) => op,
+        }
+    }
 }

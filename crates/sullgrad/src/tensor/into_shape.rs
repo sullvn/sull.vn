@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -14,20 +15,20 @@ impl Tensor {
     ///
     pub fn into_shape(self, shape: impl Into<Box<[usize]>>) -> Result<Self, TensorError> {
         let reshaped = self.data().clone().into_shape(shape)?;
-        let op = IntoShapeOp { operand: self };
+        let op = Op::IntoShape(IntoShapeOp { operand: self });
 
-        Ok(Self::from_op(reshaped, op))
+        Ok(Self::new(reshaped, op))
     }
 }
 
 #[derive(Debug)]
-struct IntoShapeOp {
+pub(super) struct IntoShapeOp {
     operand: Tensor,
 }
 
-impl Op for IntoShapeOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for IntoShapeOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -42,10 +43,10 @@ impl Op for IntoShapeOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let operand_grad = grad.clone().into_shape(self.operand.shape())?;
 
-        Ok((operand_grad, None))
+        Ok((Some(operand_grad), None))
     }
 }
 

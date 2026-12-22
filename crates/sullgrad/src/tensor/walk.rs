@@ -43,7 +43,10 @@ impl Tensor {
                 Visit::Enter(tensor) => {
                     if seen.insert(tensor.id()) {
                         stack.push(Visit::Exit(tensor.clone()));
-                        stack.extend(tensor.operands().cloned().map(Visit::Enter));
+
+                        let (left, right) = tensor.operands();
+                        let operands = left.into_iter().chain(right).cloned();
+                        stack.extend(operands.map(Visit::Enter));
                     }
                 }
                 Visit::Exit(tensor) => order.push(tensor),

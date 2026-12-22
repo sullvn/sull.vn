@@ -1,5 +1,6 @@
 use std::ops::Neg;
 
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -9,22 +10,22 @@ impl Neg for &Tensor {
 
     /// Negation of every element of the tensor
     fn neg(self) -> Self::Output {
-        let op = NegOp {
+        let op = Op::Neg(NegOp {
             operand: self.clone(),
-        };
+        });
 
-        Tensor::from_op(-self.data(), op)
+        Tensor::new(-self.data(), op)
     }
 }
 
 #[derive(Debug)]
-struct NegOp {
+pub(super) struct NegOp {
     operand: Tensor,
 }
 
-impl Op for NegOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for NegOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -44,8 +45,8 @@ impl Op for NegOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
-        Ok((-grad, None))
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((Some(-grad), None))
     }
 }
 

@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -25,24 +26,24 @@ impl Tensor {
     ///
     pub fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
         let product = self.data().matmul(other.data())?;
-        let op = MatmulOp {
+        let op = Op::Matmul(MatmulOp {
             left: self.clone(),
             right: other.clone(),
-        };
+        });
 
-        Ok(Self::from_op(product, op))
+        Ok(Self::new(product, op))
     }
 }
 
 #[derive(Debug)]
-struct MatmulOp {
+pub(super) struct MatmulOp {
     left: Tensor,
     right: Tensor,
 }
 
-impl Op for MatmulOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.left, Some(&self.right))
+impl Operation for MatmulOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.left), Some(&self.right))
     }
 
     ///
@@ -93,7 +94,7 @@ impl Op for MatmulOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let left = self.left.data();
         let right = self.right.data();
 
@@ -137,7 +138,7 @@ impl Op for MatmulOp {
             .matmul(&grad_matrix)?
             .into_shape(right.shape())?;
 
-        Ok((left_grad, Some(right_grad)))
+        Ok((Some(left_grad), Some(right_grad)))
     }
 }
 

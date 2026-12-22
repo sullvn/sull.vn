@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -5,22 +6,22 @@ use crate::math;
 impl Tensor {
     /// The natural logarithm of each element, as [`f32::ln`] gives
     pub(crate) fn ln(&self) -> Self {
-        let op = LnOp {
+        let op = Op::Ln(LnOp {
             operand: self.clone(),
-        };
+        });
 
-        Self::from_op(self.data().ln(), op)
+        Self::new(self.data().ln(), op)
     }
 }
 
 #[derive(Debug)]
-struct LnOp {
+pub(super) struct LnOp {
     operand: Tensor,
 }
 
-impl Op for LnOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for LnOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -40,8 +41,8 @@ impl Op for LnOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
-        Ok(((grad / self.operand.data())?, None))
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((Some((grad / self.operand.data())?), None))
     }
 }
 

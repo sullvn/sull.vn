@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -41,24 +42,24 @@ impl Tensor {
     ///
     pub fn get(&self, indices: &Self) -> Result<Self, TensorError> {
         let subtensors = self.data().get(indices.data())?;
-        let op = GetOp {
+        let op = Op::Get(GetOp {
             operand: self.clone(),
             indices: indices.clone(),
-        };
+        });
 
-        Ok(Self::from_op(subtensors, op))
+        Ok(Self::new(subtensors, op))
     }
 }
 
 #[derive(Debug)]
-struct GetOp {
+pub(super) struct GetOp {
     operand: Tensor,
     indices: Tensor,
 }
 
-impl Op for GetOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for GetOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -73,7 +74,7 @@ impl Op for GetOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let operand = self.operand.data();
         let indices = self.indices.data();
 
@@ -113,7 +114,7 @@ impl Op for GetOp {
         let grads = grad.clone().into_shape([indices_n, subtensor_elements_n])?;
         let operand_grad = picks.t().matmul(&grads)?.into_shape(operand.shape())?;
 
-        Ok((operand_grad, None))
+        Ok((Some(operand_grad), None))
     }
 }
 

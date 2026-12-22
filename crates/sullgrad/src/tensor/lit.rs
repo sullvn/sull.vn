@@ -1,9 +1,33 @@
-use super::Tensor;
+use super::op::Operation;
+use super::{Op, Tensor};
+use crate::error::TensorError;
 use crate::math;
 
 impl<T: Into<math::Tensor>> From<T> for Tensor {
     fn from(data: T) -> Self {
-        Self::new(data.into(), None)
+        Self::new(data.into(), Op::Lit(LitOp))
+    }
+}
+
+///
+/// Makes a tensor directly from literals.
+///
+/// It has no operands, so a backward pass ends here.
+///
+#[derive(Debug)]
+pub(super) struct LitOp;
+
+impl Operation for LitOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (None, None)
+    }
+
+    fn gradient(
+        &self,
+        _grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((None, None))
     }
 }
 

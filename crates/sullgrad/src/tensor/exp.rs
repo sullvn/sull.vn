@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -5,22 +6,22 @@ use crate::math;
 impl Tensor {
     /// `e` raised to the power of each element, as [`f32::exp`] gives
     pub(crate) fn exp(&self) -> Self {
-        let op = ExpOp {
+        let op = Op::Exp(ExpOp {
             operand: self.clone(),
-        };
+        });
 
-        Self::from_op(self.data().exp(), op)
+        Self::new(self.data().exp(), op)
     }
 }
 
 #[derive(Debug)]
-struct ExpOp {
+pub(super) struct ExpOp {
     operand: Tensor,
 }
 
-impl Op for ExpOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for ExpOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -41,8 +42,8 @@ impl Op for ExpOp {
         &self,
         grad: &math::Tensor,
         result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
-        Ok(((grad * result)?, None))
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((Some((grad * result)?), None))
     }
 }
 

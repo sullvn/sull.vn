@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -6,22 +7,22 @@ impl Tensor {
     /// The hyperbolic tangent of each element, as [`f32::tanh`] gives
     #[must_use]
     pub fn tanh(&self) -> Self {
-        let op = TanhOp {
+        let op = Op::Tanh(TanhOp {
             operand: self.clone(),
-        };
+        });
 
-        Self::from_op(self.data().tanh(), op)
+        Self::new(self.data().tanh(), op)
     }
 }
 
 #[derive(Debug)]
-struct TanhOp {
+pub(super) struct TanhOp {
     operand: Tensor,
 }
 
-impl Op for TanhOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for TanhOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -42,13 +43,13 @@ impl Op for TanhOp {
         &self,
         grad: &math::Tensor,
         result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let squared = (result * result)?;
 
         // `1` goes on the right, as only the right operand broadcasts
         let slope = (&-&squared + &math::Tensor::from(1.0))?;
 
-        Ok(((grad * &slope)?, None))
+        Ok((Some((grad * &slope)?), None))
     }
 }
 

@@ -44,8 +44,7 @@ struct TensorImpl {
     ///
     grad: RefCell<math::Tensor>,
 
-    /// `None` for a tensor made directly from numbers
-    op: Option<Box<dyn Op>>,
+    op: Op,
 }
 
 impl Tensor {
@@ -75,31 +74,22 @@ impl Tensor {
         &tensor.data
     }
 
-    pub(super) fn from_op(data: math::Tensor, op: impl Op + 'static) -> Self {
-        Self::new(data, Some(Box::new(op)))
-    }
-
-    pub(super) fn operands(&self) -> impl Iterator<Item = &Self> {
+    pub(super) fn operands(&self) -> (Option<&Self>, Option<&Self>) {
         let Self(tensor) = self;
-        let operands = tensor.op.as_ref().map(|op| op.operands());
-        let (operand, other) = operands.unzip();
-
-        operand.into_iter().chain(other.flatten())
+        tensor.op.operands()
     }
 
     /// Adds this tensor's contribution to the gradients of its operands
     pub(super) fn propagate_grad(&self) -> Result<(), TensorError> {
         let Self(tensor) = self;
-        let Some(op) = &tensor.op else {
-            return Ok(());
-        };
+        let (left, right) = self.operands();
+        let (left_grad, right_grad) = tensor.op.gradient(&self.grad(), self.data())?;
 
-        let (operand, other) = op.operands();
-        let (grad, other_grad) = op.gradient(&self.grad(), self.data())?;
-
-        operand.add_grad(grad)?;
-        if let (Some(other), Some(other_grad)) = (other, other_grad) {
-            other.add_grad(other_grad)?;
+        if let (Some(left), Some(left_grad)) = (left, left_grad) {
+            left.add_grad(left_grad)?;
+        }
+        if let (Some(right), Some(right_grad)) = (right, right_grad) {
+            right.add_grad(right_grad)?;
         }
 
         Ok(())
@@ -120,7 +110,7 @@ impl Tensor {
         Rc::as_ptr(tensor).addr()
     }
 
-    pub(super) fn new(data: math::Tensor, op: Option<Box<dyn Op>>) -> Self {
+    pub(super) fn new(data: math::Tensor, op: Op) -> Self {
         let grad = RefCell::new(data.zeros_like());
         Self(Rc::new(TensorImpl { data, grad, op }))
     }

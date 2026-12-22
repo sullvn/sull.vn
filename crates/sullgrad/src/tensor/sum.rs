@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math::{self, Axis};
@@ -6,24 +7,24 @@ impl Tensor {
     /// The sum of the elements along an axis
     pub(crate) fn sum(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
-        let op = SumOp {
+        let op = Op::Sum(SumOp {
             operand: self.clone(),
             axis,
-        };
+        });
 
-        Self::from_op(self.data().sum(axis), op)
+        Self::new(self.data().sum(axis), op)
     }
 }
 
 #[derive(Debug)]
-struct SumOp {
+pub(super) struct SumOp {
     operand: Tensor,
     axis: Axis,
 }
 
-impl Op for SumOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for SumOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -43,7 +44,7 @@ impl Op for SumOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let operand = self.operand.data();
 
         //
@@ -75,7 +76,7 @@ impl Op for SumOp {
             .collect();
         let aligned_grad = grad.clone().into_shape(aligned_shape)?;
 
-        Ok(((&operand.zeros_like() + &aligned_grad)?, None))
+        Ok((Some((&operand.zeros_like() + &aligned_grad)?), None))
     }
 }
 

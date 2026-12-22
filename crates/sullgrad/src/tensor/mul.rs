@@ -1,5 +1,6 @@
 use std::ops::Mul;
 
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -8,25 +9,25 @@ impl Mul<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn mul(self, rhs: &Tensor) -> Self::Output {
-        let op = MulOp {
+        let op = Op::Mul(MulOp {
             left: self.clone(),
             right: rhs.clone(),
-        };
+        });
         let product = (self.data() * rhs.data())?;
 
-        Ok(Tensor::from_op(product, op))
+        Ok(Tensor::new(product, op))
     }
 }
 
 #[derive(Debug)]
-struct MulOp {
+pub(super) struct MulOp {
     left: Tensor,
     right: Tensor,
 }
 
-impl Op for MulOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.left, Some(&self.right))
+impl Operation for MulOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.left), Some(&self.right))
     }
 
     ///
@@ -47,11 +48,11 @@ impl Op for MulOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let left_grad = (grad * self.right.data())?;
         let right_grad = (grad * self.left.data())?;
 
-        Ok((left_grad, Some(right_grad)))
+        Ok((Some(left_grad), Some(right_grad)))
     }
 }
 

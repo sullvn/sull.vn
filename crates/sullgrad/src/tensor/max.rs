@@ -1,3 +1,4 @@
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math::{self, Axis, Keep};
@@ -6,24 +7,24 @@ impl Tensor {
     /// The largest element along an axis
     pub(crate) fn max(&self, axis: impl Into<Axis>) -> Self {
         let axis = axis.into();
-        let op = MaxOp {
+        let op = Op::Max(MaxOp {
             operand: self.clone(),
             axis,
-        };
+        });
 
-        Self::from_op(self.data().max(axis), op)
+        Self::new(self.data().max(axis), op)
     }
 }
 
 #[derive(Debug)]
-struct MaxOp {
+pub(super) struct MaxOp {
     operand: Tensor,
     axis: Axis,
 }
 
-impl Op for MaxOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for MaxOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -42,7 +43,7 @@ impl Op for MaxOp {
         &self,
         grad: &math::Tensor,
         result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let operand = self.operand.data();
 
         let lengths = operand.shape().iter().enumerate();
@@ -68,7 +69,7 @@ impl Op for MaxOp {
         let maxes_n = is_max.sum(self.axis.index.keep());
         let shared_grad = (&aligned_grad / &maxes_n)?;
 
-        Ok(((&is_max * &shared_grad)?, None))
+        Ok((Some((&is_max * &shared_grad)?), None))
     }
 }
 

@@ -1,5 +1,6 @@
 use num_traits::AsPrimitive;
 
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -7,22 +8,22 @@ use crate::math;
 impl Tensor {
     /// The mean of every element, as `x.mean()` gives in `PyTorch`
     pub(crate) fn mean(&self) -> Self {
-        let op = MeanOp {
+        let op = Op::Mean(MeanOp {
             operand: self.clone(),
-        };
+        });
 
-        Self::from_op(self.data().mean(), op)
+        Self::new(self.data().mean(), op)
     }
 }
 
 #[derive(Debug)]
-struct MeanOp {
+pub(super) struct MeanOp {
     operand: Tensor,
 }
 
-impl Op for MeanOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.operand, None)
+impl Operation for MeanOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
     }
 
     ///
@@ -42,13 +43,13 @@ impl Op for MeanOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let operand = self.operand.data();
         let elements_n: usize = operand.shape().iter().product();
         let n: f32 = elements_n.as_();
         let element_grad = (grad / &math::Tensor::from(n))?;
 
-        Ok(((&operand.zeros_like() + &element_grad)?, None))
+        Ok((Some((&operand.zeros_like() + &element_grad)?), None))
     }
 }
 

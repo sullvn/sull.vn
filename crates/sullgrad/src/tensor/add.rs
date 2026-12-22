@@ -1,5 +1,6 @@
 use std::ops::Add;
 
+use super::op::Operation;
 use super::{Op, Tensor};
 use crate::error::TensorError;
 use crate::math;
@@ -8,25 +9,25 @@ impl Add<&Tensor> for &Tensor {
     type Output = Result<Tensor, TensorError>;
 
     fn add(self, rhs: &Tensor) -> Self::Output {
-        let op = AddOp {
+        let op = Op::Add(AddOp {
             left: self.clone(),
             right: rhs.clone(),
-        };
+        });
         let sum = (self.data() + rhs.data())?;
 
-        Ok(Tensor::from_op(sum, op))
+        Ok(Tensor::new(sum, op))
     }
 }
 
 #[derive(Debug)]
-struct AddOp {
+pub(super) struct AddOp {
     left: Tensor,
     right: Tensor,
 }
 
-impl Op for AddOp {
-    fn operands(&self) -> (&Tensor, Option<&Tensor>) {
-        (&self.left, Some(&self.right))
+impl Operation for AddOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.left), Some(&self.right))
     }
 
     ///
@@ -48,8 +49,8 @@ impl Op for AddOp {
         &self,
         grad: &math::Tensor,
         _result: &math::Tensor,
-    ) -> Result<(math::Tensor, Option<math::Tensor>), TensorError> {
-        Ok((grad.clone(), Some(grad.clone())))
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((Some(grad.clone()), Some(grad.clone())))
     }
 }
 
