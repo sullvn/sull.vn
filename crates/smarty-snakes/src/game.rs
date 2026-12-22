@@ -54,7 +54,7 @@ impl<R: Rng> Game<R> {
     /// Does nothing if the player is parked and `input`
     /// doesn't wake them.
     ///
-    pub(crate) fn tick(&mut self, input: Input) -> Result<(), LengthError> {
+    pub(crate) fn tick(&mut self, input: Option<Input>) -> Result<(), LengthError> {
         let Some(&player) = self.world.snake(PLAYER) else {
             self.revive_player();
             return Ok(());
@@ -84,11 +84,11 @@ impl<R: Rng> Game<R> {
     ///
     /// A turn that wakes them ends the parking.
     ///
-    fn player_turn(&mut self, input: Input, heading: Direction) -> Option<Turn> {
+    fn player_turn(&mut self, input: Option<Input>, heading: Direction) -> Option<Turn> {
         if !self.parked {
-            return Some(steer(input, heading));
+            return Some(input.map_or(Turn::Straight, |input| steer(input, heading)));
         }
-        let turn = wake(input, heading)?;
+        let turn = wake(input?, heading);
         self.parked = false;
 
         Some(turn)
@@ -152,7 +152,7 @@ mod tests {
             snake(&[(2, 2), (2, 3)], Direction::North),
         ]);
         let before = game.world.snakes.clone();
-        game.tick(Input::None).unwrap();
+        game.tick(None).unwrap();
 
         assert_eq!(
             (game.parked(), game.world.snakes, game.brain.samples.len()),
@@ -164,7 +164,7 @@ mod tests {
     #[test]
     fn reverse_wakes() {
         let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
-        game.tick(Input::Down).unwrap();
+        game.tick(Some(Input::Down)).unwrap();
 
         assert_eq!(
             head(&game, PLAYER),
@@ -176,7 +176,7 @@ mod tests {
     #[test]
     fn wakes() {
         let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
-        game.tick(Input::Left).unwrap();
+        game.tick(Some(Input::Left)).unwrap();
 
         assert_eq!(
             (game.parked(), head(&game, PLAYER)),
@@ -188,7 +188,7 @@ mod tests {
     #[test]
     fn tap_wakes() {
         let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
-        game.tick(Input::TapLeft).unwrap();
+        game.tick(Some(Input::TapLeft)).unwrap();
 
         assert_eq!(
             head(&game, PLAYER),
@@ -203,7 +203,7 @@ mod tests {
             snake(&[(5, 5), (5, 6)], Direction::North),
             snake(&[(2, 2), (2, 3)], Direction::North),
         ]);
-        game.tick(Input::Up).unwrap();
+        game.tick(Some(Input::Up)).unwrap();
 
         assert_ne!(
             head(&game, 1),
@@ -215,9 +215,9 @@ mod tests {
     #[test]
     fn samples() {
         let mut game = game(vec![snake(&[(5, 5), (5, 6)], Direction::North)]);
-        game.tick(Input::Up).unwrap();
-        game.tick(Input::None).unwrap();
-        game.tick(Input::Right).unwrap();
+        game.tick(Some(Input::Up)).unwrap();
+        game.tick(None).unwrap();
+        game.tick(Some(Input::Right)).unwrap();
         let turns: Vec<_> = game
             .brain
             .samples
@@ -235,7 +235,7 @@ mod tests {
     #[test]
     fn dies() {
         let mut game = game(vec![snake(&[(5, 0), (5, 1)], Direction::North)]);
-        game.tick(Input::Up).unwrap();
+        game.tick(Some(Input::Up)).unwrap();
 
         assert_eq!(
             (game.parked(), game.world.snake(PLAYER).is_some()),
@@ -253,7 +253,7 @@ mod tests {
     fn bot_respawns() {
         let mut game = game(vec![snake(&[(8, 8), (8, 9)], Direction::North)]);
         game.world.snakes.push(SnakeState::Respawning(1));
-        game.tick(Input::Up).unwrap();
+        game.tick(Some(Input::Up)).unwrap();
 
         assert!(
             game.world.snake(1).is_some(),
@@ -309,7 +309,8 @@ mod tests {
                 game.brain.samples.clear();
             }
             let food = game.world.food.clone();
-            game.tick(food_seeker(&game.world, &mut player)).unwrap();
+            let input = food_seeker(&game.world, &mut player);
+            game.tick(Some(input)).unwrap();
 
             meals += fed_bots(&game.world, &food);
         }

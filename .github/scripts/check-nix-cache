@@ -34,7 +34,7 @@ fi
 compiled=$(
   nix derivation show "$@" "${drvs[@]}" | jq -r '
     (.derivations // .)[]
-    | select(.env.preferLocalBuild != "1")
+    | select(.env.preferLocalBuild != "1" and .structuredAttrs.preferLocalBuild != true)
     | select(.outputs | all(has("hash") or has("hashAlgo") or has("method")) | not)
     | .name
   ' | sort -u

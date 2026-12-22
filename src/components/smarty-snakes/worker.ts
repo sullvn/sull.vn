@@ -1,10 +1,10 @@
-import { Game, Input } from '#rust/smarty-snakes'
+import { Game, type Input } from '#rust/smarty-snakes'
 import { moveInterval } from './config.ts'
 import { toPoints } from './geometry.ts'
 import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 let game: Game | undefined
-let pending = Input.None
+let pending: Input | undefined
 let clock: ReturnType<typeof setInterval> | undefined
 
 main()
@@ -27,10 +27,10 @@ function receive(message: ToWorker): void {
       break
     case 'pause':
       stopClock()
-      pending = Input.None
+      pending = undefined
       break
     case 'press':
-      pending = Input[message.input]
+      pending = message.input
 
       // A parked game has no clock running, so the press plays its move now
       if (game?.parked) {
@@ -54,7 +54,7 @@ function tick(): void {
     stopClock()
     throw error
   }
-  pending = Input.None
+  pending = undefined
   sendFrame(game)
 
   if (game.parked) {
