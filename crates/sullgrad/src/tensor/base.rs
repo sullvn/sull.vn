@@ -1,39 +1,150 @@
+use std::cell::{Ref, RefCell};
+use std::rc::Rc;
+
+use super::Op;
+use crate::error::TensorError;
+use crate::math;
+
 ///
-/// A grid of numbers with any number of axes.
+/// A tensor that has a gradient, as `torch.Tensor`
+/// does in `PyTorch`.
 ///
-/// `data` holds them row by row, so its length is
-/// always the product of `shape`.
+/// The gradient has the same shape as the tensor. Each
+/// of its elements says how fast the loss changes as
+/// the tensor's element at that position grows:
 ///
-/// ## Definitions
+/// ```text
+/// x         2   3
+/// x.grad()  4  -1
+/// ```
 ///
-/// - Axis: An orthogonal direction along which
-///   elements may be arranged. Some examples:
-///     - Scalar = 0 axes
-///     - Vector = 1 axis
-///     - Matrix = 2 axes
+/// Clones share references to the same values and
+/// gradient.
 ///
-/// - Rank: Number of axes.
-///
-/// - Dimension: Position along an axis.
-///
-#[derive(Debug, PartialEq)]
-pub struct Tensor {
-    pub(super) data: Box<[f32]>,
-    pub(super) shape: Box<[usize]>,
+#[derive(Clone, Debug)]
+pub struct Tensor(Rc<TensorImpl>);
+
+/// What the clones of a [`Tensor`] share
+#[derive(Debug)]
+struct TensorImpl {
+    ///
+    /// The tensor's values.
+    ///
+    /// A backward pass only reads them, so shared
+    /// borrows are enough.
+    ///
+    data: math::Tensor,
+
+    ///
+    /// The tensor's gradient.
+    ///
+    /// A backward pass writes it while several references
+    /// to the tensor exist. An `Rc` can't lend it
+    /// mutably then, so the `RefCell` does.
+    ///
+    grad: RefCell<math::Tensor>,
+
+    op: Op,
 }
 
 impl Tensor {
     /// The length of each axis, as `x.shape` gives in `PyTorch`
     #[must_use]
     pub fn shape(&self) -> &[usize] {
-        &self.shape
+        self.data().shape()
     }
 
-    /// Applies `f` to each element
-    pub(super) fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
-        Self {
-            data: self.data.iter().map(|x| f(*x)).collect(),
-            shape: self.shape.clone(),
+    ///
+    /// The gradient found by backward passes, as `x.grad`
+    /// gives in `PyTorch`.
+    ///
+    /// Zeros until a backward pass reaches this tensor,
+    /// where `PyTorch` gives `None`.
+    ///
+    /// Drop the borrow before the next backward pass,
+    /// which panics if it can't write the gradient.
+    ///
+    pub(crate) fn grad(&self) -> Ref<'_, math::Tensor> {
+        let Self(tensor) = self;
+        tensor.grad.borrow()
+    }
+
+    pub(crate) fn data(&self) -> &math::Tensor {
+        let Self(tensor) = self;
+        &tensor.data
+    }
+
+    pub(super) fn operands(&self) -> (Option<&Self>, Option<&Self>) {
+        let Self(tensor) = self;
+        tensor.op.operands()
+    }
+
+    /// Adds this tensor's contribution to the gradients of its operands
+    pub(super) fn propagate_grad(&self) -> Result<(), TensorError> {
+        let Self(tensor) = self;
+        let (left, right) = self.operands();
+        let (left_grad, right_grad) = tensor.op.gradient(&self.grad(), self.data())?;
+
+        if let (Some(left), Some(left_grad)) = (left, left_grad) {
+            left.add_grad(left_grad)?;
         }
+        if let (Some(right), Some(right_grad)) = (right, right_grad) {
+            right.add_grad(right_grad)?;
+        }
+
+        Ok(())
+    }
+
+    ///
+    /// Seeds the gradients for backpropagation.
+    ///
+    /// A tensor's gradient with respect to itself is `1`.
+    ///
+    pub(super) fn seed_grad(&self) {
+        let Self(tensor) = self;
+        tensor.grad.replace(math::Tensor::from(1.0));
+    }
+
+    pub(super) fn id(&self) -> usize {
+        let Self(tensor) = self;
+        Rc::as_ptr(tensor).addr()
+    }
+
+    pub(super) fn new(data: math::Tensor, op: Op) -> Self {
+        let grad = RefCell::new(data.zeros_like());
+        Self(Rc::new(TensorImpl { data, grad, op }))
+    }
+
+    fn add_grad(&self, grad: math::Tensor) -> Result<(), TensorError> {
+        let Self(tensor) = self;
+
+        //
+        // Sum `grad` down to this tensor's shape, in case
+        // an operation broadcasted this tensor.
+        //
+        // In `x + b`, each number of the row `b` is added
+        // to every row of `x`. So it's used once per row,
+        // and its gradient is the sum over those uses:
+        //
+        //     x         [2, 3]
+        //     b         [3]
+        //     loss      (x + b).sum()
+        //
+        //     grad      1 1 1    [2, 3]
+        //               1 1 1
+        //
+        //     b.grad()  2 2 2    [3]
+        //
+        let grad = grad.sum_to_size(self.data().shape());
+        let sum = (&*self.grad() + &grad)?;
+        tensor.grad.replace(sum);
+
+        Ok(())
+    }
+}
+
+impl PartialEq for Tensor {
+    fn eq(&self, other: &Self) -> bool {
+        self.data() == other.data()
     }
 }

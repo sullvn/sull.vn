@@ -1,32 +1,81 @@
-use super::Tensor;
-use super::axis::Axis;
+use super::op::Operation;
+use super::{Op, Tensor};
+use crate::error::TensorError;
+use crate::math::{self, Axis, Keep};
 
 impl Tensor {
-    ///
-    /// The largest element along an axis, or NaN if the
-    /// axis holds one.
-    ///
-    /// Gives the values alone, as `x.max(1).values` does
-    /// in `PyTorch`.
-    ///
+    /// The largest element along an axis
     pub(crate) fn max(&self, axis: impl Into<Axis>) -> Self {
-        self.fold(axis, f32::NEG_INFINITY, maximum)
+        let axis = axis.into();
+        let result = self.data().max(axis);
+        let op = Op::Max(MaxOp {
+            operand: self.clone(),
+            axis,
+        });
+
+        Self::new(result, op)
     }
 }
 
-///
-/// The larger of two numbers, or NaN if either is.
-///
-/// Stands in for [`f32::maximum`], which isn't stable.
-/// [`f32::max`] drops a NaN.
-///
-fn maximum(a: f32, b: f32) -> f32 {
-    if b > a || b.is_nan() { b } else { a }
+#[derive(Debug)]
+pub(super) struct MaxOp {
+    operand: Tensor,
+    axis: Axis,
+}
+
+impl Operation for MaxOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
+    }
+
+    ///
+    /// Gradient for the largest element along an axis.
+    ///
+    /// Only the largest element decides the result, so
+    /// only it gets the result's `grad`. The others get
+    /// 0.
+    ///
+    /// When several tie for largest, they share `grad`
+    /// equally, as in `PyTorch`'s `x.amax(axis)`.
+    /// `PyTorch`'s `x.max(axis)` gives all of it to the
+    /// first.
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        let operand = self.operand.data();
+
+        let lengths = operand.shape().iter().enumerate();
+        let aligned_shape: Box<[usize]> = lengths
+            .map(|(index, &n)| if index == self.axis.index { 1 } else { n })
+            .collect();
+        let aligned_grad = grad.clone().into_shape(aligned_shape.clone())?;
+        let aligned_result = result.clone().into_shape(aligned_shape)?;
+
+        //
+        // Mark the largest elements, and split `grad`
+        // between them:
+        //
+        //     operand        1 5 5
+        //     result         5
+        //     grad           6
+        //
+        //     is_max         0 1 1
+        //     maxes_n        2
+        //     gradient       0 3 3
+        //
+        let is_max = operand.eq(&aligned_result)?;
+        let maxes_n = is_max.sum(self.axis.index.keep());
+        let shared_grad = (&aligned_grad / &maxes_n)?;
+
+        Ok((Some((&is_max * &shared_grad)?), None))
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::axis::Keep;
     use super::*;
 
     #[test]
@@ -41,44 +90,43 @@ mod tests {
     }
 
     #[test]
-    fn keep() {
+    fn gradient() {
         let x = Tensor::from([[1.0, 5.0, 3.0], [6.0, 2.0, 4.0]]);
+        let weights = Tensor::from([7.0, 8.0]);
+        let loss = (&x.max(1) * &weights).unwrap().sum(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            x.max(1.keep()),
-            Tensor::from([[5.0], [6.0]]),
-            "each row is left holding its largest element"
+            *x.grad(),
+            math::Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
+            "only the largest element of each row gets a gradient"
         );
     }
 
     #[test]
-    fn negative() {
-        let x = Tensor::from([-3.0, -1.0, -2.0]);
+    fn keep_gradient() {
+        let x = Tensor::from([[1.0, 5.0, 3.0], [6.0, 2.0, 4.0]]);
+        let weights = Tensor::from([[7.0], [8.0]]);
+        let loss = (&x.max(1.keep()) * &weights).unwrap().sum(0).sum(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            x.max(0),
-            Tensor::from(-1.0),
-            "the largest of negative elements is negative"
+            *x.grad(),
+            math::Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
+            "keeping the axis doesn't change the gradient"
         );
     }
 
     #[test]
-    fn empty_axis() {
-        let x = Tensor::from([[0.0; 2]; 0]);
+    fn tie_gradient() {
+        let x = Tensor::from([1.0, 5.0, 5.0]);
+        let loss = x.max(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            x.max(0),
-            Tensor::from([f32::NEG_INFINITY, f32::NEG_INFINITY]),
-            "the largest of no elements is negative infinity"
+            *x.grad(),
+            math::Tensor::from([0.0, 0.5, 0.5]),
+            "tied elements share the gradient equally"
         );
-    }
-
-    #[test]
-    fn nan() {
-        let first = Tensor::from([f32::NAN, 1.0]);
-        let last = Tensor::from([1.0, f32::NAN]);
-
-        assert!(first.max(0).data[0].is_nan(), "a leading NaN is kept");
-        assert!(last.max(0).data[0].is_nan(), "a trailing NaN is kept");
     }
 }

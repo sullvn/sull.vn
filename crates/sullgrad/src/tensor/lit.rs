@@ -1,38 +1,33 @@
-use super::Tensor;
+use super::op::Operation;
+use super::{Op, Tensor};
+use crate::error::TensorError;
+use crate::math;
 
-impl From<f32> for Tensor {
-    fn from(value: f32) -> Self {
-        Self {
-            data: [value].into(),
-            shape: [].into(),
-        }
+impl<T: Into<math::Tensor>> From<T> for Tensor {
+    fn from(data: T) -> Self {
+        Self::new(data.into(), Op::Lit(LitOp))
     }
 }
 
-impl<const N: usize> From<[f32; N]> for Tensor {
-    fn from(values: [f32; N]) -> Self {
-        Self {
-            data: values.into(),
-            shape: [N].into(),
-        }
-    }
-}
+///
+/// Makes a tensor directly from literals.
+///
+/// It has no operands, so a backward pass ends here.
+///
+#[derive(Debug)]
+pub(super) struct LitOp;
 
-impl<const R: usize, const C: usize> From<[[f32; C]; R]> for Tensor {
-    fn from(rows: [[f32; C]; R]) -> Self {
-        Self {
-            data: rows.as_flattened().into(),
-            shape: [R, C].into(),
-        }
+impl Operation for LitOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (None, None)
     }
-}
 
-impl<const A: usize, const B: usize, const C: usize> From<[[[f32; C]; B]; A]> for Tensor {
-    fn from(blocks: [[[f32; C]; B]; A]) -> Self {
-        Self {
-            data: blocks.as_flattened().as_flattened().into(),
-            shape: [A, B, C].into(),
-        }
+    fn gradient(
+        &self,
+        _grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        Ok((None, None))
     }
 }
 
@@ -41,50 +36,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn scalar() {
-        let x = Tensor::from(7.0);
+    fn from() {
+        let x = Tensor::from([1.0, 2.0]);
 
-        assert!(x.shape.is_empty(), "a number has no axes");
-        assert_eq!(*x.data, [7.0], "a number is the only element");
-    }
-
-    #[test]
-    fn vector() {
-        let x = Tensor::from([1.0, 2.0, 3.0]);
-
-        assert_eq!(*x.shape, [3], "an array has one axis");
-        assert_eq!(*x.data, [1.0, 2.0, 3.0], "an array keeps its order");
-    }
-
-    #[test]
-    fn matrix() {
-        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-
-        assert_eq!(*x.shape, [2, 3], "the shape is rows, then columns");
         assert_eq!(
-            *x.data,
-            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-            "rows are stored one after another"
+            *x.grad(),
+            math::Tensor::from([0.0, 0.0]),
+            "a tensor starts with a gradient of zero"
         );
-    }
-
-    #[test]
-    fn three_axes() {
-        let x = Tensor::from([[[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]]]);
-
-        assert_eq!(*x.shape, [2, 2, 2], "the shape reads from the outside in");
-        assert_eq!(
-            *x.data,
-            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
-            "matrices are stored one after another"
-        );
-    }
-
-    #[test]
-    fn empty() {
-        let x = Tensor::from([[0.0; 3]; 0]);
-
-        assert_eq!(*x.shape, [0, 3], "an empty array keeps its inner length");
-        assert!(x.data.is_empty(), "an empty array has no elements");
     }
 }

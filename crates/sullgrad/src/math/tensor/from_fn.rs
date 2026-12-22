@@ -17,14 +17,12 @@ impl Tensor {
     /// `Tensor::from(7.0)` is. A tensor with no elements
     /// has an axis of length 0.
     ///
-    pub(crate) fn from_fn<const N: usize>(shape: [usize; N], f: impl FnMut(usize) -> f32) -> Self {
+    pub(crate) fn from_fn(shape: impl Into<Box<[usize]>>, f: impl FnMut(usize) -> f32) -> Self {
+        let shape = shape.into();
         let elements_n: usize = shape.iter().product();
         let data = (0..elements_n).map(f).collect();
 
-        Self {
-            data,
-            shape: shape.into(),
-        }
+        Self { data, shape }
     }
 }
 

@@ -1,5 +1,7 @@
-use super::Tensor;
+use super::op::Operation;
+use super::{Op, Tensor};
 use crate::error::TensorError;
+use crate::math;
 
 impl Tensor {
     ///
@@ -11,17 +13,40 @@ impl Tensor {
     /// [`TensorError::Shape`] if the new shape holds a
     /// different number of elements.
     ///
-    pub fn into_shape<const N: usize>(self, shape: [usize; N]) -> Result<Self, TensorError> {
-        let elements_n: usize = shape.iter().product();
+    pub fn into_shape(self, shape: impl Into<Box<[usize]>>) -> Result<Self, TensorError> {
+        let result = self.data().clone().into_shape(shape)?;
+        let op = Op::IntoShape(IntoShapeOp { operand: self });
 
-        if elements_n != self.data.len() {
-            return Err(TensorError::Shape);
-        }
+        Ok(Self::new(result, op))
+    }
+}
 
-        Ok(Self {
-            data: self.data,
-            shape: shape.into(),
-        })
+#[derive(Debug)]
+pub(super) struct IntoShapeOp {
+    operand: Tensor,
+}
+
+impl Operation for IntoShapeOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
+    }
+
+    ///
+    /// Gradient for reshaping.
+    ///
+    /// Reshaping changes no values and no order, so each
+    /// element's gradient is unchanged. The operand's
+    /// gradient is `grad` in the operand's shape, as each
+    /// gradient lines up with its tensor's elements.
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        let operand_grad = grad.clone().into_shape(self.operand.shape())?;
+
+        Ok((Some(operand_grad), None))
     }
 }
 
@@ -30,54 +55,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fewer_axes() {
-        assert_eq!(
-            tensor_2x3x2().into_shape([2, 6]),
-            Ok(Tensor::from([
-                [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-                [7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
-            ])),
-            "each matrix becomes a row"
-        );
-    }
-
-    #[test]
-    fn more_axes() {
-        let x = Tensor::from([1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+    fn into_shape() {
+        let x = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
 
         assert_eq!(
             x.into_shape([3, 2]),
             Ok(Tensor::from([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])),
-            "a vector is cut into rows"
+            "the elements keep their order under the new shape"
         );
     }
 
     #[test]
-    fn scalar() {
+    fn gradient() {
+        let x = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let weights = Tensor::from([5.0, 6.0, 7.0, 8.0]);
+        let flat = x.clone().into_shape([4]).unwrap();
+        let loss = (&flat * &weights).unwrap().sum(0);
+        loss.backward().unwrap();
+
         assert_eq!(
-            Tensor::from([7.0]).into_shape([]),
-            Ok(Tensor::from(7.0)),
-            "one element fits a shape with no axes"
+            *x.grad(),
+            math::Tensor::from([[5.0, 6.0], [7.0, 8.0]]),
+            "each element keeps its gradient, in the operand's shape"
         );
-    }
-
-    #[test]
-    fn wrong_count() {
-        let shapes = [[2, 5], [4, 4], [0, 12]];
-
-        for shape in shapes {
-            assert_eq!(
-                tensor_2x3x2().into_shape(shape),
-                Err(TensorError::Shape),
-                "into_shape rejects {shape:?}, which doesn't hold 12 elements"
-            );
-        }
-    }
-
-    fn tensor_2x3x2() -> Tensor {
-        Tensor::from([
-            [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]],
-            [[7.0, 8.0], [9.0, 10.0], [11.0, 12.0]],
-        ])
     }
 }

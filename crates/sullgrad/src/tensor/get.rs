@@ -1,7 +1,7 @@
-use num_traits::ToPrimitive;
-
-use super::Tensor;
+use super::op::Operation;
+use super::{Op, Tensor};
 use crate::error::TensorError;
+use crate::math;
 
 impl Tensor {
     ///
@@ -41,39 +41,81 @@ impl Tensor {
     ///   number, or is past the end of the first axis.
     ///
     pub fn get(&self, indices: &Self) -> Result<Self, TensorError> {
-        let (_, subtensor_shape) = self.shape.split_first().ok_or(TensorError::Shape)?;
-        let subtensor_elements_n: usize = subtensor_shape.iter().product();
+        let result = self.data().get(indices.data())?;
+        let op = Op::Get(GetOp {
+            operand: self.clone(),
+            indices: indices.clone(),
+        });
 
-        // Subtensors without elements would ask for empty chunks, which panics
-        let chunk_n = subtensor_elements_n.max(1);
-
-        //
-        // An index names a subtensor, but `data` is one
-        // flat sequence with none marked in it. They are
-        // stored one after another, so cutting `data`
-        // into chunks the size of a subtensor finds
-        // them, and an index counts along the chunks:
-        //
-        // Tensors are stored as flat array. So we can
-        // directly pull out subtensor data if we figure
-        // out the corresponding 1-dimensional span.
-        //
-        //     data   10 11 | 20 21 | 30 31
-        //     index    0       1       2
-        //
-        let subtensor = |&x: &f32| self.data.chunks_exact(chunk_n).nth(whole(x)?);
-        let subtensors: Option<Vec<_>> = indices.data.iter().map(subtensor).collect();
-
-        let data = subtensors.ok_or(TensorError::Index)?.concat().into();
-        let shape = [&*indices.shape, subtensor_shape].concat().into();
-
-        Ok(Self { data, shape })
+        Ok(Self::new(result, op))
     }
 }
 
-/// Convert `x` to a whole, non-negative integer if possible without loss
-fn whole(x: f32) -> Option<usize> {
-    x.to_usize().filter(|_| x.fract() == 0.0)
+#[derive(Debug)]
+pub(super) struct GetOp {
+    operand: Tensor,
+    indices: Tensor,
+}
+
+impl Operation for GetOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.operand), None)
+    }
+
+    ///
+    /// Gradient for picking subtensors.
+    ///
+    /// Each subtensor of the result is a copy of one in
+    /// the operand, so its gradient goes back to that
+    /// one. A subtensor picked more than once gets the
+    /// sum of its copies' gradients.
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        let operand = self.operand.data();
+        let indices = self.indices.data();
+
+        let (&subtensors_n, subtensor_shape) =
+            operand.shape().split_first().ok_or(TensorError::Shape)?;
+        let subtensor_elements_n: usize = subtensor_shape.iter().product();
+        let indices_n: usize = indices.shape().iter().product();
+
+        //
+        // Add up the gradients of each subtensor's copies
+        // by multiplying with a one-hot matrix. Each row
+        // of `picks` marks the subtensor one index picked:
+        //
+        //     indices        2 0 2
+        //
+        //     picks          0 0 1
+        //                    1 0 0
+        //                    0 0 1
+        //
+        //     grads          1 1
+        //                    2 2
+        //                    3 3
+        //
+        //     picks.t()      0 1 0
+        //                    0 0 0
+        //                    1 0 1
+        //
+        //     operand_grad   2 2      picks.t() @ grads
+        //                    0 0
+        //                    4 4
+        //
+        // `indices` and `grad` can have any number of axes,
+        // so both are flattened first, to one row per index.
+        //
+        let picks =
+            math::tensor::one_hot(indices, subtensors_n)?.into_shape([indices_n, subtensors_n])?;
+        let grads = grad.clone().into_shape([indices_n, subtensor_elements_n])?;
+        let operand_grad = picks.t().matmul(&grads)?.into_shape(operand.shape())?;
+
+        Ok((Some(operand_grad), None))
+    }
 }
 
 #[cfg(test)]
@@ -81,11 +123,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn matrix_of_indices() {
+    fn get() {
+        let x = Tensor::from([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]);
         let indices = Tensor::from([[2.0, 0.0], [1.0, 2.0]]);
 
         assert_eq!(
-            matrix().get(&indices),
+            x.get(&indices),
             Ok(Tensor::from([
                 [[30.0, 31.0], [10.0, 11.0]],
                 [[20.0, 21.0], [30.0, 31.0]],
@@ -95,95 +138,34 @@ mod tests {
     }
 
     #[test]
-    fn vector_of_indices() {
+    fn gradient() {
+        let x = Tensor::from([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]);
+        let indices = Tensor::from([2.0, 0.0, 2.0]);
+        let weights = Tensor::from([[1.0], [2.0], [3.0]]);
+        let picked = x.get(&indices).unwrap();
+        let loss = (&picked * &weights).unwrap().sum(0).sum(0);
+        loss.backward().unwrap();
+
         assert_eq!(
-            matrix().get(&Tensor::from([2.0, 0.0, 2.0])),
-            Ok(Tensor::from([[30.0, 31.0], [10.0, 11.0], [30.0, 31.0]])),
-            "the result has the shape of the indices, then of a subtensor"
+            *x.grad(),
+            math::Tensor::from([[2.0, 2.0], [0.0, 0.0], [4.0, 4.0]]),
+            "each row gets the sum of its copies' gradients"
         );
     }
 
     #[test]
-    fn single_index() {
-        assert_eq!(
-            matrix().get(&Tensor::from(1.0)),
-            Ok(Tensor::from([20.0, 21.0])),
-            "a single index gives a single subtensor"
-        );
-    }
-
-    #[test]
-    fn subtensors_of_a_vector() {
-        let x = Tensor::from([10.0, 20.0, 30.0]);
+    fn batch_gradient() {
+        let x = Tensor::from([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]);
+        let indices = Tensor::from([[2.0, 0.0], [1.0, 2.0]]);
+        let weights = Tensor::from([[[1.0], [2.0]], [[3.0], [4.0]]]);
+        let picked = x.get(&indices).unwrap();
+        let loss = (&picked * &weights).unwrap().sum(0).sum(0).sum(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            x.get(&Tensor::from([2.0, 2.0, 0.0])),
-            Ok(Tensor::from([30.0, 30.0, 10.0])),
-            "a vector's subtensors are its elements"
+            *x.grad(),
+            math::Tensor::from([[2.0, 2.0], [3.0, 3.0], [5.0, 5.0]]),
+            "copies add up across every axis of the indices"
         );
-    }
-
-    #[test]
-    fn subtensors_of_three_axes() {
-        let x = Tensor::from([
-            [[1.0, 2.0], [3.0, 4.0]],
-            [[5.0, 6.0], [7.0, 8.0]],
-            [[9.0, 10.0], [11.0, 12.0]],
-        ]);
-
-        assert_eq!(
-            x.get(&Tensor::from([2.0, 0.0])),
-            Ok(Tensor::from([
-                [[9.0, 10.0], [11.0, 12.0]],
-                [[1.0, 2.0], [3.0, 4.0]],
-            ])),
-            "the subtensors of a tensor with three axes are matrices"
-        );
-    }
-
-    #[test]
-    fn no_indices() {
-        assert_eq!(
-            matrix().get(&Tensor::from([[0.0; 3]; 0])),
-            Ok(Tensor::from([[[0.0; 2]; 3]; 0])),
-            "an empty tensor of indices keeps its shape and a subtensor's"
-        );
-    }
-
-    #[test]
-    fn not_an_index() {
-        let indices = [3.0, 1.5, -1.0, f32::NAN, f32::INFINITY];
-
-        for index in indices {
-            assert_eq!(
-                matrix().get(&Tensor::from([0.0, index])),
-                Err(TensorError::Index),
-                "get rejects {index}, which doesn't name a subtensor"
-            );
-        }
-    }
-
-    #[test]
-    fn subtensors_without_elements() {
-        let x = Tensor::from([[0.0; 0]; 3]);
-
-        assert_eq!(
-            x.get(&Tensor::from([1.0])),
-            Err(TensorError::Index),
-            "subtensors without elements can't be looked up"
-        );
-    }
-
-    #[test]
-    fn no_subtensors() {
-        assert_eq!(
-            Tensor::from(7.0).get(&Tensor::from(0.0)),
-            Err(TensorError::Shape),
-            "a single number has no subtensors to look up"
-        );
-    }
-
-    fn matrix() -> Tensor {
-        Tensor::from([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]])
     }
 }

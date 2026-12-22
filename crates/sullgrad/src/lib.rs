@@ -7,6 +7,7 @@
 
 mod error;
 pub mod functional;
+mod math;
 mod tensor;
 
 pub use error::TensorError;

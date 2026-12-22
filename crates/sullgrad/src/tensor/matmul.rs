@@ -1,7 +1,7 @@
-use std::iter::zip;
-
-use super::Tensor;
+use super::op::Operation;
+use super::{Op, Tensor};
 use crate::error::TensorError;
+use crate::math;
 
 impl Tensor {
     ///
@@ -25,66 +25,120 @@ impl Tensor {
     /// the forms above.
     ///
     pub fn matmul(&self, other: &Self) -> Result<Self, TensorError> {
-        //
-        // The left's last axis has to match the right's
-        // first. The left's other axes are its batch,
-        // which the product keeps.
-        //
-        let (batch, cols_n) = match (&*self.shape, &*other.shape) {
-            // A vector on the right
-            ([batch @ .., inner_n], [other_inner_n]) if inner_n == other_inner_n => (batch, None),
+        let result = self.data().matmul(other.data())?;
+        let op = Op::Matmul(MatmulOp {
+            left: self.clone(),
+            right: other.clone(),
+        });
 
-            // A matrix on the right
-            ([batch @ .., inner_n], [other_inner_n, cols_n]) if inner_n == other_inner_n => {
-                (batch, Some(*cols_n))
-            }
+        Ok(Self::new(result, op))
+    }
+}
 
-            _ => return Err(TensorError::Shape),
-        };
+#[derive(Debug)]
+pub(super) struct MatmulOp {
+    left: Tensor,
+    right: Tensor,
+}
 
-        // The sums start at zero, one for each element of the product
-        let shape: Box<[usize]> = batch.iter().copied().chain(cols_n).collect();
-        let shape_n = shape.iter().product();
-        let mut data = vec![0.0; shape_n].into_boxed_slice();
+impl Operation for MatmulOp {
+    fn operands(&self) -> (Option<&Tensor>, Option<&Tensor>) {
+        (Some(&self.left), Some(&self.right))
+    }
+
+    ///
+    /// Gradient for the matrix product.
+    ///
+    /// Each element of the product is a row of the left
+    /// times a column of the right, summed:
+    ///
+    /// ```text
+    /// l   1 2     r   5 6     l @ r   19 22
+    ///     3 4         7 8             43 50
+    ///
+    /// 19 = 1 * 5 + 2 * 7
+    /// 22 = 1 * 6 + 2 * 8
+    /// ```
+    ///
+    /// The 1 in `l` is in both sums, once times 5 and
+    /// once times 6. Raising the 1 raises 19 by 5 times
+    /// as much, and 22 by 6 times as much.
+    ///
+    /// By the chain rule, the 1's gradient weighs each
+    /// of those by its sum's gradient, and adds them up:
+    ///
+    /// ```text
+    /// grad   a b
+    ///        c d
+    ///
+    /// the 1's gradient = a * 5 + b * 6
+    /// ```
+    ///
+    /// That's a row of `grad` times a row of `r`. Matrix
+    /// products only pair rows with columns, so `r.t()`
+    /// turns the rows of `r` into columns:
+    ///
+    /// ```text
+    /// grad @ r.t()   a b  @  5 7   top-left is a * 5 + b * 6
+    ///                c d     6 8
+    /// ```
+    ///
+    /// Likewise for the right, giving:
+    ///
+    /// ```text
+    /// l.grad = grad @ r.t()
+    /// r.grad = l.t() @ grad
+    /// ```
+    ///
+    fn gradient(
+        &self,
+        grad: &math::Tensor,
+        _result: &math::Tensor,
+    ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
+        let left = self.left.data();
+        let right = self.right.data();
+
+        let (_, rows_shape) = left.shape().split_last().ok_or(TensorError::Shape)?;
+        let (&inner_n, cols_shape) = right.shape().split_first().ok_or(TensorError::Shape)?;
+        let rows_n: usize = rows_shape.iter().product();
+        let cols_n: usize = cols_shape.iter().product();
 
         //
-        // An empty product has no rows to fill. A right
-        // without columns would also ask `chunks_exact`
-        // for a length of 0, which panics.
+        // Reshape into matrices, so `t()` and `@` handle
+        // batches and vectors:
         //
-        if data.is_empty() {
-            return Ok(Self { data, shape });
-        }
+        //     left    [2, 3, inner_n]  ->  [6, inner_n]
+        //     right   [inner_n]        ->  [inner_n, 1]
+        //     grad    [2, 3]           ->  [6, 1]
+        //
+        // A batch becomes one tall matrix. Otherwise
+        // `l.t() @ grad` would give a gradient larger than
+        // the right itself:
+        //
+        //     right          [inner_n, cols_n]
+        //     l.t() @ grad   [2, inner_n, cols_n]
+        //
+        // Each matrix in the batch uses the right, and
+        // gives it a gradient of its own. The right's
+        // gradient is their sum.
+        //
+        // A vector becomes a single column, which `t()`
+        // turns into a row. A vector itself comes back from
+        // `t()` unchanged.
+        //
+        let left_matrix = left.clone().into_shape([rows_n, inner_n])?;
+        let right_matrix = right.clone().into_shape([inner_n, cols_n])?;
+        let grad_matrix = grad.clone().into_shape([rows_n, cols_n])?;
 
-        // A vector on the right counts as a single column
-        let row_n = cols_n.unwrap_or(1);
-        let output_rows = data.chunks_exact_mut(row_n);
-        let rows = self.fibers(batch.len());
+        let left_grad = grad_matrix
+            .matmul(&right_matrix.t())?
+            .into_shape(left.shape())?;
+        let right_grad = left_matrix
+            .t()
+            .matmul(&grad_matrix)?
+            .into_shape(right.shape())?;
 
-        //
-        // A row of the product is made from the matching
-        // row of the left. Each element of that row is
-        // the `scale` for one row of the right, and the
-        // scaled rows are added up:
-        //
-        //     [2 3] @ [1 0 1]  =  2 × [1 0 1]
-        //             [0 1 1]   + 3 × [0 1 1]  =  [2 3 5]
-        //
-        // In the example, `row` is `[2 3]` and `scale` is
-        // 2, then 3. `sums` starts as `[0 0 0]`, is
-        // `[2 0 2]` after the first `other_row`, and ends
-        // as `[2 3 5]`.
-        //
-        for (sums, row) in zip(output_rows, rows) {
-            for (scale, other_row) in zip(row, other.data.chunks_exact(row_n)) {
-                let scaled = other_row.iter().map(|x| scale * x);
-                for (sum, x) in zip(&mut *sums, scaled) {
-                    *sum += x;
-                }
-            }
-        }
-
-        Ok(Self { data, shape })
+        Ok((Some(left_grad), Some(right_grad)))
     }
 }
 
@@ -94,148 +148,55 @@ mod tests {
 
     #[test]
     fn matmul() {
-        let left = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-        let right = Tensor::from([
-            [1.0, 2.0, 3.0, 4.0],
-            [5.0, 6.0, 7.0, 8.0],
-            [9.0, 10.0, 11.0, 12.0],
-        ]);
+        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let right = Tensor::from([[5.0, 6.0], [7.0, 8.0]]);
 
         assert_eq!(
             left.matmul(&right),
-            Ok(Tensor::from([
-                [38.0, 44.0, 50.0, 56.0],
-                [83.0, 98.0, 113.0, 128.0],
-            ])),
-            "each element is the dot product of a left row and a right column"
+            Ok(Tensor::from([[19.0, 22.0], [43.0, 50.0]])),
+            "each element sums a row of the left times a column of the right"
         );
     }
 
     #[test]
-    fn inner_dimension_mismatch() {
-        let left = Tensor::from([[0.0; 3]; 2]);
-        let right = Tensor::from([[0.0; 2]; 4]);
+    fn gradient() {
+        let left = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let right = Tensor::from([[5.0, 6.0], [7.0, 8.0]]);
+        let weights = Tensor::from([[1.0, 2.0], [3.0, 4.0]]);
+        let product = left.matmul(&right).unwrap();
+        let loss = (&product * &weights).unwrap().sum(0).sum(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            left.matmul(&right),
-            Err(TensorError::Shape),
-            "matmul rejects a left column count that differs from the right's rows"
+            *left.grad(),
+            math::Tensor::from([[17.0, 23.0], [39.0, 53.0]]),
+            "the left's gradient is the weights @ right.t()"
+        );
+        assert_eq!(
+            *right.grad(),
+            math::Tensor::from([[10.0, 14.0], [14.0, 20.0]]),
+            "the right's gradient is left.t() @ the weights"
         );
     }
 
     #[test]
-    fn matrix_vector() {
-        let matrix = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-        let vector = Tensor::from([1.0, 0.0, -1.0]);
+    fn batch_and_vector_gradient() {
+        let left = Tensor::from([[[1.0, 2.0]], [[3.0, 4.0]]]);
+        let right = Tensor::from([5.0, 6.0]);
+        let weights = Tensor::from([[1.0], [2.0]]);
+        let product = left.matmul(&right).unwrap();
+        let loss = (&product * &weights).unwrap().sum(0).sum(0);
+        loss.backward().unwrap();
 
         assert_eq!(
-            matrix.matmul(&vector),
-            Ok(Tensor::from([-2.0, -2.0])),
-            "a vector on the right gives one dot product per row"
-        );
-    }
-
-    #[test]
-    fn vector_matrix() {
-        let vector = Tensor::from([1.0, 2.0]);
-        let matrix = Tensor::from([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]);
-
-        assert_eq!(
-            vector.matmul(&matrix),
-            Ok(Tensor::from([9.0, 12.0, 15.0])),
-            "a vector on the left gives one dot product per column"
-        );
-    }
-
-    #[test]
-    fn vector_vector() {
-        let left = Tensor::from([1.0, 2.0, 3.0]);
-        let right = Tensor::from([4.0, 5.0, 6.0]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Ok(Tensor::from(32.0)),
-            "two vectors give their dot product, without axes"
-        );
-    }
-
-    #[test]
-    fn batch() {
-        let left = Tensor::from([[[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]]]);
-        let right = Tensor::from([[1.0, 0.0, 1.0], [0.0, 1.0, 1.0]]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Ok(Tensor::from([
-                [[1.0, 2.0, 3.0], [3.0, 4.0, 7.0]],
-                [[5.0, 6.0, 11.0], [7.0, 8.0, 15.0]],
-            ])),
-            "each matrix in a batch on the left is multiplied on its own"
-        );
-    }
-
-    #[test]
-    fn empty_inner_dimension() {
-        let left = Tensor::from([[0.0; 0]; 2]);
-        let right = Tensor::from([[0.0; 3]; 0]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Ok(Tensor::from([[0.0; 3]; 2])),
-            "with an inner dimension of 0, every dot product is an empty sum"
-        );
-    }
-
-    #[test]
-    fn empty_batch() {
-        let left = Tensor::from([[0.0; 3]; 0]);
-        let right = Tensor::from([[0.0; 4]; 3]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Ok(Tensor::from([[0.0; 4]; 0])),
-            "no rows on the left give no rows in the product"
-        );
-    }
-
-    #[test]
-    fn no_columns() {
-        let left = Tensor::from([[0.0; 3]; 2]);
-        let right = Tensor::from([[0.0; 0]; 3]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Ok(Tensor::from([[0.0; 0]; 2])),
-            "a right without columns gives a product without columns"
-        );
-    }
-
-    #[test]
-    fn scalar_operand() {
-        let scalar = Tensor::from(2.0);
-        let vector = Tensor::from([1.0, 2.0]);
-
-        assert_eq!(
-            scalar.matmul(&vector),
-            Err(TensorError::Shape),
-            "matmul rejects a left without axes"
+            *left.grad(),
+            math::Tensor::from([[[5.0, 6.0]], [[10.0, 12.0]]]),
+            "each matrix in the batch gets its own gradient"
         );
         assert_eq!(
-            vector.matmul(&scalar),
-            Err(TensorError::Shape),
-            "matmul rejects a right without axes"
-        );
-    }
-
-    #[test]
-    fn batch_on_right() {
-        let left = Tensor::from([[0.0; 2]; 2]);
-        let right = Tensor::from([[[0.0; 2]; 2]; 3]);
-
-        assert_eq!(
-            left.matmul(&right),
-            Err(TensorError::Shape),
-            "matmul rejects a batch of matrices on the right"
+            *right.grad(),
+            math::Tensor::from([7.0, 10.0]),
+            "a vector on the right gets a gradient from every matrix in the batch"
         );
     }
 }
