@@ -18,6 +18,9 @@ use crate::math;
 /// x.grad()  4  -1
 /// ```
 ///
+/// Clones share references to the same values and
+/// gradient.
+///
 #[derive(Clone, Debug)]
 pub struct Tensor(Rc<TensorImpl>);
 
@@ -35,8 +38,8 @@ struct TensorImpl {
     ///
     /// The tensor's gradient.
     ///
-    /// A backward pass writes it while other clones of
-    /// the tensor are alive. An `Rc` can't lend it
+    /// A backward pass writes it while several references
+    /// to the tensor exist. An `Rc` can't lend it
     /// mutably then, so the `RefCell` does.
     ///
     grad: RefCell<math::Tensor>,
