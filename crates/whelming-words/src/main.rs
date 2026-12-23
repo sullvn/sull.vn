@@ -6,7 +6,8 @@
 //! makemore.
 //!
 //! Takes the path of a text file with one word per
-//! line, and prints the loss as it trains.
+//! line, and prints the loss and some made-up words as it
+//! trains.
 //!
 
 mod config;
@@ -37,7 +38,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         model.train(10_000, &mut rng)?;
 
         let loss = model.test_loss()?.ok_or("too few words to test on")?;
-        writeln!(stdout(), "{burst}0,000 steps, loss: {loss}")?;
+        let words = (0..5)
+            .map(|_| model.generate(&mut rng))
+            .collect::<Result<Vec<_>, _>>()?
+            .join(", ");
+        writeln!(stdout(), "{burst}0,000 steps, loss: {loss:.3}, {words}")?;
     }
 
     Ok(())

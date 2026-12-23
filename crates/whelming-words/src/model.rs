@@ -1,14 +1,15 @@
 use rand::Rng;
 use rand::seq::SliceRandom;
-use sullgrad::functional::cross_entropy;
+use sullgrad::functional::{cross_entropy, softmax};
 use sullgrad::{Tensor, TensorError};
 
 use crate::config::{
-    BATCH_SAMPLES, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, WORDS_PER_TEST_WORD,
+    BATCH_SAMPLES, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, MAX_CHARS,
+    WORDS_PER_TEST_WORD,
 };
 use crate::dataset::{Batch, Dataset, DatasetError, words};
 use crate::mlp::Mlp;
-use crate::vocabulary::Vocabulary;
+use crate::vocabulary::{BOUNDARY, Vocabulary};
 
 ///
 /// A network that learns from a list of words.
@@ -20,6 +21,7 @@ use crate::vocabulary::Vocabulary;
 ///
 #[derive(Debug)]
 pub(crate) struct Model {
+    vocabulary: Vocabulary,
     mlp: Mlp,
     training: Dataset,
 
@@ -61,6 +63,7 @@ impl Model {
             training: Dataset::new(training_words, &vocabulary)?,
             test: test_batch,
             steps_n: 0,
+            vocabulary,
         })
     }
 
@@ -93,6 +96,40 @@ impl Model {
             .transpose()
     }
 
+    ///
+    /// Makes up a word, one random character at a time.
+    ///
+    /// The network says how likely each character is to
+    /// follow the last 3. The word ends when its end is
+    /// picked, which can be right away, or after
+    /// [`MAX_CHARS`].
+    ///
+    /// # Errors
+    ///
+    /// [`TensorError::Probability`] if training went
+    /// wrong and left the network without usable scores.
+    ///
+    pub(crate) fn generate(&self, rng: &mut impl Rng) -> Result<String, TensorError> {
+        let mut word = String::new();
+        let mut context = [BOUNDARY; 3];
+
+        for _ in 0..MAX_CHARS {
+            let logits = self.mlp.forward(&Tensor::from([context]))?;
+            let probs = softmax(&logits, 1)?;
+            let index = probs.multinomial(rng)?.item()?;
+
+            let Some(char) = self.vocabulary.char(index) else {
+                break;
+            };
+            word.push(char);
+
+            let [_, second, third] = context;
+            context = [second, third, index];
+        }
+
+        Ok(word)
+    }
+
     fn loss(&self, Batch { xb, yb }: &Batch) -> Result<Tensor, TensorError> {
         let logits = self.mlp.forward(xb)?;
         cross_entropy(&logits, yb)
@@ -117,6 +154,32 @@ mod tests {
 
         assert!(before > 5.0, "the untrained loss starts high");
         assert!(after < 1.0, "training lowers the loss on the test words");
+    }
+
+    #[test]
+    fn generate() {
+        let mut rng = SmallRng::seed_from_u64(1);
+        let mut model = Model::new("emma", &mut rng).unwrap();
+        model.train(200, &mut rng).unwrap();
+
+        assert_eq!(
+            model.generate(&mut rng).as_deref(),
+            Ok("emma"),
+            "a model that only knows one word makes up that word"
+        );
+    }
+
+    #[test]
+    fn endless_word() {
+        let mut rng = SmallRng::seed_from_u64(1);
+        let mut model = Model::new(&"a".repeat(10_000), &mut rng).unwrap();
+        model.train(200, &mut rng).unwrap();
+
+        assert_eq!(
+            model.generate(&mut rng),
+            Ok("a".repeat(MAX_CHARS)),
+            "a word that doesn't end is cut short"
+        );
     }
 
     #[test]

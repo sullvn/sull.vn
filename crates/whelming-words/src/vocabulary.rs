@@ -51,6 +51,18 @@ impl Vocabulary {
 
         Some(index.into())
     }
+
+    ///
+    /// The character at an index, as `itos` gives in
+    /// makemore.
+    ///
+    /// Gives `None` for [`BOUNDARY`], or an index past
+    /// the last character.
+    ///
+    pub(crate) fn char(&self, index: f32) -> Option<char> {
+        let mut chars = self.chars.iter().copied();
+        chars.find(|&char| self.index(char) == Some(index))
+    }
 }
 
 #[cfg(test)]
@@ -70,6 +82,22 @@ mod tests {
             vocabulary.index('z'),
             None,
             "a character that isn't in the words has no index"
+        );
+    }
+
+    #[test]
+    fn char() {
+        let vocabulary = Vocabulary::new(&["emma", "ava"]);
+
+        assert_eq!(
+            [1.0, 2.0, 3.0, 4.0].map(|index| vocabulary.char(index)),
+            [Some('a'), Some('e'), Some('m'), Some('v')],
+            "each index gives back its character"
+        );
+        assert_eq!(
+            [BOUNDARY, 5.0].map(|index| vocabulary.char(index)),
+            [None, None],
+            "the boundary isn't a character, and there are only 4"
         );
     }
 
