@@ -2,6 +2,7 @@ mod add;
 mod backward;
 mod base;
 mod exp;
+mod from_fn;
 mod get;
 mod into_shape;
 mod item;

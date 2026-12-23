@@ -1,11 +1,10 @@
-use std::error::Error;
-use std::fmt::{Display, Formatter};
 use std::iter::once;
 
-use rand::Rng;
-use rand::seq::IndexedRandom;
-use sullgrad::Tensor;
+use num_traits::AsPrimitive;
+use rand::{Rng, RngExt};
+use sullgrad::{Tensor, TensorError};
 
+use crate::error::DatasetError;
 use crate::vocabulary::{BOUNDARY, Vocabulary};
 
 ///
@@ -16,8 +15,12 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 /// follows. The word "emma" makes 5:
 ///
 /// ```text
-/// x   ...  ..e  .em  emm  mma
-/// y   e    m    m    a    .
+/// x      y
+/// . . .  e
+/// . . e  m
+/// . e m  m
+/// e m m  a
+/// m m a  .
 /// ```
 ///
 /// Characters are stored as their index in the
@@ -25,24 +28,11 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 ///
 #[derive(Debug)]
 pub(crate) struct Dataset {
-    samples: Box<[Sample]>,
-}
-
-/// Three characters and the one that follows
-#[derive(Debug)]
-struct Sample {
-    x: [f32; 3],
-    y: f32,
-}
-
-/// Samples in the form the network takes
-#[derive(Debug)]
-pub(crate) struct Batch {
     /// A row of 3 characters for each sample
-    pub(crate) xb: Tensor,
+    pub(crate) x: Tensor,
 
-    /// The character that follows each row of `xb`
-    pub(crate) yb: Tensor,
+    /// The character that follows each row of `x`
+    pub(crate) y: Tensor,
 }
 
 impl Dataset {
@@ -62,47 +52,44 @@ impl Dataset {
             return Err(DatasetError::Empty);
         }
 
-        let mut samples = Vec::new();
+        let mut x = Vec::new();
+        let mut y = Vec::new();
 
         for word in words {
             let mut context = [BOUNDARY; 3];
             let indices = word.chars().map(|char| vocabulary.index(char));
 
             for index in indices.chain(once(Some(BOUNDARY))) {
-                let y = index.ok_or(DatasetError::Character)?;
-                samples.push(Sample { x: context, y });
+                let next = index.ok_or(DatasetError::Character)?;
+                x.push(context);
+                y.push(next);
 
                 let [_, second, third] = context;
-                context = [second, third, y];
+                context = [second, third, next];
             }
         }
 
         Ok(Self {
-            samples: samples.into(),
+            x: Tensor::from(&*x),
+            y: Tensor::from(&*y),
         })
     }
 
-    /// Every sample
-    pub(crate) fn all(&self) -> Batch {
-        self.samples.iter().collect()
-    }
+    ///
+    /// A smaller dataset of `samples_n` random samples,
+    /// where one can come up more than once.
+    ///
+    /// Works for datasets of up to 16 million samples, as
+    /// an [`f32`] can't hold every row number past that.
+    ///
+    pub(crate) fn batch(&self, samples_n: usize, rng: &mut impl Rng) -> Result<Self, TensorError> {
+        let rows_n = self.y.shape().iter().product();
+        let rows = Tensor::from_fn([samples_n], |_| rng.random_range(0..rows_n).as_());
 
-    /// `samples_n` random samples, where one can come up more than once
-    pub(crate) fn random(&self, samples_n: usize, rng: &mut impl Rng) -> Batch {
-        (0..samples_n)
-            .filter_map(|_| self.samples.choose(rng))
-            .collect()
-    }
-}
-
-impl<'a> FromIterator<&'a Sample> for Batch {
-    fn from_iter<T: IntoIterator<Item = &'a Sample>>(samples: T) -> Self {
-        let (xb, yb): (Vec<_>, Vec<_>) = samples.into_iter().map(|&Sample { x, y }| (x, y)).unzip();
-
-        Self {
-            xb: Tensor::from(&*xb),
-            yb: Tensor::from(&*yb),
-        }
+        Ok(Self {
+            x: self.x.get(&rows)?,
+            y: self.y.get(&rows)?,
+        })
     }
 }
 
@@ -119,27 +106,6 @@ pub(crate) fn words(text: &str) -> Box<[&str]> {
         .collect()
 }
 
-/// Words couldn't be made into samples
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum DatasetError {
-    /// There were no words
-    Empty,
-
-    /// A word had a character that isn't in the vocabulary
-    Character,
-}
-
-impl Display for DatasetError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Empty => "there are no words to learn from",
-            Self::Character => "a word has a character that isn't in the vocabulary",
-        })
-    }
-}
-
-impl Error for DatasetError {}
-
 #[cfg(test)]
 mod tests {
     use rand::SeedableRng;
@@ -150,12 +116,11 @@ mod tests {
     #[test]
     fn samples() {
         let words = ["emma", "a"];
-        let dataset = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
-        let Batch { xb, yb } = dataset.all();
+        let Dataset { x, y } = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
 
         // a = 1, e = 2, m = 3
         assert_eq!(
-            xb,
+            x,
             Tensor::from([
                 [0.0, 0.0, 0.0],
                 [0.0, 0.0, 2.0],
@@ -168,20 +133,20 @@ mod tests {
             "each row is the 3 characters before, starting over for each word"
         );
         assert_eq!(
-            yb,
+            y,
             Tensor::from([2.0, 3.0, 3.0, 1.0, 0.0, 1.0, 0.0]),
             "each row is followed by the next character, or the word's end"
         );
     }
 
     #[test]
-    fn random() {
+    fn batch() {
         let words = ["a"];
         let dataset = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
-        let Batch { xb, yb } = dataset.random(32, &mut SmallRng::seed_from_u64(1));
+        let Dataset { x, y } = dataset.batch(32, &mut SmallRng::seed_from_u64(1)).unwrap();
 
-        assert_eq!(xb.shape(), [32, 3], "a batch has as many rows as asked for");
-        assert_eq!(yb.shape(), [32], "each row has a character that follows");
+        assert_eq!(x.shape(), [32, 3], "a batch has as many rows as asked for");
+        assert_eq!(y.shape(), [32], "each row has a character that follows");
     }
 
     #[test]

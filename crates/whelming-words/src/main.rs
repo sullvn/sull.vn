@@ -12,6 +12,7 @@
 
 mod config;
 mod dataset;
+mod error;
 mod mlp;
 mod model;
 mod vocabulary;

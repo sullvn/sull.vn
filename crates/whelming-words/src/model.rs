@@ -7,7 +7,8 @@ use crate::config::{
     BATCH_SAMPLES, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, MAX_CHARS,
     WORDS_PER_TEST_WORD,
 };
-use crate::dataset::{Batch, Dataset, DatasetError, words};
+use crate::dataset::{Dataset, words};
+use crate::error::DatasetError;
 use crate::mlp::Mlp;
 use crate::vocabulary::{BOUNDARY, Vocabulary};
 
@@ -26,7 +27,7 @@ pub(crate) struct Model {
     training: Dataset,
 
     /// `None` when there are too few words to spare any
-    test: Option<Batch>,
+    test: Option<Dataset>,
 
     /// Training steps taken so far
     steps_n: u64,
@@ -53,15 +54,15 @@ impl Model {
         let test_n = words.len() / WORDS_PER_TEST_WORD;
         let (test_words, training_words) = words.split_at(test_n);
 
-        let test_batch = match test_words {
+        let test_dataset = match test_words {
             [] => None,
-            _ => Some(Dataset::new(test_words, &vocabulary)?.all()),
+            _ => Some(Dataset::new(test_words, &vocabulary)?),
         };
 
         Ok(Self {
             mlp: Mlp::new(vocabulary.size(), rng),
             training: Dataset::new(training_words, &vocabulary)?,
-            test: test_batch,
+            test: test_dataset,
             steps_n: 0,
             vocabulary,
         })
@@ -70,7 +71,7 @@ impl Model {
     /// Takes `steps_n` more training steps, each on a random batch
     pub(crate) fn train(&mut self, steps_n: u32, rng: &mut impl Rng) -> Result<(), TensorError> {
         for _ in 0..steps_n {
-            let batch = self.training.random(BATCH_SAMPLES, rng);
+            let batch = self.training.batch(BATCH_SAMPLES, rng)?;
             self.loss(&batch)?.backward()?;
 
             let lr = if self.steps_n < DECAY_STEPS {
@@ -92,7 +93,7 @@ impl Model {
     pub(crate) fn test_loss(&self) -> Result<Option<f32>, TensorError> {
         self.test
             .as_ref()
-            .map(|batch| self.loss(batch)?.item())
+            .map(|test| self.loss(test)?.item())
             .transpose()
     }
 
@@ -130,9 +131,9 @@ impl Model {
         Ok(word)
     }
 
-    fn loss(&self, Batch { xb, yb }: &Batch) -> Result<Tensor, TensorError> {
-        let logits = self.mlp.forward(xb)?;
-        cross_entropy(&logits, yb)
+    fn loss(&self, Dataset { x, y }: &Dataset) -> Result<Tensor, TensorError> {
+        let logits = self.mlp.forward(x)?;
+        cross_entropy(&logits, y)
     }
 }
 

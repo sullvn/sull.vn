@@ -3,6 +3,7 @@ name = "whelming-words"
 edition.workspace = true
 
 [dependencies]
+num-traits = { version = "0.2", default-features = false }
 rand = { version = "0.10", default-features = false }
 sullgrad = { path = "../sullgrad" }
 
