@@ -97,8 +97,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
+            x.grad(),
+            Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
             "only the largest element of each row gets a gradient"
         );
     }
@@ -111,8 +111,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
+            x.grad(),
+            Tensor::from([[0.0, 7.0, 0.0], [8.0, 0.0, 0.0]]),
             "keeping the axis doesn't change the gradient"
         );
     }
@@ -124,8 +124,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([0.0, 0.5, 0.5]),
+            x.grad(),
+            Tensor::from([0.0, 0.5, 0.5]),
             "tied elements share the gradient equally"
         );
     }

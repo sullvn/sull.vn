@@ -9,6 +9,13 @@ impl Tensor {
     /// Computes the gradient of this tensor with respect
     /// to every tensor it was computed from.
     ///
+    /// # Warnings
+    ///
+    /// Run the forward pass again before each call, as it
+    /// makes new tensors with gradients of zeros. Old
+    /// tensors keep their gradient, which would be counted
+    /// twice in another backward pass. This is incorrect.
+    ///
     /// # Errors
     ///
     /// [`TensorError::Shape`] if the tensor isn't a
@@ -34,7 +41,6 @@ impl Tensor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math;
 
     #[test]
     fn backward() {
@@ -44,18 +50,14 @@ mod tests {
         b.backward().unwrap();
 
         assert_eq!(
-            *b.grad(),
-            math::Tensor::from(1.0),
+            b.grad(),
+            Tensor::from(1.0),
             "a tensor's gradient with respect to itself is one"
         );
+        assert_eq!(a.grad(), Tensor::from(-1.0), "backward reaches the operand");
         assert_eq!(
-            *a.grad(),
-            math::Tensor::from(-1.0),
-            "backward reaches the operand"
-        );
-        assert_eq!(
-            *x.grad(),
-            math::Tensor::from(1.0),
+            x.grad(),
+            Tensor::from(1.0),
             "backward chains gradients through steps"
         );
     }

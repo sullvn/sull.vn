@@ -5,43 +5,52 @@
 //! A port of the network from part 2 of Karpathy's
 //! makemore.
 //!
+//! Takes the path of a text file with one word per
+//! line, and prints the loss and some made-up words as it
+//! trains.
+//!
 
+mod config;
+mod dataset;
+mod error;
 mod mlp;
+mod model;
+mod vocabulary;
 
+use std::env::args_os;
 use std::error::Error;
+use std::fs::read_to_string;
 use std::io::{Write, stdout};
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
-use sullgrad::Tensor;
-use sullgrad::functional::cross_entropy;
 
-use crate::mlp::Mlp;
+use crate::config::{BURST_STEPS, DECAY_BURSTS, DECAYED_LEARNING_RATE, LEARNING_RATE};
+use crate::model::Model;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let path = args_os().nth(1).ok_or("usage: whelming-words <path>")?;
+    let text = read_to_string(path)?;
+
     let mut rng = SmallRng::seed_from_u64(2_147_483_647);
-    let model = Mlp::new(&mut rng);
+    let mut model = Model::new(&text, &mut rng)?;
 
-    //
-    // The word "emma", as 5 samples. Characters are
-    // numbered from a = 1, and 0 is `.`, which marks
-    // both ends of a word:
-    //
-    //     xb   ...  ..e  .em  emm  mma
-    //     yb   e    m    m    a    .
-    //
-    let xb = Tensor::from([
-        [0.0, 0.0, 0.0],
-        [0.0, 0.0, 5.0],
-        [0.0, 5.0, 13.0],
-        [5.0, 13.0, 13.0],
-        [13.0, 13.0, 1.0],
-    ]);
-    let yb = Tensor::from([5.0, 13.0, 13.0, 1.0, 0.0]);
+    for burst in 1..=20 {
+        let lr = if burst <= DECAY_BURSTS {
+            LEARNING_RATE
+        } else {
+            DECAYED_LEARNING_RATE
+        };
+        model.train(BURST_STEPS, lr, &mut rng)?;
 
-    let logits = model.forward(&xb)?;
-    let loss = cross_entropy(&logits, &yb)?.item()?;
-    writeln!(stdout(), "loss: {loss}")?;
+        let loss = model.test_loss()?;
+        let words = (0..5)
+            .map(|_| model.generate(&mut rng))
+            .collect::<Result<Vec<_>, _>>()?
+            .join(", ");
+        let steps_n = burst * BURST_STEPS;
+        writeln!(stdout(), "{steps_n} steps, loss: {loss:.3}, {words}")?;
+    }
 
     Ok(())
 }

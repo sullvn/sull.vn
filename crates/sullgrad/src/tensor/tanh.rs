@@ -46,9 +46,7 @@ impl Operation for TanhOp {
         result: &math::Tensor,
     ) -> Result<(Option<math::Tensor>, Option<math::Tensor>), TensorError> {
         let squared = (result * result)?;
-
-        // `1` goes on the right, as only the right operand broadcasts
-        let slope = (&-&squared + &math::Tensor::from(1.0))?;
+        let slope = squared.map(|x| 1.0 - x);
 
         Ok((Some((grad * &slope)?), None))
     }
@@ -80,8 +78,8 @@ mod tests {
         let squared = h * h;
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([7.0, 8.0 * (1.0 - squared)]),
+            x.grad(),
+            Tensor::from([7.0, 8.0 * (1.0 - squared)]),
             "the further the operand is from 0, the slower its hyperbolic tangent changes"
         );
     }

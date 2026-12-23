@@ -14,7 +14,6 @@ impl Sub<&Tensor> for &Tensor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math;
 
     #[test]
     fn sub() {
@@ -38,13 +37,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([7.0, 8.0]),
+            left.grad(),
+            Tensor::from([7.0, 8.0]),
             "raising a left element raises the difference by as much"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([-7.0, -8.0]),
+            right.grad(),
+            Tensor::from([-7.0, -8.0]),
             "raising a right element lowers the difference by as much"
         );
     }

@@ -70,8 +70,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([1.0, 1.0_f32.exp()]),
+            x.grad(),
+            Tensor::from([1.0, 1.0_f32.exp()]),
             "the exponential changes as fast as its own value"
         );
     }

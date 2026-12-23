@@ -73,8 +73,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from(-1.0),
+            x.grad(),
+            Tensor::from(-1.0),
             "raising the operand lowers its negation by as much"
         );
     }

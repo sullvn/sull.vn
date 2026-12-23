@@ -29,6 +29,19 @@ Apply `code-quality` first. These rules add to it for Rust.
 - Use the narrowest visibility that compiles. Import an item privately rather than re-exporting it when one directory is its only user.
 - In an `# Errors` section, put the variant first and the condition after it, as in ``[`TensorError::Shape`] if the new shape holds a different number of elements.`` List the variants when there are two or more.
 
+## Symbols
+
+- Prefer a named method to a chain of symbols such as `&`, `*` and `-`. A reader has to decode a chain one symbol at a time, where a name says what the line does. A single symbol, such as `&x` or `-x`, is fine.
+  - `x.as_slice()` over `&*x`
+  - `x.iter_mut()` over `&mut *x`
+  - `.copied().map(f)` over `.map(|x| f(*x))`
+
+## Errors
+
+- Return a `Result` rather than panic in runtime code. When an operator can fail but can't return an error, as with `+=`, write a method that can. Name it after the operator's method with a `try_` prefix, as `try_add_assign` is for `+=`.
+- Use `unwrap` and the like freely in tests, where they keep the test short and clear.
+- Keep a crate's error types in its `error.rs`. Describe each variant without naming the code that returns it.
+
 ## Data
 
 - Use `Box<[T]>` for an owned buffer that never grows. Pass an iterator along instead of collecting it when the consumer only picks or counts.

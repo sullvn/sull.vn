@@ -74,8 +74,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[5.0, 6.0], [7.0, 8.0]]),
+            x.grad(),
+            Tensor::from([[5.0, 6.0], [7.0, 8.0]]),
             "each element keeps its gradient, in the operand's shape"
         );
     }

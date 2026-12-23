@@ -220,6 +220,7 @@ dependencies = [
 name = "whelming-words"
 version = "0.0.0"
 dependencies = [
+ "num-traits",
  "rand",
  "sullgrad",
 ]

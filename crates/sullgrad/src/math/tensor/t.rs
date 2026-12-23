@@ -19,7 +19,7 @@ impl Tensor {
         self.fibers(row_axis).for_each(|fiber| data.extend(fiber));
 
         let mut shape = self.shape.clone();
-        if let [.., rows_n, cols_n] = &mut *shape {
+        if let [.., rows_n, cols_n] = shape.as_mut() {
             mem::swap(rows_n, cols_n);
         }
 

@@ -19,6 +19,20 @@ impl Mul<&Tensor> for &Tensor {
     }
 }
 
+impl Mul<Tensor> for f32 {
+    type Output = Tensor;
+
+    fn mul(self, rhs: Tensor) -> Self::Output {
+        let result = rhs.data().map(|x| self * x);
+        let op = Op::Mul(MulOp {
+            left: rhs,
+            right: Tensor::from(self),
+        });
+
+        Tensor::new(result, op)
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct MulOp {
     left: Tensor,
@@ -80,13 +94,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([10.0, 20.0]),
+            left.grad(),
+            Tensor::from([10.0, 20.0]),
             "raising a left element raises the product by the right one"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([1.0, 2.0]),
+            right.grad(),
+            Tensor::from([1.0, 2.0]),
             "raising a right element raises the product by the left one"
         );
     }
@@ -98,9 +112,27 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from(6.0),
+            x.grad(),
+            Tensor::from(6.0),
             "a tensor used twice adds up both gradients"
+        );
+    }
+
+    #[test]
+    fn scale() {
+        let x = Tensor::from([1.0, 2.0]);
+        let scaled = 3.0 * x.clone();
+        scaled.sum(0).backward().unwrap();
+
+        assert_eq!(
+            scaled,
+            Tensor::from([3.0, 6.0]),
+            "each element is multiplied by the number"
+        );
+        assert_eq!(
+            x.grad(),
+            Tensor::from([3.0, 3.0]),
+            "raising an element raises its product by the number"
         );
     }
 }

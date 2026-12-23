@@ -28,7 +28,7 @@ mod tests {
     fn shape() {
         let x = Tensor::randn([2, 3], &mut seeded(1));
 
-        assert_eq!(*x.shape, [2, 3], "the shape is the one asked for");
+        assert_eq!(x.shape(), [2, 3], "the shape is the one asked for");
         assert_eq!(x.data.len(), 6, "every position gets an element");
     }
 

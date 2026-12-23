@@ -30,7 +30,7 @@ impl Tensor {
         // first. The left's other axes are its batch,
         // which the product keeps.
         //
-        let (batch, cols_n) = match (&*self.shape, &*other.shape) {
+        let (batch, cols_n) = match (self.shape(), other.shape()) {
             // A vector on the right
             ([batch @ .., inner_n], [other_inner_n]) if inner_n == other_inner_n => (batch, None),
 
@@ -78,7 +78,7 @@ impl Tensor {
         for (sums, row) in zip(output_rows, rows) {
             for (scale, other_row) in zip(row, other.data.chunks_exact(row_n)) {
                 let scaled = other_row.iter().map(|x| scale * x);
-                for (sum, x) in zip(&mut *sums, scaled) {
+                for (sum, x) in zip(sums.iter_mut(), scaled) {
                     *sum += x;
                 }
             }

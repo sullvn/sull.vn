@@ -9,7 +9,7 @@ use crate::math::tensor::one_hot;
 /// How wrong a model's guesses are, as
 /// `F.cross_entropy(input, target)` gives in `PyTorch`.
 ///
-/// Uses softmax.
+/// Uses [`softmax`].
 ///
 /// Each row of `input` logits scores every class for one
 /// sample, and `target` holds each sample's correct
@@ -29,7 +29,63 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
         return Err(TensorError::Shape);
     };
 
-    if *target.shape() != [samples_n] {
+    if target.shape() != [samples_n] {
+        return Err(TensorError::Shape);
+    }
+
+    let log_probs = log_softmax(input, 1)?;
+
+    //
+    // Pick out the log probability of each sample's
+    // correct class. Multiplying by a one-hot row zeros
+    // out the other classes, so the row's sum is the
+    // one that's left.
+    //
+    // For two samples, with correct classes 1 and 2:
+    //
+    //     log_probs  -2.41  -1.41  -0.41
+    //                -1.61  -1.20  -0.69
+    //
+    //     one_hot     0      1      0
+    //                 0      0      1
+    //
+    //     product     0     -1.41   0      sum -1.41
+    //                 0      0     -0.69   sum -0.69
+    //
+    let one_hot_target = Tensor::from(one_hot(target.data(), classes_n)?);
+    let correct = (&log_probs * &one_hot_target)?.sum(1);
+
+    //
+    // The log of a probability is never above 0, so
+    // negate the mean to get a loss that shrinks toward
+    // 0 as guesses improve:
+    //
+    //     correct  -1.41  -0.69
+    //     mean     -1.05
+    //     loss      1.05
+    //
+    Ok(-&correct.mean())
+}
+
+///
+/// Turns scores into probabilities, as
+/// `F.softmax(input, dim)` gives in `PyTorch`.
+///
+/// Higher scores get higher probabilities, and those
+/// along `axis` add up to 1.
+///
+/// # Errors
+///
+/// [`TensorError::Shape`] if `input` doesn't have the
+/// axis, or it's neither the first nor the last.
+///
+pub fn softmax(input: &Tensor, axis: usize) -> Result<Tensor, TensorError> {
+    Ok(log_softmax(input, axis)?.exp())
+}
+
+/// The log of each probability [`softmax`] gives, as `F.log_softmax(input, dim)` is in `PyTorch`
+fn log_softmax(input: &Tensor, axis: usize) -> Result<Tensor, TensorError> {
+    if axis >= input.shape().len() {
         return Err(TensorError::Shape);
     }
 
@@ -43,7 +99,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     // This avoids floating-point overflowing later,
     // such as using `exp` on a logit above 88 in value.
     //
-    // And importantly, it doesn't change the end loss
+    // And importantly, it doesn't change the result
     // via the following exponential property:
     //
     //     exp(logit - shift) = exp(logit) / exp(shift)
@@ -56,7 +112,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     -----------------------------------
     //      sum(exp(logit), ...) / exp(shift)
     //
-    let shifted = (input - &input.max(1.keep()))?;
+    let shifted = (input - &input.max(axis.keep()))?;
 
     //
     // Compute the log of each logit's probability,
@@ -67,9 +123,10 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     probability    0.09   0.24   0.67
     //     log_probs     -2.41  -1.41  -0.41
     //
-    // This avoids computing the probability itself, as
-    // `exp` of a shifted logit below -104 rounds to 0,
-    // and the log of 0 is negative infinity.
+    // Using logarithms avoids problems from computing
+    // probabilities directly, as `exp` of a shifted
+    // logit below -104 rounds to 0, and the log of 0
+    // is negative infinity.
     //
     // Instead, we skip straight to the log via the
     // following logarithm properties:
@@ -82,45 +139,14 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //
     //     ln(exp(shifted) / sum) = shifted - ln(sum)
     //
-    let sums = shifted.exp().sum(1.keep());
-    let log_probs = (&shifted - &sums.ln())?;
+    let sums = shifted.exp().sum(axis.keep());
 
-    //
-    // Pick out the log probability of each sample's
-    // correct class. Multiplying by a one-hot row zeros
-    // out the other classes, so the row's sum is the
-    // one that's left.
-    //
-    // For two samples, with correct classes 1 and 2:
-    //
-    //     log_probs  -2.41  -1.41  -0.41
-    //                -2.41  -1.41  -0.41
-    //
-    //     one_hot     0      1      0
-    //                 0      0      1
-    //
-    //     product     0     -1.41   0      sum -1.41
-    //                 0      0     -0.41   sum -0.41
-    //
-    let one_hot_target = Tensor::from(one_hot(target.data(), classes_n)?);
-    let correct = (&log_probs * &one_hot_target)?.sum(1);
-
-    //
-    // The log of a probability is never above 0, so
-    // negate the mean to get a loss that shrinks toward
-    // 0 as guesses improve:
-    //
-    //     correct  -1.41  -0.41
-    //     mean     -0.91
-    //     loss      0.91
-    //
-    Ok(-&correct.mean())
+    &shifted - &sums.ln()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math;
 
     #[test]
     fn known_probabilities() {
@@ -179,8 +205,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *input.grad(),
-            math::Tensor::from([[0.125, -0.375, 0.125, 0.125], [0.125, 0.125, 0.125, -0.375]]),
+            input.grad(),
+            Tensor::from([[0.125, -0.375, 0.125, 0.125], [0.125, 0.125, 0.125, -0.375]]),
             "each gradient is a probability, less 1 at the correct class, over 2 samples"
         );
     }
@@ -231,6 +257,40 @@ mod tests {
         assert!(
             loss.and_then(|loss| loss.item()).unwrap().is_nan(),
             "the mean over no samples is NaN"
+        );
+    }
+
+    #[test]
+    fn probabilities() {
+        let input = Tensor::from([[0.0, 3.0_f32.ln(), 4.0_f32.ln()]]);
+        let probabilities = softmax(&input, 1).unwrap();
+
+        for (index, expected) in [(0.0, 0.125), (1.0, 0.375), (2.0, 0.5)] {
+            let one_hot = Tensor::from(one_hot(Tensor::from([index]).data(), 3).unwrap());
+
+            assert_close(
+                (&probabilities * &one_hot).map(|picked| picked.sum(1)),
+                expected,
+                "each probability is its share of the total",
+            );
+        }
+    }
+
+    #[test]
+    fn probabilities_of_large_scores() {
+        assert_eq!(
+            softmax(&Tensor::from([1000.0, 1000.0]), 0).map(|x| x.sum(0)),
+            Ok(Tensor::from(1.0)),
+            "scores too large for `exp` still give probabilities"
+        );
+    }
+
+    #[test]
+    fn missing_axis() {
+        assert_eq!(
+            softmax(&Tensor::from([0.0; 3]), 1),
+            Err(TensorError::Shape),
+            "softmax rejects an axis the tensor doesn't have"
         );
     }
 

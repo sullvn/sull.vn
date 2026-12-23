@@ -17,6 +17,7 @@ mod matmul;
 mod max;
 mod mean;
 mod mul;
+mod multinomial;
 mod neg;
 mod one_hot;
 mod randn;

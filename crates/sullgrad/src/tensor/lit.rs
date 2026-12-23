@@ -5,7 +5,8 @@ use crate::math;
 
 impl<T: Into<math::Tensor>> From<T> for Tensor {
     fn from(data: T) -> Self {
-        Self::new(data.into(), Op::Lit(LitOp))
+        let data: math::Tensor = data.into();
+        Self::new(data, Op::Lit(LitOp))
     }
 }
 
@@ -40,8 +41,8 @@ mod tests {
         let x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([0.0, 0.0]),
+            x.grad(),
+            Tensor::from([0.0, 0.0]),
             "a tensor starts with a gradient of zero"
         );
     }
