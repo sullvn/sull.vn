@@ -11,10 +11,10 @@ impl Tensor {
     ///
     /// # Warnings
     ///
-    /// Only call this once on a tensor. A second call
-    /// counts some gradients again, which makes them
-    /// wrong. To run it again, compute the tensor again
-    /// first.
+    /// Run the forward pass again before each call, as it
+    /// makes new tensors with gradients of zeros. Old
+    /// tensors keep their gradient, which would be counted
+    /// twice in another backward pass. This is incorrect.
     ///
     /// # Errors
     ///
