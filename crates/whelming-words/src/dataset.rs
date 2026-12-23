@@ -4,6 +4,7 @@ use num_traits::AsPrimitive;
 use rand::{Rng, RngExt};
 use sullgrad::{Tensor, TensorError};
 
+use crate::config::CONTEXT_CHARS;
 use crate::error::DatasetError;
 use crate::vocabulary::{BOUNDARY, Vocabulary};
 
@@ -56,7 +57,7 @@ impl Dataset {
         let mut y = Vec::new();
 
         for word in words {
-            let mut context = [BOUNDARY; 3];
+            let mut context = [BOUNDARY; CONTEXT_CHARS];
             let indices = word.chars().map(|char| vocabulary.index(char));
 
             for index in indices.chain(once(Some(BOUNDARY))) {

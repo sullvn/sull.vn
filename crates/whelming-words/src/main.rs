@@ -34,7 +34,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut rng = SmallRng::seed_from_u64(2_147_483_647);
     let mut model = Model::new(&text, &mut rng)?;
 
-    // 200,000 steps in all, as in makemore
     for burst in 1..=20 {
         model.train(10_000, &mut rng)?;
 

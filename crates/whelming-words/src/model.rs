@@ -4,7 +4,7 @@ use sullgrad::functional::{cross_entropy, softmax};
 use sullgrad::{Tensor, TensorError};
 
 use crate::config::{
-    BATCH_SAMPLES, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, MAX_CHARS,
+    BATCH_SAMPLES, CONTEXT_CHARS, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, MAX_CHARS,
     WORDS_PER_TEST_WORD,
 };
 use crate::dataset::{Dataset, words};
@@ -112,7 +112,7 @@ impl Model {
     ///
     pub(crate) fn generate(&self, rng: &mut impl Rng) -> Result<String, TensorError> {
         let mut word = String::new();
-        let mut context = [BOUNDARY; 3];
+        let mut context = [BOUNDARY; CONTEXT_CHARS];
 
         for _ in 0..MAX_CHARS {
             let logits = self.mlp.forward(&Tensor::from([context]))?;
