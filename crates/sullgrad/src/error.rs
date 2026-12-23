@@ -10,7 +10,10 @@ pub enum TensorError {
     /// An index pointed past the end of an axis
     Index,
 
-    /// A row of probabilities had nothing to pick, or something that isn't a probability
+    ///
+    /// Numbers couldn't be used as probabilities, as some
+    /// were negative, infinite or NaN, or all were zero
+    ///
     Probability,
 }
 
@@ -19,7 +22,7 @@ impl Display for TensorError {
         f.write_str(match self {
             Self::Shape => "a tensor's shape doesn't fit the operation",
             Self::Index => "an index doesn't name a valid position along the axis",
-            Self::Probability => "a row doesn't hold probabilities to pick from",
+            Self::Probability => "the numbers can't be used as probabilities",
         })
     }
 }
