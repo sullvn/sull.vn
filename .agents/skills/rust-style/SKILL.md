@@ -38,8 +38,9 @@ Apply `code-quality` first. These rules add to it for Rust.
 
 ## Errors
 
-- Return a `Result` rather than panic in runtime code. When an operator can fail but can't return an error, as with `+=`, write a method that can.
+- Return a `Result` rather than panic in runtime code. When an operator can fail but can't return an error, as with `+=`, write a method that can. Name it after the operator's method with a `try_` prefix, as `try_add_assign` is for `+=`.
 - Use `unwrap` and the like freely in tests, where they keep the test short and clear.
+- Keep a crate's error types in its `error.rs`. Describe each variant without naming the code that returns it.
 
 ## Data
 

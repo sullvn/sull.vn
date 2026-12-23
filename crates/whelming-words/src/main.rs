@@ -25,7 +25,7 @@ use std::io::{Write, stdout};
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
 
-use crate::config::{DECAY_BURSTS, DECAYED_LEARNING_RATE, LEARNING_RATE};
+use crate::config::{BURST_STEPS, DECAY_BURSTS, DECAYED_LEARNING_RATE, LEARNING_RATE};
 use crate::model::Model;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -41,14 +41,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         } else {
             DECAYED_LEARNING_RATE
         };
-        model.train(10_000, lr, &mut rng)?;
+        model.train(BURST_STEPS, lr, &mut rng)?;
 
         let loss = model.test_loss()?;
         let words = (0..5)
             .map(|_| model.generate(&mut rng))
             .collect::<Result<Vec<_>, _>>()?
             .join(", ");
-        writeln!(stdout(), "{burst}0,000 steps, loss: {loss:.3}, {words}")?;
+        let steps_n = burst * BURST_STEPS;
+        writeln!(stdout(), "{steps_n} steps, loss: {loss:.3}, {words}")?;
     }
 
     Ok(())

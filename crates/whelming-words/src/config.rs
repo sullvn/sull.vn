@@ -13,8 +13,16 @@ pub(crate) const LEARNING_RATE: f32 = 0.1;
 ///
 pub(crate) const DECAYED_LEARNING_RATE: f32 = 0.01;
 
-/// Bursts of 10,000 training steps before the learning rate drops, as in makemore
+///
+/// Training bursts before the learning rate drops.
+///
+/// Together they take as many steps as makemore does
+/// before its drop.
+///
 pub(crate) const DECAY_BURSTS: u32 = 10;
+
+/// Training steps between each look at the loss and some made-up words
+pub(crate) const BURST_STEPS: u32 = 10_000;
 
 ///
 /// Longest word the model makes up.

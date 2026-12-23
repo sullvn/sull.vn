@@ -12,8 +12,8 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 /// Samples to learn from, as `build_dataset` gives in
 /// makemore.
 ///
-/// Each sample is 3 characters and the one that
-/// follows. The word "emma" makes 5:
+/// Each sample is [`CONTEXT_CHARS`] characters and the
+/// one that follows. The word "emma" makes 5:
 ///
 /// ```text
 /// x      y
@@ -29,7 +29,7 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 ///
 #[derive(Debug)]
 pub(crate) struct Dataset {
-    /// A row of 3 characters for each sample
+    /// A row of characters for each sample
     pub(crate) x: Tensor,
 
     /// The character that follows each row of `x`

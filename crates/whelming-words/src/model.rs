@@ -12,12 +12,13 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 ///
 /// A network that learns from a list of words.
 ///
-/// Some of the words are kept for testing. The network
-/// never trains on them, so the loss on them says how
-/// well it does on new words, rather than how well it
-/// remembers old ones.
+/// Some of the words are kept for testing, and the
+/// network trains on the rest. So the loss on the test
+/// words says how well it does on new words, rather than
+/// how well it remembers old ones.
 ///
-/// A single word can't be split, so it's for both.
+/// A single word can't be split, so it's for both. A
+/// word that's listed twice can also end up in both.
 ///
 #[derive(Debug)]
 pub(crate) struct Model {

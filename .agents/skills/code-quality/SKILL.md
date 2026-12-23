@@ -41,6 +41,7 @@ Shape data for the questions asked of it.
 - Hand a function data that's already in the form it needs. If a function is mostly unpacking its input, change the input.
 - Don't build a collection only to throw it away.
 - Choose types that can hold only what's valid.
+- Look for a design with fewer types, fields and optional values. Each one is another case for the reader to keep in mind and the code to handle.
 - Keep two types apart when they mean different things, even if they look alike. Merge two types that mean the same thing, even if a tool makes that a little awkward. A mirrored type has to be kept in step with its original for as long as both exist.
 - Convert data to its structured form where it enters the program, so the code past that boundary never sees the wire format, such as flat number arrays or numeric codes.
 - Let an empty result, such as `None` or `undefined`, mean one thing. If it can mean two, such as "not found" and "not allowed", split them.
@@ -63,6 +64,8 @@ Don't guard against a state that can't happen. Before keeping a defensive check,
 
 Assertions are guards too. Check an invariant in a test, where a failure points at its cause, rather than in the code that relies on it.
 
+Size a solution to the problem the program has today. Start from the smallest change that solves it, which can be a sentence in the docs.
+
 ## Comments
 
 Write comments that explain unusual logic or provide high-level summaries. Avoid low-value comments that merely restate what the code does, the types, or a library's own documentation.
@@ -72,6 +75,8 @@ Prefer comments that explain why over ones that explain what: the reason for a c
 Before keeping a comment, ask whether a reader would miss it if it were gone. A comment that names an intent the code already makes plain, like a muted color being quieter, would not be missed.
 
 Keep the why evergreen. A comment must make sense to someone reading the code long after it was written, so never describe the change that introduced it or the discussion behind it. That belongs in the commit message or pull request.
+
+Explain a thing once, where it's defined, and refer to it by name everywhere else. A copied value or detail goes stale when the original changes.
 
 A declaration's comment says what the thing is for and what it promises. Notes on how it works go inside the body.
 
@@ -94,7 +99,7 @@ Write sentences a reader takes in on the first pass. If one needs a second read,
 
 Check a comment's formulas, numbers and claims as carefully as code, since no test will catch a mistake in them.
 
-Explain an algorithm with one worked example, and carry it through every step. Label its rows with the code's variable names, pick values that make each step do something, and line up the parts that correspond.
+Explain an algorithm with one worked example, and carry it through every step. Label its rows with the code's variable names, pick values that make each step do something, and line up the parts that correspond. Use different values throughout, so none looks like a copy of another. If the output is random, show the chances behind it.
 
 Build a longer comment from short paragraphs: what the step does, an example, the problem it avoids, then why it works. Put a formula on its own line rather than describing it in prose.
 
