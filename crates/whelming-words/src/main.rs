@@ -5,42 +5,39 @@
 //! A port of the network from part 2 of Karpathy's
 //! makemore.
 //!
+//! Takes the path of a text file with one word per
+//! line, and prints the loss as it trains.
+//!
 
+mod config;
 mod dataset;
 mod mlp;
+mod model;
 mod vocabulary;
 
+use std::env::args_os;
 use std::error::Error;
+use std::fs::read_to_string;
 use std::io::{Write, stdout};
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
-use sullgrad::functional::cross_entropy;
 
-use crate::dataset::{Dataset, words};
-use crate::mlp::Mlp;
-use crate::vocabulary::Vocabulary;
+use crate::model::Model;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let path = args_os().nth(1).ok_or("usage: whelming-words <path>")?;
+    let text = read_to_string(path)?;
+
     let mut rng = SmallRng::seed_from_u64(2_147_483_647);
+    let mut model = Model::new(&text, &mut rng)?;
 
-    let words = words("emma");
-    let vocabulary = Vocabulary::new(&words);
-    let dataset = Dataset::new(&words, &vocabulary)?;
-    let mut model = Mlp::new(vocabulary.size(), &mut rng);
+    // 200,000 steps in all, as in makemore
+    for burst in 1..=20 {
+        model.train(10_000, &mut rng)?;
 
-    let lr = 0.1;
-
-    for _ in 0..10 {
-        let logits = model.forward(&dataset.xs)?;
-        let loss = cross_entropy(&logits, &dataset.ys)?;
-        loss.backward()?;
-
-        for p in model.parameters() {
-            p.add_assign(&(-lr * p.grad()))?;
-        }
-
-        writeln!(stdout(), "loss: {}", loss.item()?)?;
+        let loss = model.test_loss()?.ok_or("too few words to test on")?;
+        writeln!(stdout(), "{burst}0,000 steps, loss: {loss}")?;
     }
 
     Ok(())

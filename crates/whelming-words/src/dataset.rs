@@ -2,6 +2,8 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::iter::once;
 
+use rand::Rng;
+use rand::seq::IndexedRandom;
 use sullgrad::Tensor;
 
 use crate::vocabulary::{BOUNDARY, Vocabulary};
@@ -14,8 +16,8 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 /// follows. The word "emma" makes 5:
 ///
 /// ```text
-/// xs   ...  ..e  .em  emm  mma
-/// ys   e    m    m    a    .
+/// x   ...  ..e  .em  emm  mma
+/// y   e    m    m    a    .
 /// ```
 ///
 /// Characters are stored as their index in the
@@ -23,11 +25,24 @@ use crate::vocabulary::{BOUNDARY, Vocabulary};
 ///
 #[derive(Debug)]
 pub(crate) struct Dataset {
-    /// A row of 3 characters for each sample
-    pub(crate) xs: Tensor,
+    samples: Box<[Sample]>,
+}
 
-    /// The character that follows each row of `xs`
-    pub(crate) ys: Tensor,
+/// Three characters and the one that follows
+#[derive(Debug)]
+struct Sample {
+    x: [f32; 3],
+    y: f32,
+}
+
+/// Samples in the form the network takes
+#[derive(Debug)]
+pub(crate) struct Batch {
+    /// A row of 3 characters for each sample
+    pub(crate) xb: Tensor,
+
+    /// The character that follows each row of `xb`
+    pub(crate) yb: Tensor,
 }
 
 impl Dataset {
@@ -47,8 +62,7 @@ impl Dataset {
             return Err(DatasetError::Empty);
         }
 
-        let mut xs = Vec::new();
-        let mut ys = Vec::new();
+        let mut samples = Vec::new();
 
         for word in words {
             let mut context = [BOUNDARY; 3];
@@ -56,8 +70,7 @@ impl Dataset {
 
             for index in indices.chain(once(Some(BOUNDARY))) {
                 let y = index.ok_or(DatasetError::Character)?;
-                xs.push(context);
-                ys.push(y);
+                samples.push(Sample { x: context, y });
 
                 let [_, second, third] = context;
                 context = [second, third, y];
@@ -65,9 +78,31 @@ impl Dataset {
         }
 
         Ok(Self {
-            xs: Tensor::from(&*xs),
-            ys: Tensor::from(&*ys),
+            samples: samples.into(),
         })
+    }
+
+    /// Every sample
+    pub(crate) fn all(&self) -> Batch {
+        self.samples.iter().collect()
+    }
+
+    /// `samples_n` random samples, where one can come up more than once
+    pub(crate) fn random(&self, samples_n: usize, rng: &mut impl Rng) -> Batch {
+        (0..samples_n)
+            .filter_map(|_| self.samples.choose(rng))
+            .collect()
+    }
+}
+
+impl<'a> FromIterator<&'a Sample> for Batch {
+    fn from_iter<T: IntoIterator<Item = &'a Sample>>(samples: T) -> Self {
+        let (xb, yb): (Vec<_>, Vec<_>) = samples.into_iter().map(|&Sample { x, y }| (x, y)).unzip();
+
+        Self {
+            xb: Tensor::from(&*xb),
+            yb: Tensor::from(&*yb),
+        }
     }
 }
 
@@ -107,16 +142,20 @@ impl Error for DatasetError {}
 
 #[cfg(test)]
 mod tests {
+    use rand::SeedableRng;
+    use rand::rngs::SmallRng;
+
     use super::*;
 
     #[test]
     fn samples() {
         let words = ["emma", "a"];
         let dataset = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
+        let Batch { xb, yb } = dataset.all();
 
         // a = 1, e = 2, m = 3
         assert_eq!(
-            dataset.xs,
+            xb,
             Tensor::from([
                 [0.0, 0.0, 0.0],
                 [0.0, 0.0, 2.0],
@@ -129,10 +168,20 @@ mod tests {
             "each row is the 3 characters before, starting over for each word"
         );
         assert_eq!(
-            dataset.ys,
+            yb,
             Tensor::from([2.0, 3.0, 3.0, 1.0, 0.0, 1.0, 0.0]),
             "each row is followed by the next character, or the word's end"
         );
+    }
+
+    #[test]
+    fn random() {
+        let words = ["a"];
+        let dataset = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
+        let Batch { xb, yb } = dataset.random(32, &mut SmallRng::seed_from_u64(1));
+
+        assert_eq!(xb.shape(), [32, 3], "a batch has as many rows as asked for");
+        assert_eq!(yb.shape(), [32], "each row has a character that follows");
     }
 
     #[test]
