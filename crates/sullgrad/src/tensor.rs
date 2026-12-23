@@ -1,4 +1,5 @@
 mod add;
+mod add_assign;
 mod backward;
 mod base;
 mod exp;
