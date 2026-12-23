@@ -106,23 +106,25 @@ mod tests {
         let words = ["emma", "a"];
         let Dataset { x, y } = Dataset::new(&words, &Vocabulary::new(&words)).unwrap();
 
-        // a = 1, e = 2, m = 3
+        let o = BOUNDARY;
+        let (a, e, m) = (1.0, 2.0, 3.0);
+
         assert_eq!(
             x,
             Tensor::from([
-                [0.0, 0.0, 0.0],
-                [0.0, 0.0, 2.0],
-                [0.0, 2.0, 3.0],
-                [2.0, 3.0, 3.0],
-                [3.0, 3.0, 1.0],
-                [0.0, 0.0, 0.0],
-                [0.0, 0.0, 1.0],
+                [o, o, o],
+                [o, o, e],
+                [o, e, m],
+                [e, m, m],
+                [m, m, a],
+                [o, o, o],
+                [o, o, a],
             ]),
             "each row is the 3 characters before, starting over for each word"
         );
         assert_eq!(
             y,
-            Tensor::from([2.0, 3.0, 3.0, 1.0, 0.0, 1.0, 0.0]),
+            Tensor::from([e, m, m, a, o, a, o]),
             "each row is followed by the next character, or the word's end"
         );
     }
