@@ -3,6 +3,12 @@ name: code-quality
 description: Code quality standards to apply when writing or reviewing code.
 ---
 
+## Priorities
+
+Put simplicity, understandability, readability and documentation far ahead of performance and development speed. When they pull apart, choose the simpler, clearer code. Remove a branch that exists only for speed.
+
+Protect code that already reads well. When a change makes existing lines harder to read, question the design behind the change before tidying the lines.
+
 ## Naming
 
 Name things for what they mean to the reader. Use the word someone in the field already knows, and name a thing for what it is in the problem, not for how it's stored, what type it has, or the story around it.
@@ -44,8 +50,6 @@ Shape data for the questions asked of it.
 Everything earns its place. For every constant, mechanic, dependency, allocation and exception to a rule, be able to state why it's there.
 
 Where the reason is "it works better", measure it. If no reason can be found, remove the thing.
-
-When simplicity and speed pull apart, choose simplicity. Remove a branch that exists only for speed.
 
 Prefer what the ecosystem already provides to a hand-written version, after checking what it costs.
 

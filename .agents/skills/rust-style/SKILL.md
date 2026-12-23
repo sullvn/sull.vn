@@ -29,6 +29,11 @@ Apply `code-quality` first. These rules add to it for Rust.
 - Use the narrowest visibility that compiles. Import an item privately rather than re-exporting it when one directory is its only user.
 - In an `# Errors` section, put the variant first and the condition after it, as in ``[`TensorError::Shape`] if the new shape holds a different number of elements.`` List the variants when there are two or more.
 
+## Errors
+
+- Return a `Result` rather than panic in runtime code. When an operator can fail but can't return an error, as with `+=`, write a method that can.
+- Use `unwrap` and the like freely in tests, where they keep the test short and clear.
+
 ## Data
 
 - Use `Box<[T]>` for an owned buffer that never grows. Pass an iterator along instead of collecting it when the consumer only picks or counts.
