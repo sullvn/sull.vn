@@ -44,13 +44,13 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     // For two samples, with correct classes 1 and 2:
     //
     //     log_probs  -2.41  -1.41  -0.41
-    //                -2.41  -1.41  -0.41
+    //                -1.61  -1.20  -0.69
     //
     //     one_hot     0      1      0
     //                 0      0      1
     //
     //     product     0     -1.41   0      sum -1.41
-    //                 0      0     -0.41   sum -0.41
+    //                 0      0     -0.69   sum -0.69
     //
     let one_hot_target = Tensor::from(one_hot(target.data(), classes_n)?);
     let correct = (&log_probs * &one_hot_target)?.sum(1);
@@ -60,9 +60,9 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     // negate the mean to get a loss that shrinks toward
     // 0 as guesses improve:
     //
-    //     correct  -1.41  -0.41
-    //     mean     -0.91
-    //     loss      0.91
+    //     correct  -1.41  -0.69
+    //     mean     -1.05
+    //     loss      1.05
     //
     Ok(-&correct.mean())
 }
@@ -123,9 +123,10 @@ fn log_softmax(input: &Tensor, axis: usize) -> Result<Tensor, TensorError> {
     //     probability    0.09   0.24   0.67
     //     log_probs     -2.41  -1.41  -0.41
     //
-    // This avoids computing the probability itself, as
-    // `exp` of a shifted logit below -104 rounds to 0,
-    // and the log of 0 is negative infinity.
+    // Using logarithms avoids problems from computing
+    // probabilities directly, as `exp` of a shifted
+    // logit below -104 rounds to 0, and the log of 0
+    // is negative infinity.
     //
     // Instead, we skip straight to the log via the
     // following logarithm properties:
@@ -261,7 +262,6 @@ mod tests {
 
     #[test]
     fn probabilities() {
-        // The logs of 1, 3 and 4, which add up to 8
         let input = Tensor::from([[0.0, 3.0_f32.ln(), 4.0_f32.ln()]]);
         let probabilities = softmax(&input, 1).unwrap();
 
