@@ -9,7 +9,7 @@ use crate::math::tensor::one_hot;
 /// How wrong a model's guesses are, as
 /// `F.cross_entropy(input, target)` gives in `PyTorch`.
 ///
-/// Uses softmax.
+/// Uses [`softmax`].
 ///
 /// Each row of `input` logits scores every class for one
 /// sample, and `target` holds each sample's correct
@@ -33,57 +33,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
         return Err(TensorError::Shape);
     }
 
-    //
-    // Shift logits so largest logit is 0, with the
-    // rest being negative.
-    //
-    //     input    1000  1001  1002
-    //     shifted    -2    -1     0
-    //
-    // This avoids floating-point overflowing later,
-    // such as using `exp` on a logit above 88 in value.
-    //
-    // And importantly, it doesn't change the end loss
-    // via the following exponential property:
-    //
-    //     exp(logit - shift) = exp(logit) / exp(shift)
-    //
-    // Later on when we compute probabilities via
-    // dividing each `exp` by the sum of its row's
-    // `exp`s, the shift cancels out:
-    //
-    //          exp(logit)       / exp(shift)
-    //     -----------------------------------
-    //      sum(exp(logit), ...) / exp(shift)
-    //
-    let shifted = (input - &input.max(1.keep()))?;
-
-    //
-    // Compute the log of each logit's probability,
-    // where a probability is `exp(shifted) / sum`.
-    //
-    //     shifted       -2     -1      0
-    //     exp(shifted)   0.14   0.37   1      sum 1.50
-    //     probability    0.09   0.24   0.67
-    //     log_probs     -2.41  -1.41  -0.41
-    //
-    // This avoids computing the probability itself, as
-    // `exp` of a shifted logit below -104 rounds to 0,
-    // and the log of 0 is negative infinity.
-    //
-    // Instead, we skip straight to the log via the
-    // following logarithm properties:
-    //
-    //     ln(a / b)  = ln(a) - ln(b)
-    //     ln(exp(a)) = a
-    //
-    // The division becomes a subtraction, and the `exp`
-    // cancels out:
-    //
-    //     ln(exp(shifted) / sum) = shifted - ln(sum)
-    //
-    let sums = shifted.exp().sum(1.keep());
-    let log_probs = (&shifted - &sums.ln())?;
+    let log_probs = log_softmax(input, 1)?;
 
     //
     // Pick out the log probability of each sample's
@@ -115,6 +65,82 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
     //     loss      0.91
     //
     Ok(-&correct.mean())
+}
+
+///
+/// Turns scores into probabilities, as
+/// `F.softmax(input, dim)` gives in `PyTorch`.
+///
+/// Higher scores get higher probabilities, and those
+/// along `axis` add up to 1.
+///
+/// # Errors
+///
+/// [`TensorError::Shape`] if `input` doesn't have the
+/// axis, or it's neither the first nor the last.
+///
+pub fn softmax(input: &Tensor, axis: usize) -> Result<Tensor, TensorError> {
+    Ok(log_softmax(input, axis)?.exp())
+}
+
+/// The log of each probability [`softmax`] gives, as `F.log_softmax(input, dim)` is in `PyTorch`
+fn log_softmax(input: &Tensor, axis: usize) -> Result<Tensor, TensorError> {
+    if axis >= input.shape().len() {
+        return Err(TensorError::Shape);
+    }
+
+    //
+    // Shift logits so largest logit is 0, with the
+    // rest being negative.
+    //
+    //     input    1000  1001  1002
+    //     shifted    -2    -1     0
+    //
+    // This avoids floating-point overflowing later,
+    // such as using `exp` on a logit above 88 in value.
+    //
+    // And importantly, it doesn't change the result
+    // via the following exponential property:
+    //
+    //     exp(logit - shift) = exp(logit) / exp(shift)
+    //
+    // Later on when we compute probabilities via
+    // dividing each `exp` by the sum of its row's
+    // `exp`s, the shift cancels out:
+    //
+    //          exp(logit)       / exp(shift)
+    //     -----------------------------------
+    //      sum(exp(logit), ...) / exp(shift)
+    //
+    let shifted = (input - &input.max(axis.keep()))?;
+
+    //
+    // Compute the log of each logit's probability,
+    // where a probability is `exp(shifted) / sum`.
+    //
+    //     shifted       -2     -1      0
+    //     exp(shifted)   0.14   0.37   1      sum 1.50
+    //     probability    0.09   0.24   0.67
+    //     log_probs     -2.41  -1.41  -0.41
+    //
+    // This avoids computing the probability itself, as
+    // `exp` of a shifted logit below -104 rounds to 0,
+    // and the log of 0 is negative infinity.
+    //
+    // Instead, we skip straight to the log via the
+    // following logarithm properties:
+    //
+    //     ln(a / b)  = ln(a) - ln(b)
+    //     ln(exp(a)) = a
+    //
+    // The division becomes a subtraction, and the `exp`
+    // cancels out:
+    //
+    //     ln(exp(shifted) / sum) = shifted - ln(sum)
+    //
+    let sums = shifted.exp().sum(axis.keep());
+
+    &shifted - &sums.ln()
 }
 
 #[cfg(test)]
@@ -230,6 +256,41 @@ mod tests {
         assert!(
             loss.and_then(|loss| loss.item()).unwrap().is_nan(),
             "the mean over no samples is NaN"
+        );
+    }
+
+    #[test]
+    fn probabilities() {
+        // The logs of 1, 3 and 4, which add up to 8
+        let input = Tensor::from([[0.0, 3.0_f32.ln(), 4.0_f32.ln()]]);
+        let probabilities = softmax(&input, 1).unwrap();
+
+        for (index, expected) in [(0.0, 0.125), (1.0, 0.375), (2.0, 0.5)] {
+            let one_hot = Tensor::from(one_hot(Tensor::from([index]).data(), 3).unwrap());
+
+            assert_close(
+                (&probabilities * &one_hot).map(|picked| picked.sum(1)),
+                expected,
+                "each probability is its share of the total",
+            );
+        }
+    }
+
+    #[test]
+    fn probabilities_of_large_scores() {
+        assert_eq!(
+            softmax(&Tensor::from([1000.0, 1000.0]), 0).map(|x| x.sum(0)),
+            Ok(Tensor::from(1.0)),
+            "scores too large for `exp` still give probabilities"
+        );
+    }
+
+    #[test]
+    fn missing_axis() {
+        assert_eq!(
+            softmax(&Tensor::from([0.0; 3]), 1),
+            Err(TensorError::Shape),
+            "softmax rejects an axis the tensor doesn't have"
         );
     }
 
