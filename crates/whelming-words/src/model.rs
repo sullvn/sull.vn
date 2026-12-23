@@ -7,7 +7,7 @@ use crate::config::{
     BATCH_SAMPLES, CONTEXT_CHARS, DECAY_STEPS, DECAYED_LEARNING_RATE, LEARNING_RATE, MAX_CHARS,
     WORDS_PER_TEST_WORD,
 };
-use crate::dataset::{Dataset, words};
+use crate::dataset::Dataset;
 use crate::error::DatasetError;
 use crate::mlp::Mlp;
 use crate::vocabulary::{BOUNDARY, Vocabulary};
@@ -137,6 +137,19 @@ impl Model {
     }
 }
 
+///
+/// The words in `text`, one per line.
+///
+/// Leaves out blank lines and the spaces around words,
+/// as people can type the text by hand.
+///
+fn words(text: &str) -> Box<[&str]> {
+    text.lines()
+        .map(str::trim)
+        .filter(|word| !word.is_empty())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use rand::SeedableRng;
@@ -205,5 +218,15 @@ mod tests {
             DatasetError::Empty,
             "a model needs at least one word"
         );
+    }
+
+    #[test]
+    fn typed_words() {
+        assert_eq!(
+            *words("emma\r\n\n  olivia \nmary ann\n"),
+            ["emma", "olivia", "mary ann"],
+            "blank lines and outer spaces are left out"
+        );
+        assert!(words(" \n\n").is_empty(), "blank text has no words");
     }
 }

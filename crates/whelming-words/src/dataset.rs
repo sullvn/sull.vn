@@ -94,19 +94,6 @@ impl Dataset {
     }
 }
 
-///
-/// The words in `text`, one per line.
-///
-/// Leaves out blank lines and the spaces around words,
-/// as people can type the text by hand.
-///
-pub(crate) fn words(text: &str) -> Box<[&str]> {
-    text.lines()
-        .map(str::trim)
-        .filter(|word| !word.is_empty())
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use rand::SeedableRng;
@@ -170,15 +157,5 @@ mod tests {
             DatasetError::Character,
             "every character has to be in the vocabulary"
         );
-    }
-
-    #[test]
-    fn typed_words() {
-        assert_eq!(
-            *words("emma\r\n\n  olivia \nmary ann\n"),
-            ["emma", "olivia", "mary ann"],
-            "blank lines and outer spaces are left out"
-        );
-        assert!(words(" \n\n").is_empty(), "blank text has no words");
     }
 }
