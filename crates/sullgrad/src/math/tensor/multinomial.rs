@@ -8,15 +8,23 @@ use crate::error::TensorError;
 
 impl Tensor {
     ///
-    /// A random index into each row, where an element
-    /// twice as large is twice as likely, as
+    /// A random index into each row, as
     /// `torch.multinomial(x, 1)` gives in `PyTorch`.
     ///
-    /// ```text
-    /// x                    0.0  0.9  0.1
-    ///                      1.0  0.0  0.0
+    /// Each element says how likely its index is to be
+    /// picked, as a share of the row's sum.
     ///
-    /// x.multinomial(&mut rng)    1    0
+    /// Here the first row gives its likeliest index, and
+    /// the second row its second likeliest:
+    ///
+    /// ```text
+    /// x                        0.1  0.7  0.2
+    ///                          3.0  0.0  1.0
+    ///
+    /// chances                  10%  70%  20%
+    ///                          75%   0%  25%
+    ///
+    /// x.multinomial(&mut rng)  1 2
     /// ```
     ///
     /// A row runs along the last axis, which drops out of
@@ -26,17 +34,18 @@ impl Tensor {
     ///
     /// - [`TensorError::Shape`] if the tensor has no axes.
     ///
-    /// - [`TensorError::Probability`] if a row has nothing
-    ///   to pick, or holds a negative number or NaN.
+    /// - [`TensorError::Probability`] if a row is empty or
+    ///   all zeros, or holds a negative number, infinity
+    ///   or NaN.
     ///
     pub(crate) fn multinomial(&self, rng: &mut impl Rng) -> Result<Self, TensorError> {
-        let (_, shape) = self.shape.split_last().ok_or(TensorError::Shape)?;
+        let (_, rows_shape) = self.shape.split_last().ok_or(TensorError::Shape)?;
         let index = |row| WeightedIndex::<f32>::new(row).ok()?.sample(rng).to_f32();
-        let indices: Option<_> = self.fibers(shape.len()).map(index).collect();
+        let indices: Option<_> = self.fibers(rows_shape.len()).map(index).collect();
 
         Ok(Self {
             data: indices.ok_or(TensorError::Probability)?,
-            shape: shape.into(),
+            shape: rows_shape.into(),
         })
     }
 }
@@ -74,11 +83,12 @@ mod tests {
     }
 
     #[test]
-    fn nothing_to_pick() {
+    fn not_probabilities() {
         let rows = [
             Tensor::from([0.0, 0.0]),
             Tensor::from([0.5, -0.5]),
             Tensor::from([0.5, f32::NAN]),
+            Tensor::from([0.5, f32::INFINITY]),
             Tensor::from([0.0; 0]),
         ];
 
