@@ -29,9 +29,9 @@ impl Tensor {
     }
 
     /// Applies `f` to each element
-    pub(crate) fn map(&self, mut f: impl FnMut(f32) -> f32) -> Self {
+    pub(crate) fn map(&self, f: impl FnMut(f32) -> f32) -> Self {
         Self {
-            data: self.data.iter().map(|x| f(*x)).collect(),
+            data: self.data.iter().copied().map(f).collect(),
             shape: self.shape.clone(),
         }
     }

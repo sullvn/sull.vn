@@ -128,10 +128,10 @@ A delimiter line with no text on it, such as `/**` or `*/`, already looks empty,
 A comment that fits on one line needs no empty comment lines around its text. When it follows code in the same block, leave an empty line above it:
 
 ```rust
-let squared = (result * result)?;
+let mut names = read_names(path)?;
 
-// `1` goes on the right, as only the right operand broadcasts
-let slope = (&-&squared + &math::Tensor::from(1.0))?;
+// Binary search needs them in order
+names.sort();
 ```
 
 Put an empty line between the items of a bulleted or numbered list in a comment:

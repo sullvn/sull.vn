@@ -70,8 +70,8 @@ impl Dataset {
         }
 
         Ok(Self {
-            x: Tensor::from(&*x),
-            y: Tensor::from(&*y),
+            x: Tensor::from(x.as_slice()),
+            y: Tensor::from(y.as_slice()),
         })
     }
 

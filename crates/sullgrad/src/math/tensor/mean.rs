@@ -41,7 +41,7 @@ mod tests {
     fn no_elements() {
         let mean = Tensor::from([0.0; 0]).mean();
 
-        assert_eq!(*mean.shape, [], "the mean is still a single number");
+        assert_eq!(mean.shape(), [], "the mean is still a single number");
         assert!(
             mean.data.iter().all(|x| x.is_nan()),
             "the mean of no elements is NaN"

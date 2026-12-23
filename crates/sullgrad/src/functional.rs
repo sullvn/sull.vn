@@ -29,7 +29,7 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
         return Err(TensorError::Shape);
     };
 
-    if *target.shape() != [samples_n] {
+    if target.shape() != [samples_n] {
         return Err(TensorError::Shape);
     }
 

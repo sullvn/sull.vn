@@ -61,11 +61,11 @@ impl Tensor {
         //     data   10 11 | 20 21 | 30 31
         //     index    0       1       2
         //
-        let subtensor = |&x: &f32| self.data.chunks_exact(chunk_n).nth(whole(x)?);
-        let subtensors: Option<Vec<_>> = indices.data.iter().map(subtensor).collect();
+        let subtensor = |x: f32| self.data.chunks_exact(chunk_n).nth(whole(x)?);
+        let subtensors: Option<Vec<_>> = indices.data.iter().copied().map(subtensor).collect();
 
         let data = subtensors.ok_or(TensorError::Index)?.concat().into();
-        let shape = [&*indices.shape, subtensor_shape].concat().into();
+        let shape = [indices.shape(), subtensor_shape].concat().into();
 
         Ok(Self { data, shape })
     }
