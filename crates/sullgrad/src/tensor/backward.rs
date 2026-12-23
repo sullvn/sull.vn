@@ -9,6 +9,13 @@ impl Tensor {
     /// Computes the gradient of this tensor with respect
     /// to every tensor it was computed from.
     ///
+    /// # Warnings
+    ///
+    /// Only call this once on a tensor. A second call
+    /// counts some gradients again, which makes them
+    /// wrong. To run it again, compute the tensor again
+    /// first.
+    ///
     /// # Errors
     ///
     /// [`TensorError::Shape`] if the tensor isn't a
