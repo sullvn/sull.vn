@@ -12,6 +12,7 @@ mod matmul;
 mod max;
 mod mean;
 mod mul;
+mod multinomial;
 mod neg;
 mod op;
 mod randn;
