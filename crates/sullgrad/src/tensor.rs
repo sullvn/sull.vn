@@ -1,5 +1,4 @@
 mod add;
-mod add_assign;
 mod backward;
 mod base;
 mod exp;
@@ -19,6 +18,7 @@ mod randn;
 mod sub;
 mod sum;
 mod tanh;
+mod try_add_assign;
 mod walk;
 
 pub use base::Tensor;

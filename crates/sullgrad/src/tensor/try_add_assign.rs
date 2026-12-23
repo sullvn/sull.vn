@@ -11,13 +11,17 @@ impl Tensor {
     /// old values, so a result computed from them can
     /// still run its backward pass.
     ///
+    /// The standard [`AddAssign`](std::ops::AddAssign)
+    /// (`+=`) can't be implemented, as we need to return
+    /// an error if the shapes don't fit.
+    ///
     /// # Errors
     ///
     /// [`TensorError::Shape`] if the shape of `other`
     /// doesn't fit this tensor's. This tensor is left
     /// unchanged.
     ///
-    pub fn add_assign(&mut self, other: &Self) -> Result<(), TensorError> {
+    pub fn try_add_assign(&mut self, other: &Self) -> Result<(), TensorError> {
         let sum = (self.data() + other.data())?;
         *self = Self::from(sum);
 
@@ -34,7 +38,7 @@ mod tests {
         let mut x = Tensor::from([3.0, -1.0]);
         let loss = (&x * &x).unwrap().mean();
         loss.backward().unwrap();
-        x.add_assign(&(-0.5 * x.grad())).unwrap();
+        x.try_add_assign(&(-0.5 * x.grad())).unwrap();
 
         assert_eq!(
             x,
@@ -54,7 +58,7 @@ mod tests {
         let before = x.clone();
         let loss = (&x * &x).unwrap().mean();
 
-        x.add_assign(&Tensor::from(100.0)).unwrap();
+        x.try_add_assign(&Tensor::from(100.0)).unwrap();
         loss.backward().unwrap();
 
         assert_eq!(
@@ -69,9 +73,9 @@ mod tests {
         let mut x = Tensor::from([1.0, 2.0]);
 
         assert_eq!(
-            x.add_assign(&Tensor::from([1.0, 2.0, 3.0])),
+            x.try_add_assign(&Tensor::from([1.0, 2.0, 3.0])),
             Err(TensorError::Shape),
-            "add_assign rejects a shape that doesn't fit"
+            "try_add_assign rejects a shape that doesn't fit"
         );
         assert_eq!(x, Tensor::from([1.0, 2.0]), "the tensor is unchanged");
     }

@@ -79,7 +79,7 @@ impl Model {
                 DECAYED_LEARNING_RATE
             };
             for p in self.mlp.parameters() {
-                p.add_assign(&(-lr * p.grad()))?;
+                p.try_add_assign(&(-lr * p.grad()))?;
             }
 
             self.steps_n += 1;
