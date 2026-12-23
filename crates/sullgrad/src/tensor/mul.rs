@@ -80,13 +80,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([10.0, 20.0]),
+            left.grad(),
+            Tensor::from([10.0, 20.0]),
             "raising a left element raises the product by the right one"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([1.0, 2.0]),
+            right.grad(),
+            Tensor::from([1.0, 2.0]),
             "raising a right element raises the product by the left one"
         );
     }
@@ -98,8 +98,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from(6.0),
+            x.grad(),
+            Tensor::from(6.0),
             "a tensor used twice adds up both gradients"
         );
     }

@@ -69,8 +69,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([2.0, 0.25]),
+            x.grad(),
+            Tensor::from([2.0, 0.25]),
             "the smaller the operand, the faster its logarithm changes"
         );
     }

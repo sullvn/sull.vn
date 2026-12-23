@@ -80,13 +80,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([7.0, 8.0]),
+            left.grad(),
+            Tensor::from([7.0, 8.0]),
             "raising a left element raises the sum by as much"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([7.0, 8.0]),
+            right.grad(),
+            Tensor::from([7.0, 8.0]),
             "raising a right element raises the sum by as much"
         );
     }
@@ -100,13 +100,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *row.grad(),
-            math::Tensor::from([2.0; 3]),
+            row.grad(),
+            Tensor::from([2.0; 3]),
             "each element of the row is used by 2 rows"
         );
         assert_eq!(
-            *column.grad(),
-            math::Tensor::from([[3.0]; 2]),
+            column.grad(),
+            Tensor::from([[3.0]; 2]),
             "each element of the column is used by 3 columns"
         );
     }

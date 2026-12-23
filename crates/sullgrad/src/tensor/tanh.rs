@@ -80,8 +80,8 @@ mod tests {
         let squared = h * h;
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([7.0, 8.0 * (1.0 - squared)]),
+            x.grad(),
+            Tensor::from([7.0, 8.0 * (1.0 - squared)]),
             "the further the operand is from 0, the slower its hyperbolic tangent changes"
         );
     }

@@ -34,7 +34,6 @@ impl Tensor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math;
 
     #[test]
     fn backward() {
@@ -44,18 +43,14 @@ mod tests {
         b.backward().unwrap();
 
         assert_eq!(
-            *b.grad(),
-            math::Tensor::from(1.0),
+            b.grad(),
+            Tensor::from(1.0),
             "a tensor's gradient with respect to itself is one"
         );
+        assert_eq!(a.grad(), Tensor::from(-1.0), "backward reaches the operand");
         assert_eq!(
-            *a.grad(),
-            math::Tensor::from(-1.0),
-            "backward reaches the operand"
-        );
-        assert_eq!(
-            *x.grad(),
-            math::Tensor::from(1.0),
+            x.grad(),
+            Tensor::from(1.0),
             "backward chains gradients through steps"
         );
     }

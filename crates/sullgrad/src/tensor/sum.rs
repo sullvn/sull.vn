@@ -104,8 +104,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[0.5; 3]; 2]),
+            x.grad(),
+            Tensor::from([[0.5; 3]; 2]),
             "each element moves the mean of 2 sums by half as much"
         );
     }
@@ -118,8 +118,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[7.0; 3], [8.0; 3]]),
+            x.grad(),
+            Tensor::from([[7.0; 3], [8.0; 3]]),
             "each element gets the gradient of its own row's sum"
         );
     }
@@ -131,8 +131,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[0.5; 3]; 2]),
+            x.grad(),
+            Tensor::from([[0.5; 3]; 2]),
             "keeping the axis doesn't change the gradient"
         );
     }

@@ -147,8 +147,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[2.0, 2.0], [0.0, 0.0], [4.0, 4.0]]),
+            x.grad(),
+            Tensor::from([[2.0, 2.0], [0.0, 0.0], [4.0, 4.0]]),
             "each row gets the sum of its copies' gradients"
         );
     }
@@ -163,8 +163,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[2.0, 2.0], [3.0, 3.0], [5.0, 5.0]]),
+            x.grad(),
+            Tensor::from([[2.0, 2.0], [3.0, 3.0], [5.0, 5.0]]),
             "copies add up across every axis of the indices"
         );
     }

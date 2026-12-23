@@ -168,13 +168,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([[17.0, 23.0], [39.0, 53.0]]),
+            left.grad(),
+            Tensor::from([[17.0, 23.0], [39.0, 53.0]]),
             "the left's gradient is the weights @ right.t()"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([[10.0, 14.0], [14.0, 20.0]]),
+            right.grad(),
+            Tensor::from([[10.0, 14.0], [14.0, 20.0]]),
             "the right's gradient is left.t() @ the weights"
         );
     }
@@ -189,13 +189,13 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *left.grad(),
-            math::Tensor::from([[[5.0, 6.0]], [[10.0, 12.0]]]),
+            left.grad(),
+            Tensor::from([[[5.0, 6.0]], [[10.0, 12.0]]]),
             "each matrix in the batch gets its own gradient"
         );
         assert_eq!(
-            *right.grad(),
-            math::Tensor::from([7.0, 10.0]),
+            right.grad(),
+            Tensor::from([7.0, 10.0]),
             "a vector on the right gets a gradient from every matrix in the batch"
         );
     }

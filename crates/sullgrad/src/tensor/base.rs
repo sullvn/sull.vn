@@ -1,7 +1,9 @@
-use std::cell::{Ref, RefCell};
+use std::cell::RefCell;
+use std::ops::Add;
 use std::rc::Rc;
 
 use super::Op;
+use super::lit::LitOp;
 use crate::error::TensorError;
 use crate::math;
 
@@ -33,7 +35,7 @@ struct TensorImpl {
     /// A backward pass only reads them, so shared
     /// borrows are enough.
     ///
-    data: math::Tensor,
+    data: Rc<math::Tensor>,
 
     ///
     /// The tensor's gradient.
@@ -42,7 +44,7 @@ struct TensorImpl {
     /// to the tensor exist. An `Rc` can't lend it
     /// mutably then, so the `RefCell` does.
     ///
-    grad: RefCell<math::Tensor>,
+    grad: RefCell<Rc<math::Tensor>>,
 
     op: Op,
 }
@@ -61,12 +63,13 @@ impl Tensor {
     /// Zeros until a backward pass reaches this tensor,
     /// where `PyTorch` gives `None`.
     ///
-    /// Drop the borrow before the next backward pass,
-    /// which panics if it can't write the gradient.
+    /// Later backward passes don't show up in it.
     ///
-    pub(crate) fn grad(&self) -> Ref<'_, math::Tensor> {
+    #[must_use]
+    pub fn grad(&self) -> Self {
         let Self(tensor) = self;
-        tensor.grad.borrow()
+        let grad = Rc::clone(&tensor.grad.borrow());
+        Self::new(grad, Op::Lit(LitOp))
     }
 
     pub(crate) fn data(&self) -> &math::Tensor {
@@ -83,7 +86,7 @@ impl Tensor {
     pub(super) fn propagate_grad(&self) -> Result<(), TensorError> {
         let Self(tensor) = self;
         let (left, right) = self.operands();
-        let (left_grad, right_grad) = tensor.op.gradient(&self.grad(), self.data())?;
+        let (left_grad, right_grad) = tensor.op.gradient(&tensor.grad.borrow(), self.data())?;
 
         if let (Some(left), Some(left_grad)) = (left, left_grad) {
             left.add_grad(left_grad)?;
@@ -102,7 +105,7 @@ impl Tensor {
     ///
     pub(super) fn seed_grad(&self) {
         let Self(tensor) = self;
-        tensor.grad.replace(math::Tensor::from(1.0));
+        tensor.grad.replace(Rc::new(math::Tensor::from(1.0)));
     }
 
     pub(super) fn id(&self) -> usize {
@@ -110,8 +113,9 @@ impl Tensor {
         Rc::as_ptr(tensor).addr()
     }
 
-    pub(super) fn new(data: math::Tensor, op: Op) -> Self {
-        let grad = RefCell::new(data.zeros_like());
+    pub(super) fn new(data: impl Into<Rc<math::Tensor>>, op: Op) -> Self {
+        let data = data.into();
+        let grad = RefCell::new(Rc::new(data.zeros_like()));
         Self(Rc::new(TensorImpl { data, grad, op }))
     }
 
@@ -136,8 +140,8 @@ impl Tensor {
         //     b.grad()  2 2 2    [3]
         //
         let grad = grad.sum_to_size(self.data().shape());
-        let sum = (&*self.grad() + &grad)?;
-        tensor.grad.replace(sum);
+        let sum = tensor.grad.borrow().add(&grad)?;
+        tensor.grad.replace(Rc::new(sum));
 
         Ok(())
     }

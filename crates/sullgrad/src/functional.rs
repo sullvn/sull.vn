@@ -120,7 +120,6 @@ pub fn cross_entropy(input: &Tensor, target: &Tensor) -> Result<Tensor, TensorEr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math;
 
     #[test]
     fn known_probabilities() {
@@ -179,8 +178,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *input.grad(),
-            math::Tensor::from([[0.125, -0.375, 0.125, 0.125], [0.125, 0.125, 0.125, -0.375]]),
+            input.grad(),
+            Tensor::from([[0.125, -0.375, 0.125, 0.125], [0.125, 0.125, 0.125, -0.375]]),
             "each gradient is a probability, less 1 at the correct class, over 2 samples"
         );
     }

@@ -76,8 +76,8 @@ mod tests {
         loss.backward().unwrap();
 
         assert_eq!(
-            *x.grad(),
-            math::Tensor::from([[-0.25; 2]; 2]),
+            x.grad(),
+            Tensor::from([[-0.25; 2]; 2]),
             "each of the 4 elements moves the mean by a quarter as much"
         );
     }
