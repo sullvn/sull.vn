@@ -62,6 +62,17 @@ impl Mlp {
 
         Ok(logits)
     }
+
+    /// Every tensor that training changes, as `model.parameters()` gives in `PyTorch`
+    pub(crate) const fn parameters(&mut self) -> [&mut Tensor; 5] {
+        [
+            &mut self.c,
+            &mut self.w1,
+            &mut self.b1,
+            &mut self.w2,
+            &mut self.b2,
+        ]
+    }
 }
 
 #[cfg(test)]

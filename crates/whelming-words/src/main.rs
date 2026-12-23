@@ -20,7 +20,7 @@ use crate::mlp::Mlp;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut rng = SmallRng::seed_from_u64(2_147_483_647);
-    let model = Mlp::new(&mut rng);
+    let mut model = Mlp::new(&mut rng);
 
     //
     // The word "emma", as 5 samples. Characters are
@@ -39,9 +39,19 @@ fn main() -> Result<(), Box<dyn Error>> {
     ]);
     let yb = Tensor::from([5.0, 13.0, 13.0, 1.0, 0.0]);
 
-    let logits = model.forward(&xb)?;
-    let loss = cross_entropy(&logits, &yb)?.item()?;
-    writeln!(stdout(), "loss: {loss}")?;
+    let lr = 0.1;
+
+    for _ in 0..10 {
+        let logits = model.forward(&xb)?;
+        let loss = cross_entropy(&logits, &yb)?;
+        loss.backward()?;
+
+        for p in model.parameters() {
+            p.add_assign(&(-lr * p.grad()))?;
+        }
+
+        writeln!(stdout(), "loss: {}", loss.item()?)?;
+    }
 
     Ok(())
 }
