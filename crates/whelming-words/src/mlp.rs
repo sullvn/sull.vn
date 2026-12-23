@@ -5,20 +5,11 @@ use sullgrad::{Tensor, TensorError};
 /// A multilayer perceptron that reads 3 characters
 /// and scores each character as the next one.
 ///
-/// Each sample is 3 characters and the one that
-/// follows, with `.` marking both ends of a word.
-/// The word "emma" makes 5 samples:
-///
-/// ```text
-/// reads     ...  ..e  .em  emm  mma
-/// follows   e    m    m    a    .
-/// ```
-///
-/// There are 27 characters, the 26 letters and `.`.
-/// `c` holds 10 numbers for each, so 3 characters
-/// make 30 inputs to a hidden layer of 200 neurons,
-/// `w1` and `b1`. An output layer, `w2` and `b2`,
-/// gives the 27 scores.
+/// `c` holds 10 numbers for each character in the
+/// vocabulary, so 3 characters make 30 inputs to a
+/// hidden layer of 200 neurons, `w1` and `b1`. An
+/// output layer, `w2` and `b2`, gives a score for each
+/// character.
 ///
 #[derive(Debug)]
 pub(crate) struct Mlp {
@@ -30,14 +21,14 @@ pub(crate) struct Mlp {
 }
 
 impl Mlp {
-    /// Creates a network with every parameter drawn from `rng`
-    pub(crate) fn new(rng: &mut impl Rng) -> Self {
+    /// Creates a network for `vocabulary_size` characters, with every parameter drawn from `rng`
+    pub(crate) fn new(vocabulary_size: usize, rng: &mut impl Rng) -> Self {
         Self {
-            c: Tensor::randn([27, 10], rng),
+            c: Tensor::randn([vocabulary_size, 10], rng),
             w1: Tensor::randn([30, 200], rng),
             b1: Tensor::randn([200], rng),
-            w2: Tensor::randn([200, 27], rng),
-            b2: Tensor::randn([27], rng),
+            w2: Tensor::randn([200, vocabulary_size], rng),
+            b2: Tensor::randn([vocabulary_size], rng),
         }
     }
 
@@ -47,7 +38,7 @@ impl Mlp {
     ///
     /// Each row of `xb` holds the 3 characters of one
     /// sample. Each row of the result holds that
-    /// sample's 27 scores.
+    /// sample's scores.
     ///
     pub(crate) fn forward(&self, xb: &Tensor) -> Result<Tensor, TensorError> {
         let [batch_n, _] = *xb.shape() else {
@@ -104,7 +95,7 @@ mod tests {
 
     #[test]
     fn not_a_batch() {
-        let mlp = Mlp::new(&mut SmallRng::seed_from_u64(1));
+        let mlp = Mlp::new(27, &mut SmallRng::seed_from_u64(1));
         let batches = [Tensor::from([0.0; 3]), Tensor::from([[0.0; 2]])];
 
         for xb in batches {
@@ -119,7 +110,7 @@ mod tests {
 
     #[test]
     fn not_a_character() {
-        let mlp = Mlp::new(&mut SmallRng::seed_from_u64(1));
+        let mlp = Mlp::new(27, &mut SmallRng::seed_from_u64(1));
 
         assert_eq!(
             mlp.forward(&Tensor::from([[0.0, 0.0, 27.0]])),

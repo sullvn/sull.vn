@@ -6,44 +6,34 @@
 //! makemore.
 //!
 
+mod dataset;
 mod mlp;
+mod vocabulary;
 
 use std::error::Error;
 use std::io::{Write, stdout};
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
-use sullgrad::Tensor;
 use sullgrad::functional::cross_entropy;
 
+use crate::dataset::{Dataset, words};
 use crate::mlp::Mlp;
+use crate::vocabulary::Vocabulary;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut rng = SmallRng::seed_from_u64(2_147_483_647);
-    let mut model = Mlp::new(&mut rng);
 
-    //
-    // The word "emma", as 5 samples. Characters are
-    // numbered from a = 1, and 0 is `.`, which marks
-    // both ends of a word:
-    //
-    //     xb   ...  ..e  .em  emm  mma
-    //     yb   e    m    m    a    .
-    //
-    let xb = Tensor::from([
-        [0.0, 0.0, 0.0],
-        [0.0, 0.0, 5.0],
-        [0.0, 5.0, 13.0],
-        [5.0, 13.0, 13.0],
-        [13.0, 13.0, 1.0],
-    ]);
-    let yb = Tensor::from([5.0, 13.0, 13.0, 1.0, 0.0]);
+    let words = words("emma");
+    let vocabulary = Vocabulary::new(&words);
+    let dataset = Dataset::new(&words, &vocabulary)?;
+    let mut model = Mlp::new(vocabulary.size(), &mut rng);
 
     let lr = 0.1;
 
     for _ in 0..10 {
-        let logits = model.forward(&xb)?;
-        let loss = cross_entropy(&logits, &yb)?;
+        let logits = model.forward(&dataset.xs)?;
+        let loss = cross_entropy(&logits, &dataset.ys)?;
         loss.backward()?;
 
         for p in model.parameters() {
