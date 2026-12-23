@@ -25,6 +25,7 @@ use std::io::{Write, stdout};
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
 
+use crate::config::{DECAY_BURSTS, DECAYED_LEARNING_RATE, LEARNING_RATE};
 use crate::model::Model;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -35,9 +36,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut model = Model::new(&text, &mut rng)?;
 
     for burst in 1..=20 {
-        model.train(10_000, &mut rng)?;
+        let lr = if burst <= DECAY_BURSTS {
+            LEARNING_RATE
+        } else {
+            DECAYED_LEARNING_RATE
+        };
+        model.train(10_000, lr, &mut rng)?;
 
-        let loss = model.test_loss()?.ok_or("too few words to test on")?;
+        let loss = model.test_loss()?;
         let words = (0..5)
             .map(|_| model.generate(&mut rng))
             .collect::<Result<Vec<_>, _>>()?
