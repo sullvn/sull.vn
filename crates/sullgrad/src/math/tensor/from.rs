@@ -36,6 +36,24 @@ impl<const A: usize, const B: usize, const C: usize> From<[[[f32; C]; B]; A]> fo
     }
 }
 
+impl From<&[f32]> for Tensor {
+    fn from(values: &[f32]) -> Self {
+        Self {
+            data: values.into(),
+            shape: [values.len()].into(),
+        }
+    }
+}
+
+impl<const C: usize> From<&[[f32; C]]> for Tensor {
+    fn from(rows: &[[f32; C]]) -> Self {
+        Self {
+            data: rows.as_flattened().into(),
+            shape: [rows.len(), C].into(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -77,6 +95,23 @@ mod tests {
             *x.data,
             [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
             "matrices are stored one after another"
+        );
+    }
+
+    #[test]
+    fn slices() {
+        let values = [1.0, 2.0, 3.0];
+        let rows = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]];
+
+        assert_eq!(
+            Tensor::from(values.as_slice()),
+            Tensor::from(values),
+            "a slice of numbers is a vector"
+        );
+        assert_eq!(
+            Tensor::from(rows.as_slice()),
+            Tensor::from(rows),
+            "a slice of rows is a matrix"
         );
     }
 
