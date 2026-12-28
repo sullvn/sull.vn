@@ -193,9 +193,6 @@
     --ink: oklch(0.95 0.06 88);
     --glow: drop-shadow(0 0 0.15rem currentColor);
 
-    /* Corners of the board and its instructions, tweaked by hand */
-    --corner: 0.5rem;
-
     display: grid;
     inline-size: 100%;
 

@@ -4,3 +4,8 @@ export const bodyPaddingBlockEnd = 'max(2rem, env(safe-area-inset-bottom))'
 export const bodyPaddingInlineStart = 'max(2rem, env(safe-area-inset-left))'
 export const bodyPaddingInlineEnd = 'max(2rem, env(safe-area-inset-right))'
 export const printBodyPaddingBlockStart = '4rem'
+
+/**
+ * Corner radius of panels and controls, tweaked by hand
+ */
+export const corner = '0.5rem'
