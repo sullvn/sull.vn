@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { whenHidden } from '../../utils/visibility.ts'
   import { type BoardSize, boardSize } from './board-size.ts'
   import { radius } from './config.ts'
   import { keyInput, tapInput } from './controls.ts'
@@ -8,7 +9,6 @@
   import { grass } from './grass.ts'
   import Instructions from './Instructions.svelte'
   import Snake from './Snake.svelte'
-  import { blurWhenHidden } from './visibility.ts'
 
   const id = $props.id()
   let board: HTMLButtonElement
@@ -141,7 +141,7 @@
 <button
   type="button"
   bind:this={board}
-  {@attach blurWhenHidden}
+  {@attach whenHidden(() => board.blur())}
   disabled={!game}
   class={{ stopped }}
   aria-label="Smarty Snakes"

@@ -4,13 +4,6 @@
 export const moveInterval = 125
 
 /**
- * Share of the board that must be on screen to keep playing.
- *
- * Below half, too much of the board is hidden to steer safely.
- */
-export const minVisible = 0.5
-
-/**
  * Target cell size in CSS pixels, big enough to see and tap, tweaked by hand
  */
 export const cellSize = 18
