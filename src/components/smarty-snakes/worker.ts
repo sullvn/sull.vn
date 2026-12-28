@@ -1,11 +1,12 @@
 import { Game, type Input } from '#rust/smarty-snakes'
+import { Clock } from '../../utils/clock.ts'
 import { moveInterval } from './config.ts'
 import { toPoints } from './geometry.ts'
 import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 let game: Game | undefined
 let pending: Input | undefined
-let clock: ReturnType<typeof setInterval> | undefined
+const clock = new Clock(tick, moveInterval)
 
 main()
 
@@ -22,11 +23,11 @@ function receive(message: ToWorker): void {
       break
     case 'play':
       if (game && !game.parked) {
-        startClock()
+        clock.start()
       }
       break
     case 'pause':
-      stopClock()
+      clock.stop()
       pending = undefined
       break
     case 'press':
@@ -47,30 +48,15 @@ function receive(message: ToWorker): void {
 function tick(): void {
   if (!game) return
 
-  try {
-    game.tick(pending)
-  } catch (error) {
-    // A bug that every later move would hit again, so stop rather than repeat it
-    stopClock()
-    throw error
-  }
+  game.tick(pending)
   pending = undefined
   sendFrame(game)
 
   if (game.parked) {
-    stopClock()
+    clock.stop()
   } else {
-    startClock()
+    clock.start()
   }
-}
-
-function startClock(): void {
-  clock ??= setInterval(tick, moveInterval)
-}
-
-function stopClock(): void {
-  clearInterval(clock)
-  clock = undefined
 }
 
 function sendFrame(game: Game): void {
