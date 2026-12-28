@@ -33,9 +33,6 @@ pub(crate) const BURST_STEPS: u32 = 10_000;
 ///
 pub(crate) const MAX_CHARS: usize = 30;
 
-/// One word in this many is for testing, as in makemore
-pub(crate) const WORDS_PER_TEST_WORD: usize = 10;
-
 ///
 /// Characters the network reads to score the next one,
 /// as in makemore.

@@ -41,9 +41,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         } else {
             DECAYED_LEARNING_RATE
         };
-        model.train(BURST_STEPS, lr, &mut rng)?;
-
-        let loss = model.test_loss()?;
+        let loss = model.train(BURST_STEPS, lr, &mut rng)?;
         let words = (0..5)
             .map(|_| model.generate(&mut rng))
             .collect::<Result<Vec<_>, _>>()?
