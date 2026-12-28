@@ -1,6 +1,6 @@
 import { Trainer } from '#rust/whelming-words'
 import { Clock } from '../../utils/clock.ts'
-import { frameInterval } from './config.ts'
+import { frameInterval, lineCount } from './config.ts'
 import type { FromWorker, ToWorker } from './messages.ts'
 import { frameSteps } from './pace.ts'
 
@@ -31,13 +31,16 @@ function receive(message: ToWorker): void {
 }
 
 /**
- * Trains a little, then shows what the network makes up now
+ * Trains a little, then shows what the network makes up now.
+ *
+ * Every word comes from the same network, so together they show how much it
+ * has learned.
  */
 function train(trainer: Trainer, steps: number): void {
   const loss = trainer.train(steps)
-  const word = trainer.generate()
+  const words = Array.from({ length: lineCount }, () => trainer.generate())
 
-  send({ type: 'frame', word, loss })
+  send({ type: 'frame', words, loss })
 }
 
 function send(message: FromWorker): void {

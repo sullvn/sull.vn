@@ -47,9 +47,9 @@ export interface Frame {
   type: 'frame'
 
   /**
-   * A word the network just made up, which can be empty
+   * Words the network just made up, any of which can be empty
    */
-  word: string
+  words: string[]
 
   /**
    * Mean loss since the last frame

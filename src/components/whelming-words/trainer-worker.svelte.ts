@@ -1,4 +1,3 @@
-import { lineCount } from './config.ts'
 import type { FromWorker, ToWorker } from './messages.ts'
 
 /**
@@ -21,11 +20,9 @@ export class TrainerWorker {
   losses = $state.raw<number[]>([])
 
   /**
-   * The latest made-up words, one for each line.
-   *
-   * New words replace old ones from top to bottom, then start over.
+   * The made-up words in the latest frame
    */
-  words = $state.raw<string[]>(Array(lineCount).fill(''))
+  words = $state.raw<string[]>([])
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
@@ -42,7 +39,7 @@ export class TrainerWorker {
           }
           break
         case 'frame':
-          this.words = this.words.with(this.losses.length % lineCount, data.word)
+          this.words = data.words
           this.losses = [...this.losses, data.loss]
           break
       }
