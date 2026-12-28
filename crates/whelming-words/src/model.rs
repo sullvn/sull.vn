@@ -159,7 +159,10 @@ mod tests {
         model.train(50, LEARNING_RATE, &mut rng).unwrap();
         let after = model.test_loss().unwrap();
 
-        assert!(before > 5.0, "the untrained loss starts high");
+        assert!(
+            (before - 5.0_f32.ln()).abs() < 0.1,
+            "an untrained model finds all 5 indices about as likely"
+        );
         assert!(after < 1.0, "training lowers the loss on the test words");
     }
 

@@ -62,3 +62,28 @@ pub(crate) const EMBEDDING_DIMENSIONS: usize = 10;
 /// train.
 ///
 pub(crate) const HIDDEN_NEURONS: usize = 200;
+
+///
+/// Shrinks the hidden layer's random starting weights,
+/// as in part 3 of makemore.
+///
+/// Large weights push `tanh` to its flat ends, where
+/// there's little gradient to learn from. This is near
+/// the usual scale for `tanh`: 5/3 over the square root
+/// of how many inputs a neuron has.
+///
+pub(crate) const HIDDEN_WEIGHT_SCALE: f32 = 0.3;
+
+/// Shrinks the hidden layer's random starting biases, as in part 3 of makemore
+pub(crate) const HIDDEN_BIAS_SCALE: f32 = 0.01;
+
+///
+/// Shrinks the output layer's random starting weights,
+/// as in part 3 of makemore.
+///
+/// An untrained network then scores every character
+/// about the same. With large weights it would start out
+/// sure of random guesses, and spend its first steps
+/// unlearning them.
+///
+pub(crate) const OUTPUT_WEIGHT_SCALE: f32 = 0.01;

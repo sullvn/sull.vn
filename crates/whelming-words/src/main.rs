@@ -3,7 +3,7 @@
 //! ones, one character at a time.
 //!
 //! A port of the network from part 2 of Karpathy's
-//! makemore.
+//! makemore, with the calmer starting weights of part 3.
 //!
 //! Takes the path of a text file with one word per
 //! line, and prints the loss and some made-up words as it

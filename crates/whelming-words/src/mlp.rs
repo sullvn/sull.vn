@@ -1,7 +1,10 @@
 use rand::Rng;
 use sullgrad::{Tensor, TensorError};
 
-use crate::config::{CONTEXT_CHARS, EMBEDDING_DIMENSIONS, HIDDEN_NEURONS};
+use crate::config::{
+    CONTEXT_CHARS, EMBEDDING_DIMENSIONS, HIDDEN_BIAS_SCALE, HIDDEN_NEURONS, HIDDEN_WEIGHT_SCALE,
+    OUTPUT_WEIGHT_SCALE,
+};
 
 ///
 /// A multilayer perceptron that reads the last few
@@ -26,14 +29,14 @@ pub(crate) struct Mlp {
 }
 
 impl Mlp {
-    /// Creates a network for `vocabulary_size` characters, with every parameter drawn from `rng`
+    /// Creates a network for `vocabulary_size` characters, with its random parameters drawn from `rng`
     pub(crate) fn new(vocabulary_size: usize, rng: &mut impl Rng) -> Self {
         Self {
             c: Tensor::randn([vocabulary_size, EMBEDDING_DIMENSIONS], rng),
-            w1: Tensor::randn([INPUTS_N, HIDDEN_NEURONS], rng),
-            b1: Tensor::randn([HIDDEN_NEURONS], rng),
-            w2: Tensor::randn([HIDDEN_NEURONS, vocabulary_size], rng),
-            b2: Tensor::randn([vocabulary_size], rng),
+            w1: HIDDEN_WEIGHT_SCALE * Tensor::randn([INPUTS_N, HIDDEN_NEURONS], rng),
+            b1: HIDDEN_BIAS_SCALE * Tensor::randn([HIDDEN_NEURONS], rng),
+            w2: OUTPUT_WEIGHT_SCALE * Tensor::randn([HIDDEN_NEURONS, vocabulary_size], rng),
+            b2: Tensor::from_fn([vocabulary_size], |_| 0.0),
         }
     }
 
