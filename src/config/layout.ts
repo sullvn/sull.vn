@@ -9,3 +9,8 @@ export const printBodyPaddingBlockStart = '4rem'
  * Corner radius of panels and controls, tweaked by hand
  */
 export const corner = '0.5rem'
+
+/**
+ * Space inside and around controls that sit on a panel, tweaked by hand
+ */
+export const controlPadding = '0.5rem'

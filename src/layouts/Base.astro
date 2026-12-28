@@ -9,6 +9,7 @@ import {
   bodyPaddingInlineEnd,
   printBodyPaddingBlockStart,
   corner,
+  controlPadding,
 } from "../config/layout";
 import BackArrow from "../components/BackArrow.astro";
 import Tombstone from "../components/Tombstone.astro";
@@ -187,6 +188,7 @@ const { title, description, ...attrs } = Astro.props;
     --bodyPaddingInlineEnd: ${bodyPaddingInlineEnd};
     --printBodyPaddingBlockStart: ${printBodyPaddingBlockStart};
     --corner: ${corner};
+    --controlPadding: ${controlPadding};
   }
 `}></style>
 
