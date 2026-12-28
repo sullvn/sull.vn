@@ -1,28 +1,8 @@
 /// Samples in each training step's batch, as in makemore
 pub(crate) const BATCH_SAMPLES: usize = 32;
 
-/// How far each training step moves the parameters at first, as in makemore
+/// How far each training step moves the parameters, as in makemore
 pub(crate) const LEARNING_RATE: f32 = 0.1;
-
-///
-/// How far each training step moves the parameters
-/// after [`DECAY_BURSTS`], as in makemore.
-///
-/// Small steps settle into a lower loss, where large
-/// ones keep jumping over it.
-///
-pub(crate) const DECAYED_LEARNING_RATE: f32 = 0.01;
-
-///
-/// Training bursts before the learning rate drops.
-///
-/// Together they take as many steps as makemore does
-/// before its drop.
-///
-pub(crate) const DECAY_BURSTS: u32 = 10;
-
-/// Training steps between each look at the loss and some made-up words
-pub(crate) const BURST_STEPS: u32 = 10_000;
 
 ///
 /// Longest word the model makes up.
