@@ -76,3 +76,23 @@ codegen-units = 1
 strip = true
 
 # No `panic = "abort"`: wasm32-unknown-unknown already aborts on panic
+
+#
+# Training speed
+#
+# Whelming Words takes thousands of training steps a
+# second in the browser, so speed matters more than size.
+# In `dev` too, as training is too slow to use without it.
+#
+
+[profile.wasm-release.package.sullgrad]
+opt-level = 3
+
+[profile.wasm-release.package.whelming-words]
+opt-level = 3
+
+[profile.dev.package.sullgrad]
+opt-level = 3
+
+[profile.dev.package.whelming-words]
+opt-level = 3

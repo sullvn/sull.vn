@@ -178,7 +178,8 @@ async function generateBindings({ name, libName }: Crate, profile: Profile): Pro
  *
  * - `dev` keeps rebuilds fast in `astro dev`.
  *
- * - `wasm-release` optimizes for size everywhere else.
+ * - `wasm-release` optimizes for size everywhere else, except in the crates that
+ *   `Cargo.toml` optimizes for speed.
  */
 type Profile = 'dev' | 'wasm-release'
 
