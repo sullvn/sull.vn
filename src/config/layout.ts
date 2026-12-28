@@ -11,6 +11,11 @@ export const printBodyPaddingBlockStart = '4rem'
 export const corner = '0.5rem'
 
 /**
+ * Space between a panel's edges and its content, tweaked by hand
+ */
+export const panelPadding = '1rem'
+
+/**
  * Space inside and around controls that sit on a panel, tweaked by hand
  */
 export const controlPadding = '0.5rem'
