@@ -3,7 +3,7 @@
 
   const { losses }: { losses: number[] } = $props()
   const line = $derived(sparkline(losses))
-  const latest = $derived(losses.at(-1)?.toFixed(1))
+  const latest = $derived(losses.at(-1)?.toFixed(2))
 </script>
 
 <div>
