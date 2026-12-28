@@ -211,12 +211,12 @@ interface Package {
 const targetDir = fileURLToPath(new URL('../../target/', import.meta.url))
 
 /**
- * wasm-opt flags for Rust's default WASM features.
+ * wasm-opt flags for the WASM features Rust's output uses.
  *
- * wasm-opt can't detect which features Rust's output uses, and rejects any it
- * hasn't been told about.
+ * wasm-opt can't detect them, and rejects any it hasn't been told about.
  *
- * Rust lists its defaults with:
+ * They're Rust's defaults, plus SIMD from `.cargo/config.toml`. Rust lists its
+ * defaults with:
  *
  *     rustc --print cfg --target wasm32-unknown-unknown
  */
@@ -227,6 +227,7 @@ const wasmOptFeatures = [
   'nontrapping-float-to-int',
   'reference-types',
   'sign-ext',
+  'simd',
 ].map((feature) => `--enable-${feature}`)
 
 /**
