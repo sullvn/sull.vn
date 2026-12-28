@@ -1,7 +1,8 @@
 import { Trainer } from '#rust/whelming-words'
 import { Clock } from '../../utils/clock.ts'
-import { stepsPerWord, wordInterval } from './config.ts'
+import { frameInterval } from './config.ts'
 import type { FromWorker, ToWorker } from './messages.ts'
+import { frameSteps } from './pace.ts'
 
 let clock: Clock | undefined
 
@@ -16,7 +17,8 @@ function receive(message: ToWorker): void {
   switch (message.type) {
     case 'create': {
       const trainer = new Trainer(message.text)
-      clock = new Clock(() => train(trainer), wordInterval)
+      let frame = 0
+      clock = new Clock(() => train(trainer, frameSteps(frame++)), frameInterval)
       break
     }
     case 'play':
@@ -31,8 +33,8 @@ function receive(message: ToWorker): void {
 /**
  * Trains a little, then shows what the network makes up now
  */
-function train(trainer: Trainer): void {
-  const loss = trainer.train(stepsPerWord)
+function train(trainer: Trainer, steps: number): void {
+  const loss = trainer.train(steps)
   const word = trainer.generate()
 
   send({ type: 'frame', word, loss })
