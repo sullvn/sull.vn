@@ -1,10 +1,11 @@
 import type { FromWorker, ToWorker } from './messages.ts'
 
 /**
- * A network training in its worker, as the page sees it.
+ * Trains a network in a worker, and keeps its latest results for the page to
+ * show.
  *
- * Each one learns from a single text. New text takes a new worker, so late
- * frames from an old network can't mix with the new one's.
+ * It only ever learns from one text. To train on another, terminate it and make
+ * a new one, so leftover messages can't mix old results with new.
  */
 export class ModelWorker {
   public readonly trainingText: string
