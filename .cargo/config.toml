@@ -1,8 +1,2 @@
-#
-# Use SIMD in WASM, which runs the math on several numbers
-# at once.
-#
-# Only for WASM, as other targets don't know this feature.
-#
 [target.wasm32-unknown-unknown]
 rustflags = ["-C", "target-feature=+simd128"]
