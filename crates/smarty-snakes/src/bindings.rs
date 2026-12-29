@@ -24,7 +24,8 @@ impl Game {
     ///
     /// # Errors
     ///
-    /// If the board is too small for snakes to spawn.
+    /// [`JsError`] if the board is too small for snakes to
+    /// spawn.
     ///
     #[wasm_bindgen(constructor)]
     pub fn new(width: u16, height: u16) -> Result<Self, JsError> {
@@ -43,8 +44,8 @@ impl Game {
     ///
     /// # Errors
     ///
-    /// If the brain's shape doesn't fit what snakes sense,
-    /// which is a bug.
+    /// [`JsError`] if the brain's shape doesn't fit what
+    /// snakes sense, which is a bug.
     ///
     pub fn tick(&mut self, input: Option<Input>) -> Result<(), JsError> {
         let Self(game) = self;
