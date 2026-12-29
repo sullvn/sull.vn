@@ -22,7 +22,7 @@ function receive(message: ToWorker): void {
       sendFrame(game)
       break
     case 'play':
-      if (game && !game.parked) {
+      if (game && !game.isParked) {
         clock.start()
       }
       break
@@ -34,7 +34,7 @@ function receive(message: ToWorker): void {
       pending = message.input
 
       // A parked game has no clock running, so the press plays its move now
-      if (game?.parked) {
+      if (game?.isParked) {
         tick()
       }
       break
@@ -52,7 +52,7 @@ function tick(): void {
   pending = undefined
   sendFrame(game)
 
-  if (game.parked) {
+  if (game.isParked) {
     clock.stop()
   } else {
     clock.start()
@@ -61,13 +61,13 @@ function tick(): void {
 
 function sendFrame(game: Game): void {
   const bodies = game.bodies().map((body): SnakeBody => {
-    const { cells, heading, player } = body
+    const { cells, heading, isPlayer } = body
     body.free()
 
-    return { cells: toPoints(cells), heading, player }
+    return { cells: toPoints(cells), heading, isPlayer }
   })
 
-  send({ type: 'frame', bodies, food: toPoints(game.food()), parked: game.parked })
+  send({ type: 'frame', bodies, food: toPoints(game.food()), isParked: game.isParked })
 }
 
 function send(message: FromWorker): void {

@@ -17,7 +17,7 @@ export class GameWorker {
    * Frames can't tell, as a snake that crashes on its first move is parked
    * again before the game draws it moving.
    */
-  public played = $state(false)
+  public isStarted = $state(false)
 
   /**
    * Whether a press went out while the player was parked, and the move it
@@ -26,12 +26,12 @@ export class GameWorker {
    * Counting the game as moving meanwhile keeps the instructions from flashing
    * new wording as the game starts.
    */
-  #waking = $state(false)
+  #isWaking = $state(false)
 
   /**
    * Whether the game moves, or will once a waking press comes back
    */
-  public moving = $derived(this.#waking || this.frame?.parked === false)
+  public isMoving = $derived(this.#isWaking || this.frame?.isParked === false)
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
@@ -43,7 +43,7 @@ export class GameWorker {
           break
         case 'frame':
           this.frame = data
-          this.#waking = false
+          this.#isWaking = false
           break
       }
     })
@@ -63,8 +63,8 @@ export class GameWorker {
   public press(input: Press['input']): void {
     if (!this.frame) return
 
-    this.played = true
-    this.#waking = this.frame.parked
+    this.isStarted = true
+    this.#isWaking = this.frame.isParked
     this.#send({ type: 'press', input })
   }
 

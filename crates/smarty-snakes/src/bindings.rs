@@ -55,12 +55,12 @@ impl Game {
     }
 
     /// Whether the player is parked, so nothing moves until they do
-    #[wasm_bindgen(getter)]
+    #[wasm_bindgen(getter, js_name = isParked)]
     #[must_use]
     #[expect(clippy::missing_const_for_fn, reason = "wasm-bindgen rejects const fn")]
-    pub fn parked(&self) -> bool {
+    pub fn is_parked(&self) -> bool {
         let Self(game) = self;
-        game.parked()
+        game.is_parked()
     }
 
     /// Each living snake
@@ -85,7 +85,7 @@ fn bodies(world: &World) -> Box<[SnakeBody]> {
         .map(|(index, snake)| SnakeBody {
             cells: pairs(world.snake_cells(snake)),
             heading: snake.heading,
-            player: index == PLAYER,
+            is_player: index == PLAYER,
         })
         .collect()
 }
@@ -121,12 +121,12 @@ mod tests {
                 SnakeBody {
                     cells: [1, 1, 1, 0, 0, 0].into(),
                     heading: Direction::South,
-                    player: true,
+                    is_player: true,
                 },
                 SnakeBody {
                     cells: [3, 0].into(),
                     heading: Direction::West,
-                    player: false,
+                    is_player: false,
                 },
             ],
             "bodies lists each snake's cells from head to tail, its heading, and whether it's the player"
