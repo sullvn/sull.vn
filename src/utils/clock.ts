@@ -2,7 +2,7 @@
  * Calls a function at a regular interval, while running
  */
 export class Clock {
-  readonly #tick: () => void
+  readonly #tick: VoidFunction
   readonly #interval: number
   #timer: ReturnType<typeof setInterval> | undefined
 
@@ -10,7 +10,7 @@ export class Clock {
    * A stopped clock, which calls `tick` every `interval` milliseconds once
    * started
    */
-  constructor(tick: () => void, interval: number) {
+  constructor(tick: VoidFunction, interval: number) {
     this.#tick = tick
     this.#interval = interval
   }
