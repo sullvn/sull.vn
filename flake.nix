@@ -29,7 +29,7 @@
 
         ci-shell = pkgs.mkShell {
           packages = [
-            pkgs.nodejs_latest
+            pkgs.nodejs
             pkgs.pnpm
             pkgs.biome
             pkgs.actionlint
