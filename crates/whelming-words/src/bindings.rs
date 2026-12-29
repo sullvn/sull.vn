@@ -21,8 +21,8 @@ pub struct Trainer {
 #[wasm_bindgen]
 impl Trainer {
     ///
-    /// An untrained network for the words in `text`, one
-    /// per line.
+    /// An untrained network for a list of words, one per
+    /// line.
     ///
     /// # Errors
     ///
@@ -38,8 +38,7 @@ impl Trainer {
     }
 
     ///
-    /// Takes `steps_n` more training steps, and gives their
-    /// mean loss.
+    /// Takes some training steps, returning their mean loss.
     ///
     /// # Errors
     ///

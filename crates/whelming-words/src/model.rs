@@ -19,8 +19,8 @@ pub(crate) struct Model {
 
 impl Model {
     ///
-    /// An untrained model for the words in `text`, one
-    /// per line.
+    /// An untrained model for a list of words, one per
+    /// line.
     ///
     /// # Errors
     ///
@@ -41,13 +41,12 @@ impl Model {
     }
 
     ///
-    /// Takes `steps_n` more training steps, each on a
-    /// random batch.
+    /// Takes some training steps, each on a random batch.
     ///
-    /// The learning rate, `lr`, is how far each step moves
-    /// the parameters.
+    /// The learning rate is how far each step moves the
+    /// parameters.
     ///
-    /// Gives the mean loss of the batches, each measured
+    /// Returns the mean loss of the batches, each measured
     /// before its step. No steps give NaN.
     ///
     pub(crate) fn train(
@@ -114,7 +113,7 @@ impl Model {
 }
 
 ///
-/// The words in `text`, one per line.
+/// The words in a text, one per line.
 ///
 /// Leaves out blank lines and the spaces around words,
 /// as people can type the text by hand.
