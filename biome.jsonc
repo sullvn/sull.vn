@@ -17,6 +17,23 @@
   "linter": {
     "rules": {
       "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "node:test": {
+                "importNames": ["mock"],
+                "message": "Pass stubs in as arguments instead."
+              }
+            },
+            "patterns": [
+              {
+                "group": ["../../**"],
+                "message": "Import from the root with `#src/` instead."
+              }
+            ]
+          }
+        },
         "useConsistentMemberAccessibility": {
           "level": "error",
           "options": { "accessibility": "explicit" }
