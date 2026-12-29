@@ -3,10 +3,10 @@
   import { whenHidden } from '#src/utils/visibility.ts'
   import { lineCount } from './config.ts'
   import LossPill from './LossPill.svelte'
-  import { TrainerWorker } from './trainer-worker.svelte.ts'
+  import { ModelWorker } from './model-worker.svelte.ts'
 
   let trainingText = $state('')
-  let trainer = $state.raw<TrainerWorker>()
+  let trainer = $state.raw<ModelWorker>()
 
   onDestroy(() => trainer?.terminate())
 
@@ -28,7 +28,7 @@
       trainer.play()
     } else {
       trainer?.terminate()
-      trainer = new TrainerWorker(trainingText)
+      trainer = new ModelWorker(trainingText)
     }
   }
 </script>

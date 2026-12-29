@@ -6,7 +6,7 @@ import type { FromWorker, ToWorker } from './messages.ts'
  * Each one learns from a single text. New text takes a new worker, so late
  * frames from an old network can't mix with the new one's.
  */
-export class TrainerWorker {
+export class ModelWorker {
   public readonly trainingText: string
 
   /**
