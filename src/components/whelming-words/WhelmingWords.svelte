@@ -6,29 +6,29 @@
   import { ModelWorker } from './model-worker.svelte.ts'
 
   let trainingText = $state('')
-  let trainer = $state.raw<ModelWorker>()
+  let worker = $state.raw<ModelWorker>()
 
-  onDestroy(() => trainer?.terminate())
+  onDestroy(() => worker?.terminate())
 
   function pause(): void {
-    trainer?.pause()
+    worker?.pause()
   }
 
   /**
    * Pauses, continues, or starts over when the words have changed
    */
   function onclick(): void {
-    if (trainer?.isTraining) {
-      trainer.pause()
+    if (worker?.isTraining) {
+      worker.pause()
       return
     }
     if (trainingText.trim() === '') return
 
-    if (trainer?.trainingText === trainingText) {
-      trainer.play()
+    if (worker?.trainingText === trainingText) {
+      worker.play()
     } else {
-      trainer?.terminate()
-      trainer = new ModelWorker(trainingText)
+      worker?.terminate()
+      worker = new ModelWorker(trainingText)
     }
   }
 </script>
@@ -47,13 +47,13 @@
     spellcheck="false"
   ></textarea>
 
-  <div class="generated-words">{trainer?.generatedWords.join('\n')}</div>
+  <div class="generated-words">{worker?.generatedWords.join('\n')}</div>
 
-  <button type="button" {onclick}>{trainer?.isTraining ? 'Pause' : 'Imaginate →'}</button>
+  <button type="button" {onclick}>{worker?.isTraining ? 'Pause' : 'Imaginate →'}</button>
 
-  {#if trainer?.losses.length}
+  {#if worker?.losses.length}
     <div class="loss">
-      <LossPill losses={trainer.losses} />
+      <LossPill losses={worker.losses} />
     </div>
   {/if}
 </div>
