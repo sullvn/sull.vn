@@ -1,5 +1,5 @@
 import { Trainer } from '#rust/whelming-words'
-import { Clock } from '../../utils/clock.ts'
+import { Clock } from '#src/utils/clock.ts'
 import { frameInterval, lineCount } from './config.ts'
 import type { FromWorker, ToWorker } from './messages.ts'
 import { frameSteps } from './pace.ts'

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { whenHidden } from '../../utils/visibility.ts'
+  import { whenHidden } from '#src/utils/visibility.ts'
   import { type BoardSize, boardSize } from './board-size.ts'
   import { radius } from './config.ts'
   import { keyInput, tapInput } from './controls.ts'

@@ -1,5 +1,5 @@
 import type { Attachment } from 'svelte/attachments'
-import { minVisible } from '../config/visibility.ts'
+import { minVisible } from '#src/config/visibility.ts'
 
 /**
  * Calls `callback` whenever too little of an element is on screen to use it, as

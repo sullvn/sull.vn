@@ -1,5 +1,5 @@
 import { Game, type Input } from '#rust/smarty-snakes'
-import { Clock } from '../../utils/clock.ts'
+import { Clock } from '#src/utils/clock.ts'
 import { moveInterval } from './config.ts'
 import { toPoints } from './geometry.ts'
 import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'

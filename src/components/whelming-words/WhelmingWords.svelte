@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { whenHidden } from '../../utils/visibility.ts'
+  import { whenHidden } from '#src/utils/visibility.ts'
   import { lineCount } from './config.ts'
   import LossPill from './LossPill.svelte'
   import { TrainerWorker } from './trainer-worker.svelte.ts'
