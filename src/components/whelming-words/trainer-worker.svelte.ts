@@ -12,7 +12,7 @@ export class TrainerWorker {
   /**
    * Whether the network trains, or will once the worker is ready
    */
-  public training = $state(true)
+  public isTraining = $state(true)
 
   /**
    * The loss in every frame so far
@@ -34,12 +34,12 @@ export class TrainerWorker {
   }
 
   public play(): void {
-    this.training = true
+    this.isTraining = true
     this.#send({ type: 'play' })
   }
 
   public pause(): void {
-    this.training = false
+    this.isTraining = false
     this.#send({ type: 'pause' })
   }
 
@@ -53,7 +53,7 @@ export class TrainerWorker {
         this.#send({ type: 'create', text: this.text })
 
         // It can be paused before the worker is ready to hear of it
-        if (this.training) {
+        if (this.isTraining) {
           this.#send({ type: 'play' })
         }
         break

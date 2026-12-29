@@ -18,7 +18,7 @@
    * Pauses, continues, or starts over when the words have changed
    */
   function onclick(): void {
-    if (trainer?.training) {
+    if (trainer?.isTraining) {
       trainer.pause()
       return
     }
@@ -49,7 +49,7 @@
 
   <div class="words">{trainer?.words.join('\n')}</div>
 
-  <button type="button" {onclick}>{trainer?.training ? 'Pause' : 'Imaginate →'}</button>
+  <button type="button" {onclick}>{trainer?.isTraining ? 'Pause' : 'Imaginate →'}</button>
 
   {#if trainer?.losses.length}
     <div class="loss">
