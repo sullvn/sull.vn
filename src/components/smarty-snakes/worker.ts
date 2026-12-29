@@ -6,7 +6,7 @@ import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 let game: Game | undefined
 let pending: Input | undefined
-const clock = new Clock(tick, moveInterval)
+const clock = new Clock(tick, moveInterval, { setInterval, clearInterval })
 
 main()
 

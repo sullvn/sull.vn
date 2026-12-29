@@ -18,7 +18,8 @@ function receive(message: ToWorker): void {
     case 'create': {
       const trainer = new Trainer(message.text)
       let frame = 0
-      clock = new Clock(() => train(trainer, frameSteps(frame++)), frameInterval)
+      const tick = () => train(trainer, frameSteps(frame++))
+      clock = new Clock(tick, frameInterval, { setInterval, clearInterval })
       break
     }
     case 'play':

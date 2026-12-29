@@ -4,15 +4,17 @@
 export class Clock {
   readonly #tick: VoidFunction
   readonly #interval: number
-  #timer: ReturnType<typeof setInterval> | undefined
+  readonly #env: ClockEnv
+  #timer: number | undefined
 
   /**
    * A stopped clock, which calls `tick` every `interval` milliseconds once
    * started
    */
-  constructor(tick: VoidFunction, interval: number) {
+  constructor(tick: VoidFunction, interval: number, env: ClockEnv) {
     this.#tick = tick
     this.#interval = interval
+    this.#env = env
   }
 
   /**
@@ -21,10 +23,13 @@ export class Clock {
    * Does nothing while it's running, so the next tick stays on time.
    */
   start(): void {
+    // Browsers reject their timer functions when called as `env`'s methods
+    const { setInterval } = this.#env
     this.#timer ??= setInterval(() => this.#run(), this.#interval)
   }
 
   stop(): void {
+    const { clearInterval } = this.#env
     clearInterval(this.#timer)
     this.#timer = undefined
   }
@@ -38,4 +43,12 @@ export class Clock {
       throw error
     }
   }
+}
+
+/**
+ * The timer functions a clock runs on, as browsers provide them
+ */
+export interface ClockEnv {
+  setInterval: (callback: VoidFunction, interval: number) => number
+  clearInterval: (timer: number | undefined) => void
 }
