@@ -28,22 +28,9 @@ export class TrainerWorker {
 
   public constructor(text: string) {
     this.text = text
-    this.#worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
-      switch (data.type) {
-        case 'ready':
-          this.#send({ type: 'create', text })
-
-          // It can be paused before the worker is ready to hear of it
-          if (this.training) {
-            this.#send({ type: 'play' })
-          }
-          break
-        case 'frame':
-          this.words = data.words
-          this.losses = [...this.losses, data.loss]
-          break
-      }
-    })
+    this.#worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) =>
+      this.#receive(data),
+    )
   }
 
   public play(): void {
@@ -58,6 +45,23 @@ export class TrainerWorker {
 
   public terminate(): void {
     this.#worker.terminate()
+  }
+
+  #receive(message: FromWorker): void {
+    switch (message.type) {
+      case 'ready':
+        this.#send({ type: 'create', text: this.text })
+
+        // It can be paused before the worker is ready to hear of it
+        if (this.training) {
+          this.#send({ type: 'play' })
+        }
+        break
+      case 'frame':
+        this.words = message.words
+        this.losses = [...this.losses, message.loss]
+        break
+    }
   }
 
   #send(message: ToWorker): void {
