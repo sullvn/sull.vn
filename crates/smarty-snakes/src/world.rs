@@ -1,3 +1,5 @@
+//! The board and the snakes on it, which know nothing about learning
+
 mod base;
 mod direction;
 mod food;

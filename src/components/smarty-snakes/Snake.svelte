@@ -9,7 +9,7 @@
   const { head, tail, eyeTransform } = $derived(drawSnake(body))
 </script>
 
-<g class={['snake', body.player ? 'player' : 'bot']}>
+<g class={['snake', body.isPlayer ? 'player' : 'bot']}>
   <path class="head" d={head} />
   {#each tail as piece}
     <path d={piece} />

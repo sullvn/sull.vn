@@ -18,7 +18,7 @@ describe('drawSnake', () => {
       { x: 0, y: 0 },
     ],
     heading: 'South',
-    player: true,
+    isPlayer: true,
   })
 
   it('draws the head facing its heading', () => {

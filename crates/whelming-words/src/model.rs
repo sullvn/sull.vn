@@ -1,37 +1,26 @@
+use num_traits::AsPrimitive;
 use rand::Rng;
-use rand::seq::SliceRandom;
 use sullgrad::functional::{cross_entropy, softmax};
 use sullgrad::{Tensor, TensorError};
 
-use crate::config::{BATCH_SAMPLES, CONTEXT_CHARS, MAX_CHARS, WORDS_PER_TEST_WORD};
+use crate::config::{BATCH_SAMPLES, CONTEXT_CHARS, MAX_CHARS};
 use crate::dataset::Dataset;
 use crate::error::DatasetError;
 use crate::mlp::Mlp;
 use crate::vocabulary::{BOUNDARY, Vocabulary};
 
-///
-/// A network that learns from a list of words.
-///
-/// Some of the words are kept for testing, and the
-/// network trains on the rest. So the loss on the test
-/// words says how well it does on new words, rather than
-/// how well it remembers old ones.
-///
-/// A single word can't be split, so it's for both. A
-/// word that's listed twice can also end up in both.
-///
+/// A network that learns from a list of words
 #[derive(Debug)]
 pub(crate) struct Model {
     vocabulary: Vocabulary,
     mlp: Mlp,
-    training: Dataset,
-    test: Dataset,
+    dataset: Dataset,
 }
 
 impl Model {
     ///
-    /// An untrained model for the words in `text`, one
-    /// per line.
+    /// An untrained model for a list of words, one per
+    /// line.
     ///
     /// # Errors
     ///
@@ -41,52 +30,46 @@ impl Model {
     ///   different characters than a [`Vocabulary`] holds.
     ///
     pub(crate) fn new(text: &str, rng: &mut impl Rng) -> Result<Self, DatasetError> {
-        let mut words = words(text);
+        let words = words(text);
         let vocabulary = Vocabulary::new(&words);
-
-        // Lists are often sorted, so without a shuffle the test words would differ in kind
-        words.shuffle(rng);
-        let (test_words, training_words) = match words.len() {
-            1 => (words.as_ref(), words.as_ref()),
-            words_n => words.split_at(words_n.div_ceil(WORDS_PER_TEST_WORD)),
-        };
 
         Ok(Self {
             mlp: Mlp::new(vocabulary.size(), rng),
-            training: Dataset::new(training_words, &vocabulary)?,
-            test: Dataset::new(test_words, &vocabulary)?,
+            dataset: Dataset::new(&words, &vocabulary)?,
             vocabulary,
         })
     }
 
     ///
-    /// Takes `steps_n` more training steps, each on a
-    /// random batch.
+    /// Takes some training steps, each on a random batch.
     ///
-    /// The learning rate, `lr`, is how far each step moves
-    /// the parameters.
+    /// The learning rate is how far each step moves the
+    /// parameters.
+    ///
+    /// Returns the mean loss of the batches, each measured
+    /// before its step. No steps give NaN.
     ///
     pub(crate) fn train(
         &mut self,
         steps_n: u32,
         lr: f32,
         rng: &mut impl Rng,
-    ) -> Result<(), TensorError> {
+    ) -> Result<f32, TensorError> {
+        let mut total = 0.0;
+
         for _ in 0..steps_n {
-            let batch = self.training.batch(BATCH_SAMPLES, rng)?;
-            self.loss(&batch)?.backward()?;
+            let batch = self.dataset.batch(BATCH_SAMPLES, rng)?;
+            let loss = self.loss(&batch)?;
+            loss.backward()?;
+            total += loss.item()?;
 
             for p in self.mlp.parameters() {
                 p.try_add_assign(&(-lr * p.grad()))?;
             }
         }
 
-        Ok(())
-    }
-
-    /// The loss on the test words
-    pub(crate) fn test_loss(&self) -> Result<f32, TensorError> {
-        self.loss(&self.test)?.item()
+        let steps_n: f32 = steps_n.as_();
+        Ok(total / steps_n)
     }
 
     ///
@@ -130,7 +113,7 @@ impl Model {
 }
 
 ///
-/// The words in `text`, one per line.
+/// The words in a text, one per line.
 ///
 /// Leaves out blank lines and the spaces around words,
 /// as people can type the text by hand.
@@ -155,12 +138,15 @@ mod tests {
         let mut rng = SmallRng::seed_from_u64(1);
         let mut model = Model::new(&"emma\nava\n".repeat(10), &mut rng).unwrap();
 
-        let before = model.test_loss().unwrap();
-        model.train(50, LEARNING_RATE, &mut rng).unwrap();
-        let after = model.test_loss().unwrap();
+        let first = model.train(1, LEARNING_RATE, &mut rng).unwrap();
+        model.train(200, LEARNING_RATE, &mut rng).unwrap();
+        let later = model.train(10, LEARNING_RATE, &mut rng).unwrap();
 
-        assert!(before > 5.0, "the untrained loss starts high");
-        assert!(after < 1.0, "training lowers the loss on the test words");
+        assert!(
+            (first - 5.0_f32.ln()).abs() < 0.1,
+            "an untrained model finds all 5 indices about as likely"
+        );
+        assert!(later < 0.5, "training lowers the loss");
     }
 
     #[test]
@@ -194,11 +180,12 @@ mod tests {
         for text in ["emma", "emma\nava"] {
             let mut rng = SmallRng::seed_from_u64(1);
             let mut model = Model::new(text, &mut rng).unwrap();
-            model.train(1, LEARNING_RATE, &mut rng).unwrap();
 
             assert!(
-                model.test_loss().is_ok_and(f32::is_finite),
-                "{text:?} is enough to train and test on"
+                model
+                    .train(1, LEARNING_RATE, &mut rng)
+                    .is_ok_and(f32::is_finite),
+                "{text:?} is enough to train on"
             );
         }
     }

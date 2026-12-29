@@ -76,3 +76,26 @@ codegen-units = 1
 strip = true
 
 # No `panic = "abort"`: wasm32-unknown-unknown already aborts on panic
+
+#
+# Optimize training for speed
+#
+# Whelming Words trains a neural network while you watch,
+# so faster code makes it learn sooner. That is worth a
+# larger download than the size settings above would give.
+#
+# `dev` needs this too. Its default is no optimization,
+# which makes training too slow to try out.
+#
+
+[profile.wasm-release.package.sullgrad]
+opt-level = 3
+
+[profile.wasm-release.package.whelming-words]
+opt-level = 3
+
+[profile.dev.package.sullgrad]
+opt-level = 3
+
+[profile.dev.package.whelming-words]
+opt-level = 3

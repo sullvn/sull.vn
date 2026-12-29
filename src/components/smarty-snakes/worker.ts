@@ -1,11 +1,12 @@
 import { Game, type Input } from '#rust/smarty-snakes'
+import { Clock } from '#src/utils/clock.ts'
 import { moveInterval } from './config.ts'
 import { toPoints } from './geometry.ts'
 import type { FromWorker, SnakeBody, ToWorker } from './messages.ts'
 
 let game: Game | undefined
 let pending: Input | undefined
-let clock: ReturnType<typeof setInterval> | undefined
+const clock = new Clock(tick, moveInterval, { setInterval, clearInterval })
 
 main()
 
@@ -21,19 +22,19 @@ function receive(message: ToWorker): void {
       sendFrame(game)
       break
     case 'play':
-      if (game && !game.parked) {
-        startClock()
+      if (game && !game.isParked) {
+        clock.start()
       }
       break
     case 'pause':
-      stopClock()
+      clock.stop()
       pending = undefined
       break
     case 'press':
       pending = message.input
 
       // A parked game has no clock running, so the press plays its move now
-      if (game?.parked) {
+      if (game?.isParked) {
         tick()
       }
       break
@@ -47,41 +48,26 @@ function receive(message: ToWorker): void {
 function tick(): void {
   if (!game) return
 
-  try {
-    game.tick(pending)
-  } catch (error) {
-    // A bug that every later move would hit again, so stop rather than repeat it
-    stopClock()
-    throw error
-  }
+  game.tick(pending)
   pending = undefined
   sendFrame(game)
 
-  if (game.parked) {
-    stopClock()
+  if (game.isParked) {
+    clock.stop()
   } else {
-    startClock()
+    clock.start()
   }
-}
-
-function startClock(): void {
-  clock ??= setInterval(tick, moveInterval)
-}
-
-function stopClock(): void {
-  clearInterval(clock)
-  clock = undefined
 }
 
 function sendFrame(game: Game): void {
   const bodies = game.bodies().map((body): SnakeBody => {
-    const { cells, heading, player } = body
+    const { cells, heading, isPlayer } = body
     body.free()
 
-    return { cells: toPoints(cells), heading, player }
+    return { cells: toPoints(cells), heading, isPlayer }
   })
 
-  send({ type: 'frame', bodies, food: toPoints(game.food()), parked: game.parked })
+  send({ type: 'frame', bodies, food: toPoints(game.food()), isParked: game.isParked })
 }
 
 function send(message: FromWorker): void {

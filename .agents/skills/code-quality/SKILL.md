@@ -21,13 +21,14 @@ Name things for what they mean to the reader. Use the word someone in the field 
 - Give one concept one name, and one name one concept. Keep it the same across boundaries such as a worker, a binding or an API, and in identifiers, comments and tests alike.
 - Name a part of the program for what it is, not where it runs. Code moves between a page, a worker and a server, but it stays the same game.
 - Name a value for what it holds. Destructure an array element into a named variable rather than reading it by index, as `const [head, ...tail] = cells` reads better than `cells[0]`. An index relative to another, such as `index + 1`, usually wants a named neighbor instead.
-- Give two things in one scope names that differ in plain English. `repeated` and `expanded` read as the same thing, where `repeated` and `tiled` don't.
+- Give two things in one scope names that differ in plain English. `repeated` and `expanded` read as the same thing, where `repeated` and `tiled` don't. When two things are alike, name each for its role, as in `trainingText` and `generatedWords`.
+- Name a boolean as a yes-or-no question, starting with `is` where it fits, such as `isTraining`.
 
 ## Reading Order
 
 Let the reader go from top to bottom. Deal with the exceptional cases first and return early, then let the main path read as a short list of steps.
 
-Give a name to anything that needs a second look: a step with branches, a formula, or a non-trivial inline function.
+Give a name to anything that needs a second look: a step with branches, a formula, or a non-trivial inline function. Put it at module scope or in a method, rather than nesting it in another function.
 
 Name intermediate values rather than nesting calls, so each step reads on its own.
 
@@ -78,6 +79,8 @@ Keep the why evergreen. A comment must make sense to someone reading the code lo
 
 Explain a thing once, where it's defined, and refer to it by name everywhere else. A copied value or detail goes stale when the original changes.
 
+Don't repeat names or lists that live in the code, such as parameters or a crate's modules. Use plain words, and let each part document itself.
+
 A declaration's comment says what the thing is for and what it promises. Notes on how it works go inside the body.
 
 Name and describe a thing for what it is, not for what one caller does with it. `operands` gives "the operation's inputs", not "the tensors that get a gradient".
@@ -88,7 +91,6 @@ Put the reason for a choice where a reader will ask about it:
 
 - On a type, why its data has that shape.
 - On a tuning constant, why it exists and what evidence chose its value. If it was tuned by eye, say so, such as "tweaked by hand".
-- At the top of a crate or package, how its modules fit together.
 - On the line it explains, rather than above a block it only partly describes.
 
 Give the reason the code at hand actually has. A guard on one side of a boundary needs its own reason, not the reason a check on the other side has.
@@ -187,7 +189,7 @@ Avoid long functions, files and component scripts. When they grow unwieldy, brea
 
 ## Purity and Testability
 
-Prefer pure functions over those with side effects. For functions that need side-effectful dependencies, pass them as arguments or via a context parameter (e.g., `env`). This enables easy mocking in tests.
+Prefer pure functions over those with side effects. For functions that need side-effectful dependencies, pass them as arguments or via a context parameter (e.g., `env`). Tests can then pass in simple stubs, with no need for mocks.
 
 Test a unit through what its callers use. Don't assert on private fields, or that a constructor stored what it was given. A test like that breaks when the inside changes and the behavior doesn't.
 

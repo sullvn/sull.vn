@@ -3,7 +3,8 @@
   "type": "module",
   "version": "0.0.2",
   "imports": {
-    "#rust/*": "./target/wasm-bindgen/*/index.js"
+    "#rust/*": "./target/wasm-bindgen/*/index.js",
+    "#src/*": "./src/*"
   },
   "scripts": {
     "astro": "astro",

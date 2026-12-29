@@ -178,7 +178,8 @@ async function generateBindings({ name, libName }: Crate, profile: Profile): Pro
  *
  * - `dev` keeps rebuilds fast in `astro dev`.
  *
- * - `wasm-release` optimizes for size everywhere else.
+ * - `wasm-release` optimizes for size everywhere else, except in the crates that
+ *   `Cargo.toml` optimizes for speed.
  */
 type Profile = 'dev' | 'wasm-release'
 
@@ -211,10 +212,9 @@ interface Package {
 const targetDir = fileURLToPath(new URL('../../target/', import.meta.url))
 
 /**
- * wasm-opt flags for Rust's default WASM features.
+ * wasm-opt flags for the WASM features Rust's output uses.
  *
- * wasm-opt can't detect which features Rust's output uses, and rejects any it
- * hasn't been told about.
+ * wasm-opt can't detect them, and rejects any it hasn't been told about.
  *
  * Rust lists its defaults with:
  *
@@ -227,6 +227,9 @@ const wasmOptFeatures = [
   'nontrapping-float-to-int',
   'reference-types',
   'sign-ext',
+
+  // Not a default, but turned on in `.cargo/config.toml`
+  'simd',
 ].map((feature) => `--enable-${feature}`)
 
 /**

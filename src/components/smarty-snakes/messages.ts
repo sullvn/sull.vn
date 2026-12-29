@@ -63,7 +63,7 @@ export interface Frame {
   /**
    * Whether the player waits to be woken
    */
-  parked: boolean
+  isParked: boolean
 }
 
 /**
@@ -76,5 +76,5 @@ export interface SnakeBody {
   cells: Point[]
 
   heading: Wasm.Direction
-  player: boolean
+  isPlayer: boolean
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { whenHidden } from '#src/utils/visibility.ts'
   import { type BoardSize, boardSize } from './board-size.ts'
   import { radius } from './config.ts'
   import { keyInput, tapInput } from './controls.ts'
@@ -8,7 +9,6 @@
   import { grass } from './grass.ts'
   import Instructions from './Instructions.svelte'
   import Snake from './Snake.svelte'
-  import { blurWhenHidden } from './visibility.ts'
 
   const id = $props.id()
   let board: HTMLButtonElement
@@ -18,20 +18,20 @@
   /**
    * Whether the board has focus, which is when the game plays
    */
-  let focused = $state(false)
+  let isFocused = $state(false)
 
   /**
    * Whether the game is standing still, so the drawing blurs behind the
    * instructions
    */
-  const stopped = $derived(!focused || !game?.moving)
+  const isStopped = $derived(!isFocused || !game?.isMoving)
 
   const frame = $derived(game?.frame)
 
   /**
    * Whether the instructions are on the board, which waits for the first frame
    */
-  const showInstructions = $derived(frame !== undefined && stopped)
+  const isShowingInstructions = $derived(frame !== undefined && isStopped)
 
   const foodCenters = $derived(frame ? frame.food.map(center) : [])
   const grassPath = $derived(size && grass(size.width, size.height))
@@ -45,7 +45,7 @@
   })
 
   function onfocus(): void {
-    focused = true
+    isFocused = true
     game?.play()
   }
 
@@ -56,7 +56,7 @@
    * by itself when the player comes back.
    */
   function onblur(): void {
-    focused = false
+    isFocused = false
     game?.pause()
     board.blur()
   }
@@ -92,7 +92,7 @@
    */
   function onclick(): void {
     board.focus()
-    if (frame?.parked) {
+    if (frame?.isParked) {
       game?.press('Click')
     }
   }
@@ -117,7 +117,7 @@
    * so swipes don't steer.
    */
   function steer(event: PointerEvent): void {
-    if (event.pointerType !== 'touch' || stopped || !isAroundBoard(event.target)) return
+    if (event.pointerType !== 'touch' || isStopped || !isAroundBoard(event.target)) return
 
     game?.press(tapInput(event.clientX, innerWidth))
   }
@@ -130,7 +130,7 @@
    * space around the board has no use for.
    */
   function holdFocus(event: TouchEvent): void {
-    if (!stopped && event.cancelable && isAroundBoard(event.target)) {
+    if (!isStopped && event.cancelable && isAroundBoard(event.target)) {
       event.preventDefault()
     }
   }
@@ -141,11 +141,11 @@
 <button
   type="button"
   bind:this={board}
-  {@attach blurWhenHidden}
+  {@attach whenHidden(() => board.blur())}
   disabled={!game}
-  class={{ stopped }}
+  class={{ stopped: isStopped }}
   aria-label="Smarty Snakes"
-  aria-describedby={showInstructions ? `${id}-instructions` : undefined}
+  aria-describedby={isShowingInstructions ? `${id}-instructions` : undefined}
   {onfocus}
   {onblur}
   {onkeydown}
@@ -165,9 +165,9 @@
       {/each}
     </svg>
 
-    {#if showInstructions}
+    {#if isShowingInstructions}
       <span class="instructions" id="{id}-instructions">
-        <Instructions played={game.played} {focused} />
+        <Instructions isStarted={game.isStarted} {isFocused} />
       </span>
     {/if}
   {/if}
@@ -192,9 +192,6 @@
     --panel: oklch(0.18 0.03 165);
     --ink: oklch(0.95 0.06 88);
     --glow: drop-shadow(0 0 0.15rem currentColor);
-
-    /* Corners of the board and its instructions, tweaked by hand */
-    --corner: 0.5rem;
 
     display: grid;
     inline-size: 100%;

@@ -21,6 +21,6 @@ pub struct SnakeBody {
     pub heading: Direction,
 
     /// Whether it's the player's snake
-    #[wasm_bindgen(readonly)]
-    pub player: bool,
+    #[wasm_bindgen(readonly, js_name = isPlayer)]
+    pub is_player: bool,
 }

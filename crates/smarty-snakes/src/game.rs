@@ -20,7 +20,7 @@ use crate::world::{Direction, Move, PLAYER, Size, Snake, World};
 pub(crate) struct Game<R> {
     world: World,
     brain: Brain,
-    parked: bool,
+    is_parked: bool,
     rng: R,
 }
 
@@ -33,14 +33,14 @@ impl<R: Rng> Game<R> {
         Self {
             world,
             brain,
-            parked: true,
+            is_parked: true,
             rng,
         }
     }
 
     /// Whether the player is parked, so nothing moves
-    pub(crate) const fn parked(&self) -> bool {
-        self.parked
+    pub(crate) const fn is_parked(&self) -> bool {
+        self.is_parked
     }
 
     /// The board, its snakes, and their food
@@ -85,11 +85,11 @@ impl<R: Rng> Game<R> {
     /// A turn that wakes them ends the parking.
     ///
     fn player_turn(&mut self, input: Option<Input>, heading: Direction) -> Option<Turn> {
-        if !self.parked {
+        if !self.is_parked {
             return Some(input.map_or(Turn::Straight, |input| steer(input, heading)));
         }
         let turn = wake(input?, heading);
-        self.parked = false;
+        self.is_parked = false;
 
         Some(turn)
     }
@@ -97,7 +97,7 @@ impl<R: Rng> Game<R> {
     /// Respawns the player, parked until an input wakes them
     fn revive_player(&mut self) {
         self.world.respawn(PLAYER, &mut self.rng);
-        self.parked = true;
+        self.is_parked = true;
     }
 
     /// Every living snake's next move
@@ -142,7 +142,7 @@ mod tests {
     fn starts_parked() {
         let game = Game::new(Size::new(20, 20).unwrap(), seeded(1));
 
-        assert!(game.parked(), "new games start parked");
+        assert!(game.is_parked(), "new games start parked");
     }
 
     #[test]
@@ -155,7 +155,11 @@ mod tests {
         game.tick(None).unwrap();
 
         assert_eq!(
-            (game.parked(), game.world.snakes, game.brain.samples.len()),
+            (
+                game.is_parked(),
+                game.world.snakes,
+                game.brain.samples.len()
+            ),
             (true, before, 0),
             "tick does nothing while parked, without an input that wakes the player"
         );
@@ -179,7 +183,7 @@ mod tests {
         game.tick(Some(Input::Left)).unwrap();
 
         assert_eq!(
-            (game.parked(), head(&game, PLAYER)),
+            (game.is_parked(), head(&game, PLAYER)),
             (false, Some(Point { x: 4, y: 5 })),
             "tick wakes the player with an arrow, and makes that move"
         );
@@ -238,7 +242,7 @@ mod tests {
         game.tick(Some(Input::Up)).unwrap();
 
         assert_eq!(
-            (game.parked(), game.world.snake(PLAYER).is_some()),
+            (game.is_parked(), game.world.snake(PLAYER).is_some()),
             (true, true),
             "tick respawns the player at once when they die, parked"
         );
@@ -277,7 +281,7 @@ mod tests {
         Game {
             world: testing::world(10, 10, snakes),
             brain: Brain::new(&mut seeded(1)),
-            parked: true,
+            is_parked: true,
             rng: seeded(2),
         }
     }
@@ -291,12 +295,12 @@ mod tests {
     /// bots ate.
     ///
     /// A scripted player chases the nearest food for 300
-    /// moves. With `training` off, the brain's samples are
+    /// moves. Without training, the brain's samples are
     /// wiped before every move so it never trains, which
     /// gives the baseline that trained bots are measured
     /// against.
     ///
-    fn simulate_bot_meals(training: bool) -> usize {
+    fn simulate_bot_meals(is_training: bool) -> usize {
         /// Moves played in each game, enough for bots to learn
         const MOVES: usize = 300;
 
@@ -305,7 +309,7 @@ mod tests {
         let mut meals = 0;
 
         for _ in 0..MOVES {
-            if !training {
+            if !is_training {
                 game.brain.samples.clear();
             }
             let food = game.world.food.clone();
