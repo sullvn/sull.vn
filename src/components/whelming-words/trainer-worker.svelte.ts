@@ -7,7 +7,7 @@ import type { FromWorker, ToWorker } from './messages.ts'
  * frames from an old network can't mix with the new one's.
  */
 export class TrainerWorker {
-  public readonly text: string
+  public readonly trainingText: string
 
   /**
    * Whether the network trains, or will once the worker is ready
@@ -26,8 +26,8 @@ export class TrainerWorker {
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
-  public constructor(text: string) {
-    this.text = text
+  public constructor(trainingText: string) {
+    this.trainingText = trainingText
     this.#worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) =>
       this.#receive(data),
     )
@@ -50,7 +50,7 @@ export class TrainerWorker {
   #receive(message: FromWorker): void {
     switch (message.type) {
       case 'ready':
-        this.#send({ type: 'create', text: this.text })
+        this.#send({ type: 'create', trainingText: this.trainingText })
 
         // It can be paused before the worker is ready to hear of it
         if (this.isTraining) {

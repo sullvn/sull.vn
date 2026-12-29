@@ -9,11 +9,11 @@ export type ToWorker = Create | Play | Pause
 export type FromWorker = Ready | Frame
 
 /**
- * Creates an untrained network for the words in `text`, one per line
+ * Creates an untrained network for the words in `trainingText`, one per line
  */
 export interface Create {
   type: 'create'
-  text: string
+  trainingText: string
 }
 
 /**

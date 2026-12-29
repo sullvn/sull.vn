@@ -5,7 +5,7 @@
   import LossPill from './LossPill.svelte'
   import { TrainerWorker } from './trainer-worker.svelte.ts'
 
-  let text = $state('')
+  let trainingText = $state('')
   let trainer = $state.raw<TrainerWorker>()
 
   onDestroy(() => trainer?.terminate())
@@ -22,13 +22,13 @@
       trainer.pause()
       return
     }
-    if (text.trim() === '') return
+    if (trainingText.trim() === '') return
 
-    if (trainer?.text === text) {
+    if (trainer?.trainingText === trainingText) {
       trainer.play()
     } else {
       trainer?.terminate()
-      trainer = new TrainerWorker(text)
+      trainer = new TrainerWorker(trainingText)
     }
   }
 </script>
@@ -37,7 +37,7 @@
 
 <div class="panel" {@attach whenHidden(pause)}>
   <textarea
-    bind:value={text}
+    bind:value={trainingText}
     rows={lineCount}
     aria-label="Words to learn from"
     placeholder="One word per line"

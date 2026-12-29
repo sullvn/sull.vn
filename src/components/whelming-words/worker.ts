@@ -16,7 +16,7 @@ function main(): void {
 function receive(message: ToWorker): void {
   switch (message.type) {
     case 'create': {
-      const trainer = new Trainer(message.text)
+      const trainer = new Trainer(message.trainingText)
       let frame = 0
       const tick = () => train(trainer, frameSteps(frame++))
       clock = new Clock(tick, frameInterval, { setInterval, clearInterval })
