@@ -295,7 +295,7 @@ mod tests {
     /// bots ate.
     ///
     /// A scripted player chases the nearest food for 300
-    /// moves. With `training` off, the brain's samples are
+    /// moves. Without training, the brain's samples are
     /// wiped before every move so it never trains, which
     /// gives the baseline that trained bots are measured
     /// against.
