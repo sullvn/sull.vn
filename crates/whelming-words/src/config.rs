@@ -58,9 +58,9 @@ pub(crate) const HIDDEN_BIAS_SCALE: f32 = 0.01;
 /// Shrinks the output layer's random starting weights,
 /// as in part 3 of makemore.
 ///
-/// An untrained network then scores every character
-/// about the same. With large weights it would start out
-/// sure of random guesses, and spend its first steps
-/// unlearning them.
+/// Small weights give every character a similar score, so
+/// an untrained network has no favorites. Large weights
+/// would give it strong favorites, picked at random, and
+/// its first steps would go to undoing them.
 ///
 pub(crate) const OUTPUT_WEIGHT_SCALE: f32 = 0.01;
