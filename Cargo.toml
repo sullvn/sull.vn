@@ -78,11 +78,14 @@ strip = true
 # No `panic = "abort"`: wasm32-unknown-unknown already aborts on panic
 
 #
-# Training speed
+# Optimize training for speed
 #
-# Whelming Words takes thousands of training steps a
-# second in the browser, so speed matters more than size.
-# In `dev` too, as training is too slow to use without it.
+# Whelming Words trains a neural network while you watch,
+# so faster code makes it learn sooner. That is worth a
+# larger download than the size settings above would give.
+#
+# `dev` needs this too. Its default is no optimization,
+# which makes training too slow to try out.
 #
 
 [profile.wasm-release.package.sullgrad]
