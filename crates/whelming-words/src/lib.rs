@@ -14,4 +14,4 @@ mod mlp;
 mod model;
 mod vocabulary;
 
-pub use bindings::Trainer;
+pub use bindings::Model;

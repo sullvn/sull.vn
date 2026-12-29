@@ -3,23 +3,23 @@ use rand::rngs::SmallRng;
 use wasm_bindgen::prelude::*;
 
 use crate::config::LEARNING_RATE;
-use crate::model::Model;
+use crate::model;
 
 ///
-/// Trains a network on a list of words, and makes up new
-/// ones.
+/// A network that learns from a list of words, and makes
+/// up new ones.
 ///
 /// Seeds its chance from `Math.random`.
 ///
 #[wasm_bindgen]
 #[derive(Debug)]
-pub struct Trainer {
-    model: Model,
+pub struct Model {
+    model: model::Model,
     rng: SmallRng,
 }
 
 #[wasm_bindgen]
-impl Trainer {
+impl Model {
     ///
     /// An untrained network for a list of words, one per
     /// line.
@@ -32,7 +32,7 @@ impl Trainer {
     #[wasm_bindgen(constructor)]
     pub fn new(text: &str) -> Result<Self, JsError> {
         let mut rng = SmallRng::seed_from_u64(js_sys::Math::random().to_bits());
-        let model = Model::new(text, &mut rng)?;
+        let model = model::Model::new(text, &mut rng)?;
 
         Ok(Self { model, rng })
     }
