@@ -216,8 +216,7 @@ const targetDir = fileURLToPath(new URL('../../target/', import.meta.url))
  *
  * wasm-opt can't detect them, and rejects any it hasn't been told about.
  *
- * They're Rust's defaults, plus SIMD from `.cargo/config.toml`. Rust lists its
- * defaults with:
+ * Rust lists its defaults with:
  *
  *     rustc --print cfg --target wasm32-unknown-unknown
  */
@@ -228,6 +227,8 @@ const wasmOptFeatures = [
   'nontrapping-float-to-int',
   'reference-types',
   'sign-ext',
+
+  // Not a default, but turned on in `.cargo/config.toml`
   'simd',
 ].map((feature) => `--enable-${feature}`)
 
