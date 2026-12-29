@@ -26,8 +26,8 @@ impl Trainer {
     ///
     /// # Errors
     ///
-    /// If there are no words, or more different characters
-    /// than the network can tell apart.
+    /// [`JsError`] if there are no words, or more different
+    /// characters than the network can tell apart.
     ///
     #[wasm_bindgen(constructor)]
     pub fn new(text: &str) -> Result<Self, JsError> {
@@ -43,8 +43,8 @@ impl Trainer {
     ///
     /// # Errors
     ///
-    /// If the network's shapes don't fit together, which
-    /// is a bug.
+    /// [`JsError`] if the network's shapes don't fit
+    /// together, which is a bug.
     ///
     pub fn train(&mut self, steps_n: u32) -> Result<f32, JsError> {
         let loss = self.model.train(steps_n, LEARNING_RATE, &mut self.rng)?;
@@ -57,8 +57,8 @@ impl Trainer {
     ///
     /// # Errors
     ///
-    /// If training went wrong and left the network without
-    /// usable scores.
+    /// [`JsError`] if training went wrong and left the
+    /// network without usable scores.
     ///
     pub fn generate(&mut self) -> Result<String, JsError> {
         let word = self.model.generate(&mut self.rng)?;
