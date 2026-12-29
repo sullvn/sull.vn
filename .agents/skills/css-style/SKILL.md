@@ -1,9 +1,9 @@
 ---
 name: css-style
-description: CSS coding standards to apply when writing or reviewing styles. Builds on `code-quality`.
+description: CSS coding standards to apply when writing or reviewing styles. Builds on `code-quality` and `web-style`.
 ---
 
-Apply `code-quality` first. These rules add to it for CSS.
+Apply `code-quality` and `web-style` first. These rules add to them for CSS.
 
 ## Theming
 

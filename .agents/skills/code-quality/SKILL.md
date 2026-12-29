@@ -207,3 +207,4 @@ Each language has its own skill, which builds on this one:
 - `rust-style` for Rust
 - `svelte-style` for Svelte components
 - `typescript-style` for TypeScript and JavaScript, including browser APIs
+- `web-style` for the web platform, such as HTML, accessibility and browser support
