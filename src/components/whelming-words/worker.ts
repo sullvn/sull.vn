@@ -39,9 +39,9 @@ function receive(message: ToWorker): void {
  */
 function train(trainer: Trainer, steps: number): void {
   const loss = trainer.train(steps)
-  const words = Array.from({ length: lineCount }, () => trainer.generate())
+  const generatedWords = Array.from({ length: lineCount }, () => trainer.generate())
 
-  send({ type: 'frame', words, loss })
+  send({ type: 'frame', generatedWords, loss })
 }
 
 function send(message: FromWorker): void {

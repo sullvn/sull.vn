@@ -20,9 +20,9 @@ export class TrainerWorker {
   public losses = $state.raw<number[]>([])
 
   /**
-   * The made-up words in the latest frame
+   * The words the network made up in the latest frame
    */
-  public words = $state.raw<string[]>([])
+  public generatedWords = $state.raw<string[]>([])
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
@@ -58,7 +58,7 @@ export class TrainerWorker {
         }
         break
       case 'frame':
-        this.words = message.words
+        this.generatedWords = message.generatedWords
         this.losses = [...this.losses, message.loss]
         break
     }

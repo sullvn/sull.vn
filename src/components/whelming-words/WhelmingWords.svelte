@@ -47,7 +47,7 @@
     spellcheck="false"
   ></textarea>
 
-  <div class="words">{trainer?.words.join('\n')}</div>
+  <div class="generated-words">{trainer?.generatedWords.join('\n')}</div>
 
   <button type="button" {onclick}>{trainer?.isTraining ? 'Pause' : 'Imaginate →'}</button>
 
@@ -76,7 +76,7 @@
   }
 
   textarea,
-  .words {
+  .generated-words {
     padding: var(--panelPadding);
   }
 
@@ -92,7 +92,7 @@
     color: color-mix(in oklab, var(--bg) 70%, var(--fg));
   }
 
-  .words {
+  .generated-words {
     grid-column: 2;
     overflow: hidden;
     white-space: pre;
