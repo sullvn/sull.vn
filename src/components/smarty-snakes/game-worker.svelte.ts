@@ -8,7 +8,7 @@ export class GameWorker {
   /**
    * The board as it last stood, once the worker has made it
    */
-  frame = $state.raw<Frame>()
+  public frame = $state.raw<Frame>()
 
   /**
    * Whether the player has pressed anything yet, to tell starting from
@@ -17,7 +17,7 @@ export class GameWorker {
    * Frames can't tell, as a snake that crashes on its first move is parked
    * again before the game draws it moving.
    */
-  played = $state(false)
+  public played = $state(false)
 
   /**
    * Whether a press went out while the player was parked, and the move it
@@ -31,11 +31,11 @@ export class GameWorker {
   /**
    * Whether the game moves, or will once a waking press comes back
    */
-  moving = $derived(this.#waking || this.frame?.parked === false)
+  public moving = $derived(this.#waking || this.frame?.parked === false)
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
-  constructor(size: BoardSize) {
+  public constructor(size: BoardSize) {
     this.#worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
       switch (data.type) {
         case 'ready':
@@ -49,18 +49,18 @@ export class GameWorker {
     })
   }
 
-  play(): void {
+  public play(): void {
     this.#send({ type: 'play' })
   }
 
-  pause(): void {
+  public pause(): void {
     this.#send({ type: 'pause' })
   }
 
   /**
    * Sends a press, once there's a game to receive it
    */
-  press(input: Press['input']): void {
+  public press(input: Press['input']): void {
     if (!this.frame) return
 
     this.played = true
@@ -68,7 +68,7 @@ export class GameWorker {
     this.#send({ type: 'press', input })
   }
 
-  terminate(): void {
+  public terminate(): void {
     this.#worker.terminate()
   }
 

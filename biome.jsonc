@@ -14,6 +14,16 @@
     "indentWidth": 2,
     "lineWidth": 100
   },
+  "linter": {
+    "rules": {
+      "style": {
+        "useConsistentMemberAccessibility": {
+          "level": "error",
+          "options": { "accessibility": "explicit" }
+        }
+      }
+    }
+  },
   "assist": {
     "enabled": false
   },

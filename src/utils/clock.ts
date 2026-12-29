@@ -11,7 +11,7 @@ export class Clock {
    * A stopped clock, which calls `tick` every `interval` milliseconds once
    * started
    */
-  constructor(tick: VoidFunction, interval: number, env: ClockEnv) {
+  public constructor(tick: VoidFunction, interval: number, env: ClockEnv) {
     this.#tick = tick
     this.#interval = interval
     this.#env = env
@@ -22,13 +22,13 @@ export class Clock {
    *
    * Does nothing while it's running, so the next tick stays on time.
    */
-  start(): void {
+  public start(): void {
     // Browsers reject their timer functions when called as `env`'s methods
     const { setInterval } = this.#env
     this.#timer ??= setInterval(() => this.#run(), this.#interval)
   }
 
-  stop(): void {
+  public stop(): void {
     const { clearInterval } = this.#env
     clearInterval(this.#timer)
     this.#timer = undefined

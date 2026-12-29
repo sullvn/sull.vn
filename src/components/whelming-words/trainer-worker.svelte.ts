@@ -7,26 +7,26 @@ import type { FromWorker, ToWorker } from './messages.ts'
  * frames from an old network can't mix with the new one's.
  */
 export class TrainerWorker {
-  readonly text: string
+  public readonly text: string
 
   /**
    * Whether the network trains, or will once the worker is ready
    */
-  training = $state(true)
+  public training = $state(true)
 
   /**
    * The loss in every frame so far
    */
-  losses = $state.raw<number[]>([])
+  public losses = $state.raw<number[]>([])
 
   /**
    * The made-up words in the latest frame
    */
-  words = $state.raw<string[]>([])
+  public words = $state.raw<string[]>([])
 
   #worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 
-  constructor(text: string) {
+  public constructor(text: string) {
     this.text = text
     this.#worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
       switch (data.type) {
@@ -46,17 +46,17 @@ export class TrainerWorker {
     })
   }
 
-  play(): void {
+  public play(): void {
     this.training = true
     this.#send({ type: 'play' })
   }
 
-  pause(): void {
+  public pause(): void {
     this.training = false
     this.#send({ type: 'pause' })
   }
 
-  terminate(): void {
+  public terminate(): void {
     this.#worker.terminate()
   }
 
