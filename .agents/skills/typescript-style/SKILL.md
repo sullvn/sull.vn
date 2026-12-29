@@ -16,6 +16,8 @@ return files.map((file) => `${dir}/${file}`)
 
 ## Types
 
+Use the plainest type that fits: a built-in over your own, and a direct one over one derived with `ReturnType` or `typeof`.
+
 Check what the compiler settings already imply before adding to a type. Under `noUncheckedIndexedAccess`, an index into a `Record` is already possibly `undefined`, so wrapping it in `Partial` adds nothing.
 
 ## Events
