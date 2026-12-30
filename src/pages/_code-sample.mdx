@@ -1,0 +1,5 @@
+```ts
+export function frameSteps(frame: number): number {
+  return Math.min(maxSteps, Math.round(firstSteps * stepsGrowth ** frame))
+}
+```
