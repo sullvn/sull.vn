@@ -63,6 +63,27 @@ const visualCases: VisualCase[] = [
     colorScheme: 'light',
   },
   {
+    name: 'design-system-chromium-1280-light',
+    route: '/design-system',
+    browserName: 'chromium',
+    width: 1280,
+    colorScheme: 'light',
+  },
+  {
+    name: 'design-system-webkit-400-dark',
+    route: '/design-system',
+    browserName: 'webkit',
+    width: 400,
+    colorScheme: 'dark',
+  },
+  {
+    name: 'design-system-firefox-1280-light',
+    route: '/design-system',
+    browserName: 'firefox',
+    width: 1280,
+    colorScheme: 'light',
+  },
+  {
     name: 'resume-chromium-print-a4',
     route: '/resume',
     browserName: 'chromium',
