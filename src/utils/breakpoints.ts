@@ -1,10 +1,19 @@
 import type { EnvironmentVariable, LengthValue, TokenOrValue } from 'lightningcss'
 
 /**
- * Fills in breakpoints, as a Lightning CSS visitor.
+ * Lightning CSS visitor that replaces breakpoint names with their widths.
  *
- * Takes over every environment variable starting with `--`. The browser's own,
- * such as `safe-area-inset-top`, are left as they are.
+ * For example, if `narrow` is 640px, then this:
+ *
+ *     @container (inline-size < env(--narrow))
+ *
+ * Becomes this:
+ *
+ *     @container (inline-size < 640px)
+ *
+ * Every `env()` name starting with `--` must be a breakpoint. Browsers have
+ * names of their own, such as `safe-area-inset-top`. Those never start with
+ * `--`, so they're left alone.
  */
 export function breakpointVisitor(breakpoints: Record<string, LengthValue>): {
   EnvironmentVariable(variable: EnvironmentVariable): TokenOrValue | undefined
