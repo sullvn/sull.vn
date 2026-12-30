@@ -109,14 +109,16 @@ const lineHeight = 'calc(1em + 0.5rem)'
 const lineGap = `calc(${lineHeight} - 1cap)`
 
 /**
- * Empty space between list items. It's more than between lines, so items stay
- * distinct when they wrap.
+ * Empty space between list items. It's larger than the space between lines, so
+ * a wrapped line looks closer to its own item than to the next one.
  *
- *     First item   ┄┄┬┄┄ baseline
- *                    │ lineGap
- *                    │ + space.xs
- *                  ┄┄┴┄┄ top of capitals
- *     Second item
+ *     • A long item that
+ *                              ↕ lineGap
+ *       wraps onto a new line
+ *
+ *                              ↕ listGap = lineGap + space.xs
+ *
+ *     • The next item
  */
 const listGap = `calc(${lineGap} + ${space.xs})`
 
