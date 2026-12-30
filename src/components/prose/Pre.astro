@@ -14,7 +14,6 @@ const { style, ...attrs } = Astro.props;
     margin-block: var(--proseCodeBlockGap);
     padding-block: var(--proseCodeBlockPadding);
     font-size: var(--proseCodeFontSize);
-    font-family: Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace;
     line-height: var(--proseLineHeight);
 
     /*
@@ -27,6 +26,12 @@ const { style, ...attrs } = Astro.props;
      * a fraction of a pixel past the box.
      */
     overflow: auto clip;
+  }
+
+  /* Set here, as browsers give `<code>` a font of its own */
+  pre > :global(code) {
+    display: block;
+    font-family: Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace;
   }
 
   @media (prefers-color-scheme: dark) {
