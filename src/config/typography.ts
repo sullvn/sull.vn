@@ -1,5 +1,6 @@
 import { fontScale } from '../utils/typography'
 import { GOLDEN_RATIO } from '../utils/math'
+import { space } from './spacing'
 
 /**
  * Base font size (px).
@@ -88,7 +89,6 @@ export const headings = {
 
 const paragraphGapEm = 2
 const listGapEm = 1.5
-const listMarginBlockEm = paragraphGapEm * GOLDEN_RATIO
 const headingGapEm = paragraphGapEm
 const headingGapTopEm = 2 * GOLDEN_RATIO
 
@@ -102,13 +102,13 @@ export const prose: Typography = {
 
   paragraphGap: `${paragraphGapEm}em`,
   listGap: `${listGapEm}em`,
-  listIndent: '3ch',
-  listMarginBlock: `${listMarginBlockEm}em`,
+  listIndent: space.m,
+  listMarginBlock: space.l,
   headingGap: `${headingGapEm}em`,
   headingGapTop: `${headingGapTopEm}em`,
   codeFontSize: fontScale(-1),
-  blockGap: '8em',
-  codeBlockPadding: '2lh',
+  blockGap: space.xl,
+  codeBlockPadding: space.m,
 }
 
 export const backArrow = {
