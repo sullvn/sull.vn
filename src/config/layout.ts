@@ -32,7 +32,10 @@ export const resume = {
   curveSize: '12cqi',
 
   /**
-   * Space between a company and the time spent there
+   * Space between a company and the time spent there.
+   *
+   * Tweaked by hand, so the time sits on the same baseline as the second line
+   * of the paragraph beside it.
    */
   roleGap: '0.6em',
 }
