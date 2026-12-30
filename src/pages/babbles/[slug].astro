@@ -2,13 +2,13 @@
 import { getCollection, render } from 'astro:content';
 import Base from '#src/layouts/Base.astro';
 import Anchor from '#src/components/Anchor.astro';
-import ResponsiveImage from '#src/components/ResponsiveImage.astro';
 import Heading from '#src/components/Heading.astro';
 import H2 from '#src/components/prose/H2.astro';
 import H3 from '#src/components/prose/H3.astro';
 import H4 from '#src/components/prose/H4.astro';
 import H5 from '#src/components/prose/H5.astro';
 import H6 from '#src/components/prose/H6.astro';
+import Img from '#src/components/prose/Img.astro';
 import Ol from '#src/components/prose/Ol.astro';
 import P from '#src/components/prose/P.astro';
 import Pre from '#src/components/prose/Pre.astro';
@@ -39,7 +39,7 @@ const date = toIsoDay(entry.data.date)
     <section class="content">
       <Content components={{
         a: Anchor,
-        img: ResponsiveImage,
+        img: Img,
         p: P,
         ol: Ol,
         ul: Ul,
@@ -100,8 +100,11 @@ const date = toIsoDay(entry.data.date)
     margin-inline: auto;
   }
 
-  .content > :global(:is(img, figure, svg, video, canvas, iframe, astro-island)),
-  .content > :global(:is(picture, p) img) {
+  .content :global(img) {
+    margin-inline: auto;
+  }
+
+  .content > :global(:is(figure, svg, video, canvas, iframe, astro-island)) {
     margin-inline: auto;
     margin-block: var(--proseCodeBlockGap);
   }
@@ -139,11 +142,5 @@ const date = toIsoDay(entry.data.date)
     margin-block: var(--proseCodeBlockGap);
     padding-block: var(--proseCodeBlockPadding);
     overflow: auto clip;
-  }
-
-  @media screen and (prefers-color-scheme: dark) {
-    .content :global([data-invert-on-dark]) {
-      filter: invert(1) hue-rotate(180deg);
-    }
   }
 </style>

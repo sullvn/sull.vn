@@ -1,0 +1,13 @@
+---
+import ResponsiveImage, { type Props as ResponsiveImageProps } from '../ResponsiveImage.astro';
+
+type Props = ResponsiveImageProps;
+---
+
+<ResponsiveImage {...Astro.props} />
+
+<style>
+  img {
+    margin-block: var(--proseCodeBlockGap);
+  }
+</style>
