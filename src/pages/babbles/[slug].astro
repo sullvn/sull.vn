@@ -113,7 +113,7 @@ const date = toIsoDay(entry.data.date)
   /* Astro renders islands with `display: contents`, which takes no margin */
   .content > :global(astro-island) {
     display: block;
-    margin-block: var(--proseCodeBlockGap);
+    margin-block: var(--proseBlockGap);
   }
 
   /* Code and math run to the edges of the screen */
@@ -132,7 +132,7 @@ const date = toIsoDay(entry.data.date)
 
   /* Scrolls like a code block, whose comment explains the overflow */
   .content :global(.katex-display) {
-    margin-block: var(--proseCodeBlockGap);
+    margin-block: var(--proseBlockGap);
     padding-block: var(--proseCodeBlockPadding);
     overflow: auto clip;
   }
