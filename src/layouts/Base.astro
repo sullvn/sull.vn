@@ -13,12 +13,11 @@ import {
   corner,
   panelPadding,
   controlPadding,
-  backArrowMargin,
   homeRowGap,
-  babbleHeaderGap,
   babbleLinkGap,
   resume,
 } from "../config/layout";
+import { space } from "../config/spacing";
 import BackArrow from "../components/BackArrow.astro";
 import Tombstone from "../components/Tombstone.astro";
 
@@ -202,6 +201,11 @@ const { title, description, ...attrs } = Astro.props;
   -->
 <style is:global set:html={`
   :root {
+    --spaceXs: ${space.xs};
+    --spaceS: ${space.s};
+    --spaceM: ${space.m};
+    --spaceL: ${space.l};
+    --spaceXl: ${space.xl};
     --bodyMaxWidth: ${bodyMaxWidth};
     --bodyGap: ${bodyGap};
     --bodyPaddingBlockStart: ${bodyPaddingBlockStart};
@@ -213,18 +217,10 @@ const { title, description, ...attrs } = Astro.props;
     --corner: ${corner};
     --panelPadding: ${panelPadding};
     --controlPadding: ${controlPadding};
-    --backArrowMargin: ${backArrowMargin};
     --homeRowGap: ${homeRowGap};
-    --babbleHeaderGap: ${babbleHeaderGap};
     --babbleLinkGap: ${babbleLinkGap};
-    --resumeColumnGap: ${resume.columnGap};
-    --resumeRowGap: ${resume.rowGap};
     --resumeCurveSize: ${resume.curveSize};
     --resumeRoleGap: ${resume.roleGap};
-    --resumeInternshipsGap: ${resume.internshipsGap};
-    --resumeEducationGap: ${resume.educationGap};
-    --resumeDegreeGap: ${resume.degreeGap};
-    --resumeLinksGap: ${resume.linksGap};
     --resumeNameGap: ${resume.nameGap};
   }
 `}></style>

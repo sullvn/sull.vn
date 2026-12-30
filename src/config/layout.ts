@@ -1,10 +1,12 @@
+import { space } from './spacing'
+
 export const bodyMaxWidth = '80rem'
-export const bodyGap = '8rem'
-export const bodyPaddingBlockStart = 'max(2rem, env(safe-area-inset-top))'
-export const bodyPaddingBlockEnd = 'max(2rem, env(safe-area-inset-bottom))'
-export const bodyPaddingInlineStart = 'max(2rem, env(safe-area-inset-left))'
-export const bodyPaddingInlineEnd = 'max(2rem, env(safe-area-inset-right))'
-export const printBodyPaddingBlockStart = '4rem'
+export const bodyGap = space.xl
+export const bodyPaddingBlockStart = `max(${space.m}, env(safe-area-inset-top))`
+export const bodyPaddingBlockEnd = `max(${space.m}, env(safe-area-inset-bottom))`
+export const bodyPaddingInlineStart = `max(${space.m}, env(safe-area-inset-left))`
+export const bodyPaddingInlineEnd = `max(${space.m}, env(safe-area-inset-right))`
+export const printBodyPaddingBlockStart = space.l
 
 /**
  * Thickness of the line under links, tweaked by hand
@@ -17,23 +19,16 @@ export const linkLineThickness = '0.2em'
 export const corner = '0.5rem'
 
 /**
- * Space between a panel's edges and its content, tweaked by hand
+ * Space between a panel's edges and its content
  */
-export const panelPadding = '1rem'
+export const panelPadding = space.s
 
 /**
- * Space inside and around controls that sit on a panel, tweaked by hand
+ * Space inside and around controls that sit on a panel
  */
-export const controlPadding = '0.5rem'
-
-export const backArrowMargin = '0.5rem'
+export const controlPadding = space.xs
 
 export const homeRowGap = '3rem'
-
-/**
- * Space between a babble's title and its date
- */
-export const babbleHeaderGap = '2rem'
 
 /**
  * Space between a babble's title and date in the list of babbles
@@ -41,19 +36,12 @@ export const babbleHeaderGap = '2rem'
 export const babbleLinkGap = '4ch'
 
 export const resume = {
-  columnGap: '1rem',
-  rowGap: '4rem',
   curveSize: '12cqi',
 
   /**
    * Space between a company and the time spent there
    */
   roleGap: '0.6em',
-
-  internshipsGap: '2rem',
-  educationGap: '1rem',
-  degreeGap: '0.5rem',
-  linksGap: '1em',
 
   /**
    * Space below the name on narrow screens
