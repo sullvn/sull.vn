@@ -11,6 +11,7 @@ import H5 from '#src/components/prose/H5.astro';
 import H6 from '#src/components/prose/H6.astro';
 import Ol from '#src/components/prose/Ol.astro';
 import P from '#src/components/prose/P.astro';
+import Pre from '#src/components/prose/Pre.astro';
 import Ul from '#src/components/prose/Ul.astro';
 import { formatDate, toIsoDay } from '#src/utils/date.ts'
 import 'katex/dist/katex.css';
@@ -42,6 +43,7 @@ const date = toIsoDay(entry.data.date)
         p: P,
         ol: Ol,
         ul: Ul,
+        pre: Pre,
 
         //
         // Article headings start at H2, as H1 is the article title
@@ -118,69 +120,30 @@ const date = toIsoDay(entry.data.date)
     margin-block: 0;
   }
 
-  .content :global(.astro-code),
-  .content :global(.katex-display) {
+  /* Code and math run to the edges of the screen */
+  .content :global(:is(.astro-code, .katex-display)) {
     margin-inline:
       calc(-1 * var(--bodyPaddingInlineStart))
       calc(-1 * var(--bodyPaddingInlineEnd));
-    margin-block: var(--proseCodeBlockGap);
-    padding-block: 2lh;
-    /*
-     * `overflow-x: auto` for horizontal scrolling on wide code.
-     *
-     * `overflow-y: clip` to suppress a spurious vertical scrollbar
-     * in Chrome, caused by subpixel `line-height` rounding: setting
-     * any `overflow-x` other than `visible` computes `overflow-y`
-     * to `auto` per spec, and Chrome's font metrics can push content
-     * a fraction of a pixel past the box.
-     */
-    overflow: auto clip;
   }
 
-  .content :global(.astro-code > code),
-  .content :global(.katex-display > .katex) {
+  .content :global(:is(.astro-code > code, .katex-display > .katex)) {
     display: block;
     width: max-content;
     padding-inline: var(--bodyPaddingInlineStart) var(--bodyPaddingInlineEnd);
     margin-inline: auto;
   }
 
-  .content :global(.astro-code) {
-    font-size: var(--proseCodeFontSize);
-    font-family: Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace;
-    line-height: var(--proseLineHeight);
-
-    /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-    background: transparent !important;
-    /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-    color: inherit !important;
+  /* Scrolls like a code block, whose comment explains the overflow */
+  .content :global(.katex-display) {
+    margin-block: var(--proseCodeBlockGap);
+    padding-block: var(--proseCodeBlockPadding);
+    overflow: auto clip;
   }
 
   @media screen and (prefers-color-scheme: dark) {
     .content :global([data-invert-on-dark]) {
       filter: invert(1) hue-rotate(180deg);
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .content :global(.astro-code span) {
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-style: var(--shiki-dark-font-style) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-weight: var(--shiki-dark-font-weight) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      text-decoration: var(--shiki-dark-text-decoration) !important;
-    }
-  }
-
-  @media (prefers-color-scheme: light) {
-    .content :global(.astro-code span) {
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-style: var(--shiki-light-font-style) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-weight: var(--shiki-light-font-weight) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      text-decoration: var(--shiki-light-text-decoration) !important;
     }
   }
 </style>

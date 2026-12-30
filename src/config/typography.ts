@@ -63,6 +63,7 @@ interface Typography {
   headingGapTop: string
   codeFontSize: string
   codeBlockGap: string
+  codeBlockPadding: string
 }
 
 export const headings = {
@@ -96,6 +97,7 @@ export const prose: Typography = {
   headingGapTop: `${headingGapTopEm}em`,
   codeFontSize: fontScale(-1),
   codeBlockGap: '8em',
+  codeBlockPadding: '2lh',
 }
 
 export const backArrow = {
