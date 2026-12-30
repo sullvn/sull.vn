@@ -53,6 +53,8 @@ export const printRootFontSize = `${printFontSizePx / 16}rem`
 interface Typography {
   fontSize: string
   lineHeight: string
+  maxWidth: string
+  headingMaxWidth: string
   paragraphGap: string
   listGap: string
   listMarginBlock: string
@@ -80,6 +82,11 @@ const headingGapTopEm = 2 * GOLDEN_RATIO
 export const prose: Typography = {
   fontSize: fontScale(0),
   lineHeight: 'calc(1em + 0.5rem)',
+  maxWidth: '60rch',
+
+  // Wider than the text, so centered headings start to its left
+  headingMaxWidth: '70rch',
+
   paragraphGap: `${paragraphGapEm}em`,
   listGap: `${listGapEm}em`,
   listMarginBlock: `${listMarginBlockEm}em`,

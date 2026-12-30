@@ -85,12 +85,12 @@ const date = toIsoDay(entry.data.date)
   }
 
   .content :global(p) {
-    max-width: 60rch;
+    max-width: var(--proseMaxWidth);
     margin-inline: auto;
   }
 
   .content :global(:is(h1, h2, h3, h4, h5, h6)) {
-    max-width: 70rch;
+    max-width: var(--proseHeadingMaxWidth);
     margin-inline: auto;
     margin-top: var(--proseHeadingGapTop);
     margin-bottom: var(--proseHeadingGap);
@@ -117,7 +117,7 @@ const date = toIsoDay(entry.data.date)
   }
 
   .content :global(:is(ul, ol)) {
-    max-width: 60rch;
+    max-width: var(--proseMaxWidth);
     margin-inline: auto;
     font-size: var(--proseFontSize);
     margin-block: var(--proseListMarginBlock);
