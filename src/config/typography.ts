@@ -95,13 +95,11 @@ const lineHeight = 'calc(1em + 0.5rem)'
  * Empty space between two lines of text, from the bottom of one line's letters
  * to the top of the next line's capitals.
  *
- *     █ █ █
- *     ███ █
- *     █ █ █  ──┬─────────┬── baseline
- *              │ lineGap │
- *     █ █ █  ──┤         │ lineHeight
- *     ███ █    │ 1cap    │
- *     █ █ █  ──┴─────────┴── baseline
+ *     First line   ───────────── baseline ────────┐
+ *                    ↕ lineGap                    │
+ *                  ───────────── top of capitals  │ lineHeight
+ *     Second line    ↕ 1cap                       │
+ *                  ───────────── baseline ────────┘
  *
  * Use it as a `gap` to make two elements look like lines of the same text. That
  * works because the CSS reset trims the space above and below text.
