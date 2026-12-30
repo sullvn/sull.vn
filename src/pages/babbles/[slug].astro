@@ -73,7 +73,7 @@ const date = toIsoDay(entry.data.date)
     gap: var(--bodyGap);
   }
 
-  @container (max-width: 640px) {
+  @container (max-width: env(--narrow)) {
     header :global(h1) {
       font-size: var(--h2FontSize);
     }

@@ -115,7 +115,7 @@ const babbles = (await getCollection('babbles')).sort(
     gap: var(--proseParagraphGap);
   }
 
-  @container (inline-size < 900px) {
+  @container (inline-size < env(--wide)) {
     .home {
       grid-template-columns: 1fr;
       grid-template-rows: 1fr 1fr auto;

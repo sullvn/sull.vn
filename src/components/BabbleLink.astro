@@ -41,7 +41,7 @@ const displayDate = formatDate(date);
     color: var(--purple);
   }
 
-  @container (inline-size < 40ch) {
+  @container (inline-size < env(--babbleLink)) {
     .babble-link {
       flex-direction: column;
       align-items: start;

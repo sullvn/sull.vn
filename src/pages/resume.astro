@@ -112,7 +112,7 @@ import EducationSection from '../components/EducationSection.astro';
   }
 
   @media screen {
-    @container (max-width: 640px) {
+    @container (max-width: env(--narrow)) {
       article :global(wbr) {
         display: inline;
       }

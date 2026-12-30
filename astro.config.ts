@@ -7,6 +7,8 @@ import { unified } from '@astrojs/markdown-remark'
 import svelte from '@astrojs/svelte'
 import mdx from '@astrojs/mdx'
 import { rust } from './src/integrations/rust.ts'
+import { breakpoints } from './src/config/breakpoints.ts'
+import { breakpointVisitor } from './src/utils/breakpoints.ts'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 
@@ -46,6 +48,7 @@ export default defineConfig({
   vite: {
     css: {
       transformer: 'lightningcss',
+      lightningcss: { visitor: breakpointVisitor(breakpoints) },
     },
     server: {
       watch: {

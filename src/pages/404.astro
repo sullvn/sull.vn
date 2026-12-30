@@ -51,7 +51,7 @@ import unicorn from '../assets/the-unicorn-rests-in-a-garden.png';
     line-height: 1;
   }
 
-  @container (inline-size < 900px) {
+  @container (inline-size < env(--wide)) {
     .not-found {
       grid-template-columns: 1fr;
     }
