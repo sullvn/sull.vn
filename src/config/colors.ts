@@ -3,3 +3,14 @@ export const black = 'oklch(0.2344 0.0233 277.09)'
 export const green = 'oklch(0.8003 0.134 123.38)'
 export const red = 'oklch(0.665 0.1831 23.5)'
 export const purple = 'oklch(0.6394 0.1261 295.05)'
+
+/**
+ * How strongly faded colors show against the page, tweaked by hand
+ */
+export const strengths = {
+  linkLine: '30%',
+  linkDate: '60%',
+  placeholder: '70%',
+  tombstone: '7%',
+  resumeCurve: '6%',
+}

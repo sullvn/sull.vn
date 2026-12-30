@@ -89,7 +89,7 @@
   }
 
   textarea::placeholder {
-    color: color-mix(in oklab, var(--bg) 70%, var(--fg));
+    color: color-mix(in oklab, var(--bg) var(--placeholderStrength), var(--fg));
   }
 
   .generated-words {

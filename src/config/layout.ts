@@ -7,6 +7,11 @@ export const bodyPaddingInlineEnd = 'max(2rem, env(safe-area-inset-right))'
 export const printBodyPaddingBlockStart = '4rem'
 
 /**
+ * Thickness of the line under links, tweaked by hand
+ */
+export const linkLineThickness = '0.2em'
+
+/**
  * Corner radius of panels and controls, tweaked by hand
  */
 export const corner = '0.5rem'
