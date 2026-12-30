@@ -65,6 +65,7 @@ export const codeFontFamily =
 interface Typography {
   fontSize: string
   lineHeight: string
+  lineGap: string
   maxWidth: string
   headingMaxWidth: string
   paragraphGap: string
@@ -88,20 +89,48 @@ export const headings = {
 }
 
 const paragraphGapEm = 2
-const listGapEm = 1.5
+const lineHeight = 'calc(1em + 0.5rem)'
+
+/**
+ * Empty space between two lines of text.
+ *
+ *     First line   ┄┄┬┄┄┄┄┄┄┄┄┄┬┄┄ baseline
+ *                    │ lineGap │
+ *                  ┄┄┤         │ lineHeight
+ *     Second line    │ 1cap    │
+ *                  ┄┄┴┄┄┄┄┄┄┄┄┄┴┄┄ baseline
+ *
+ * Text is trimmed to its capitals and baseline, so using this as a `gap` makes
+ * two elements look like lines of the same text.
+ */
+const lineGap = `calc(${lineHeight} - 1cap)`
+
+/**
+ * Empty space between list items. It's more than between lines, so items stay
+ * distinct when they wrap.
+ *
+ *     First item   ┄┄┬┄┄ baseline
+ *                    │ lineGap
+ *                    │ + space.xs
+ *                  ┄┄┴┄┄ top of capitals
+ *     Second item
+ */
+const listGap = `calc(${lineGap} + ${space.xs})`
+
 const headingGapEm = paragraphGapEm
 const headingGapTopEm = 2 * GOLDEN_RATIO
 
 export const prose: Typography = {
   fontSize: fontScale(0),
-  lineHeight: 'calc(1em + 0.5rem)',
+  lineHeight,
+  lineGap,
   maxWidth: '60rch',
 
   // Wider than the text, so centered headings start to its left
   headingMaxWidth: '70rch',
 
   paragraphGap: `${paragraphGapEm}em`,
-  listGap: `${listGapEm}em`,
+  listGap,
   listIndent: space.m,
   listMarginBlock: space.l,
   headingGap: `${headingGapEm}em`,
