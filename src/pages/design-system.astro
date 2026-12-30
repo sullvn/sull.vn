@@ -13,7 +13,10 @@ import P from '#src/components/prose/P.astro';
 import Pre from '#src/components/prose/Pre.astro';
 import Ul from '#src/components/prose/Ul.astro';
 import bullTerrier from '#src/assets/bull-terrier.png';
-import { Content as CodeSample } from './_code-sample.mdx';
+
+const codeSample = `export function frameSteps(frame: number): number {
+  return Math.min(maxSteps, Math.round(firstSteps * stepsGrowth ** frame))
+}`;
 ---
 
 <Base title="Design System" description="Components used throughout this site">
@@ -39,7 +42,7 @@ import { Content as CodeSample } from './_code-sample.mdx';
       <li>Obstacle to the right</li>
     </Ol>
 
-    <CodeSample components={{ pre: Pre }} />
+    <Pre><code>{codeSample}</code></Pre>
 
     <Img src={bullTerrier} alt="A sculpture of a sitting bull terrier with a black collar" />
   </article>
