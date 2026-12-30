@@ -8,12 +8,11 @@ export const purple = 'oklch(0.6394 0.1261 295.05)'
  * Opacities of faded colors, tweaked by hand
  */
 export const opacities = {
-  /** Decoration, such as the footer's shapes */
-  faint: '7%',
+  // Such as the footer's shapes
+  decoration: '7%',
 
-  /** Lines under links */
-  line: '30%',
+  linkLine: '30%',
 
-  /** Secondary text, such as dates and placeholders */
-  quiet: '70%',
+  // Such as dates and placeholders
+  secondaryText: '70%',
 }

@@ -36,6 +36,6 @@
   }
 
   .hint {
-    color: color-mix(in oklab, var(--ink) var(--quietOpacity), var(--panel));
+    color: color-mix(in oklab, var(--ink) var(--secondaryTextOpacity), var(--panel));
   }
 </style>
