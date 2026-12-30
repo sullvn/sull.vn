@@ -28,13 +28,6 @@ export const panelPadding = space.s
  */
 export const controlPadding = space.xs
 
-export const homeRowGap = '3rem'
-
-/**
- * Space between a babble's title and date in the list of babbles
- */
-export const babbleLinkGap = '4ch'
-
 export const resume = {
   curveSize: '12cqi',
 
@@ -42,9 +35,4 @@ export const resume = {
    * Space between a company and the time spent there
    */
   roleGap: '0.6em',
-
-  /**
-   * Space below the name on narrow screens
-   */
-  nameGap: '1em',
 }
