@@ -1,7 +1,8 @@
 ---
 import { black, white, green, red, purple } from "../config/colors";
-import { rootFontSize, printRootFontSize, prose, headings, backArrow, notFound, headingFontWeight } from "../config/typography";
+import { rootFontSize, printRootFontSize, prose, headings, backArrow, notFound, headingFontWeight, fontFamily, codeFontFamily, resume as resumeTypography } from "../config/typography";
 import {
+  bodyMaxWidth,
   bodyGap,
   bodyPaddingBlockStart,
   bodyPaddingBlockEnd,
@@ -11,6 +12,11 @@ import {
   corner,
   panelPadding,
   controlPadding,
+  backArrowMargin,
+  homeRowGap,
+  babbleHeaderGap,
+  babbleLinkGap,
+  resume,
 } from "../config/layout";
 import BackArrow from "../components/BackArrow.astro";
 import Tombstone from "../components/Tombstone.astro";
@@ -79,7 +85,7 @@ const { title, description, ...attrs } = Astro.props;
     flex-direction: column;
     gap: var(--bodyGap);
 
-    max-width: 80rem;
+    max-width: var(--bodyMaxWidth);
     margin: 0 auto;
 
     /*
@@ -143,6 +149,8 @@ const { title, description, ...attrs } = Astro.props;
   :root {
     font-size: ${rootFontSize};
 
+    --fontFamily: ${fontFamily};
+    --codeFontFamily: ${codeFontFamily};
     --proseFontSize: ${prose.fontSize};
     --proseLineHeight: ${prose.lineHeight};
     --proseMaxWidth: ${prose.maxWidth};
@@ -164,6 +172,8 @@ const { title, description, ...attrs } = Astro.props;
     --h6FontSize: ${headings.h6.fontSize};
     --backArrowFontSize: ${backArrow.fontSize};
     --notFoundFontSize: ${notFound.fontSize};
+    --resumeNameFontSize: ${resumeTypography.nameFontSize};
+    --resumeNarrowNameFontSize: ${resumeTypography.narrowNameFontSize};
     --headingFontWeight: ${headingFontWeight.light};
   }
 
@@ -186,6 +196,7 @@ const { title, description, ...attrs } = Astro.props;
   -->
 <style is:global set:html={`
   :root {
+    --bodyMaxWidth: ${bodyMaxWidth};
     --bodyGap: ${bodyGap};
     --bodyPaddingBlockStart: ${bodyPaddingBlockStart};
     --bodyPaddingBlockEnd: ${bodyPaddingBlockEnd};
@@ -195,6 +206,19 @@ const { title, description, ...attrs } = Astro.props;
     --corner: ${corner};
     --panelPadding: ${panelPadding};
     --controlPadding: ${controlPadding};
+    --backArrowMargin: ${backArrowMargin};
+    --homeRowGap: ${homeRowGap};
+    --babbleHeaderGap: ${babbleHeaderGap};
+    --babbleLinkGap: ${babbleLinkGap};
+    --resumeColumnGap: ${resume.columnGap};
+    --resumeRowGap: ${resume.rowGap};
+    --resumeCurveSize: ${resume.curveSize};
+    --resumeRoleGap: ${resume.roleGap};
+    --resumeInternshipsGap: ${resume.internshipsGap};
+    --resumeEducationGap: ${resume.educationGap};
+    --resumeDegreeGap: ${resume.degreeGap};
+    --resumeLinksGap: ${resume.linksGap};
+    --resumeNameGap: ${resume.nameGap};
   }
 `}></style>
 
@@ -260,12 +284,7 @@ const { title, description, ...attrs } = Astro.props;
   }
 
   :root {
-    /*
-     * System font stack
-     *
-     * See: https://systemfontstack.com
-     */
-    font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    font-family: var(--fontFamily);
 
     /*
      * Make macOS Safari font rendering consistent with:

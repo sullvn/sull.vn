@@ -23,12 +23,12 @@ const { school, time, degree } = Astro.props;
 
 <style>
   header {
-    gap: 1rem;
+    gap: var(--resumeEducationGap);
   }
 
   div {
     display: flex;
     flex-direction: column;
-    gap: .5rem;
+    gap: var(--resumeDegreeGap);
   }
 </style>

@@ -69,12 +69,12 @@ import EducationSection from '../components/EducationSection.astro';
     grid-template-rows: repeat(5, auto) 1fr;
     grid-auto-rows: 1fr;
 
-    column-gap: 1rem;
-    row-gap: 4rem;
+    column-gap: var(--resumeColumnGap);
+    row-gap: var(--resumeRowGap);
   }
 
   .resume-name {
-    font-size: 8cqi;
+    font-size: var(--resumeNameFontSize);
     text-wrap: nowrap;
     text-transform: uppercase;
     text-box-edge: cap alphabetic;
@@ -94,7 +94,7 @@ import EducationSection from '../components/EducationSection.astro';
 
     display: flex;
     flex-wrap: wrap;
-    gap: 1em;
+    gap: var(--resumeLinksGap);
     justify-content: space-around;
   }
 
@@ -127,8 +127,8 @@ import EducationSection from '../components/EducationSection.astro';
       }
 
       .resume-name {
-        font-size: 12cqi;
-        margin-bottom: 1em;
+        font-size: var(--resumeNarrowNameFontSize);
+        margin-bottom: var(--resumeNameGap);
 
         div:has(> &) {
           grid-column-start: span 2;

@@ -50,6 +50,17 @@ export const printFontSizePx = 13
  */
 export const printRootFontSize = `${printFontSizePx / 16}rem`
 
+/**
+ * System font stack
+ *
+ * @see https://systemfontstack.com
+ */
+export const fontFamily =
+  '-apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif'
+
+export const codeFontFamily =
+  "Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace"
+
 interface Typography {
   fontSize: string
   lineHeight: string
@@ -102,6 +113,11 @@ export const prose: Typography = {
 
 export const backArrow = {
   fontSize: headings.h1.fontSize,
+}
+
+export const resume = {
+  nameFontSize: '8cqi',
+  narrowNameFontSize: '12cqi',
 }
 
 export const notFound = {

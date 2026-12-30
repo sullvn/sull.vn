@@ -70,7 +70,7 @@ const date = toIsoDay(entry.data.date)
   article {
     display: flex;
     flex-direction: column;
-    gap: 8rem;
+    gap: var(--bodyGap);
   }
 
   @container (max-width: 640px) {
@@ -82,7 +82,7 @@ const date = toIsoDay(entry.data.date)
   header {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--babbleHeaderGap);
     text-align: center;
   }
 

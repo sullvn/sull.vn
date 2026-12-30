@@ -31,7 +31,7 @@ const { style, ...attrs } = Astro.props;
   /* Set here, as browsers give `<code>` a font of its own */
   pre > :global(code) {
     display: block;
-    font-family: Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace;
+    font-family: var(--codeFontFamily);
   }
 
   @media (prefers-color-scheme: dark) {
