@@ -1,5 +1,5 @@
 ---
-import { black, white, green, red, purple, strengths } from "../config/colors";
+import { black, white, green, red, purple, opacities } from "../config/colors";
 import { rootFontSize, printRootFontSize, prose, headings, backArrow, notFound, headingFontWeight, fontFamily, codeFontFamily, resume as resumeTypography } from "../config/typography";
 import {
   bodyMaxWidth,
@@ -137,9 +137,9 @@ const { title, description, ...attrs } = Astro.props;
     --green: ${green};
     --red: ${red};
     --purple: ${purple};
-    --faintStrength: ${strengths.faint};
-    --lineStrength: ${strengths.line};
-    --quietStrength: ${strengths.quiet};
+    --faintOpacity: ${opacities.faint};
+    --lineOpacity: ${opacities.line};
+    --quietOpacity: ${opacities.quiet};
   }
 `}></style>
 

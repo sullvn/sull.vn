@@ -5,9 +5,9 @@ export const red = 'oklch(0.665 0.1831 23.5)'
 export const purple = 'oklch(0.6394 0.1261 295.05)'
 
 /**
- * How strongly faded colors show against the page, tweaked by hand
+ * Opacities of faded colors, tweaked by hand
  */
-export const strengths = {
+export const opacities = {
   /** Decoration, such as the footer's shapes */
   faint: '7%',
 
