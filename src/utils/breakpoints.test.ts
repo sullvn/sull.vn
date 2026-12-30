@@ -3,18 +3,6 @@ import assert from 'node:assert'
 import { transform } from 'lightningcss'
 import { breakpointVisitor } from './breakpoints.ts'
 
-const visitor = breakpointVisitor({ small: { value: 20, unit: 'ch' } })
-
-function compile(css: string): string {
-  const { code } = transform({
-    filename: 'test.css',
-    code: Buffer.from(css),
-    minify: true,
-    visitor,
-  })
-  return code.toString()
-}
-
 describe('breakpointVisitor', () => {
   it('fills in breakpoints', () => {
     assert.strictEqual(
@@ -37,3 +25,13 @@ describe('breakpointVisitor', () => {
     )
   })
 })
+
+function compile(css: string): string {
+  const { code } = transform({
+    filename: 'test.css',
+    code: Buffer.from(css),
+    minify: true,
+    visitor: breakpointVisitor({ small: { value: 20, unit: 'ch' } }),
+  })
+  return code.toString()
+}
