@@ -5,7 +5,7 @@ import BabbleLink from '../components/BabbleLink.astro';
 import BabblesNav from '../components/BabblesNav.astro';
 import Heading from '../components/Heading.astro';
 import Anchor from '../components/Anchor.astro';
-import Prose from '../components/Prose.astro';
+import P from '../components/prose/P.astro';
 import Disc3D from '../components/Disc3D.astro';
 import Cube3D from '../components/Cube3D.astro';
 import Cylinder3D from '../components/Cylinder3D.astro';
@@ -30,14 +30,14 @@ const babbles = (await getCollection('babbles')).sort(
     </section>
 
     <section class="intro">
-      <Prose>Oh, hey!</Prose>
-      <Prose>I'm Kevin Sullivan.</Prose>
-      <Prose>
+      <P>Oh, hey!</P>
+      <P>I'm Kevin Sullivan.</P>
+      <P>
         I do stuff at the intersection of technology and
         creativity. Sometimes I write about that.
-      </Prose>
-      <Prose>Here's my <Anchor href="https://github.com/sullvn">github</Anchor>, <Anchor href="/resume">resume</Anchor>, and <Anchor href="mailto:kevin@sull.vn">email</Anchor>. Say hello!</Prose>
-      <Prose>Bloop.</Prose>
+      </P>
+      <P>Here's my <Anchor href="https://github.com/sullvn">github</Anchor>, <Anchor href="/resume">resume</Anchor>, and <Anchor href="mailto:kevin@sull.vn">email</Anchor>. Say hello!</P>
+      <P>Bloop.</P>
     </section>
 
     <section class="babbles">

@@ -4,12 +4,12 @@ import Base from '#src/layouts/Base.astro';
 import Anchor from '#src/components/Anchor.astro';
 import ResponsiveImage from '#src/components/ResponsiveImage.astro';
 import Heading from '#src/components/Heading.astro';
-import H2 from '#src/components/headings/H2.astro';
-import H3 from '#src/components/headings/H3.astro';
-import H4 from '#src/components/headings/H4.astro';
-import H5 from '#src/components/headings/H5.astro';
-import H6 from '#src/components/headings/H6.astro';
-import Prose from '#src/components/Prose.astro';
+import H2 from '#src/components/prose/H2.astro';
+import H3 from '#src/components/prose/H3.astro';
+import H4 from '#src/components/prose/H4.astro';
+import H5 from '#src/components/prose/H5.astro';
+import H6 from '#src/components/prose/H6.astro';
+import P from '#src/components/prose/P.astro';
 import { formatDate, toIsoDay } from '#src/utils/date.ts'
 import 'katex/dist/katex.css';
 
@@ -37,7 +37,7 @@ const date = toIsoDay(entry.data.date)
       <Content components={{
         a: Anchor,
         img: ResponsiveImage,
-        p: Prose,
+        p: P,
 
         //
         // Article headings start at H2, as H1 is the article title

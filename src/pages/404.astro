@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Heading from '../components/Heading.astro';
-import Prose from '../components/Prose.astro';
+import P from '../components/prose/P.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
 import unicorn from '../assets/the-unicorn-rests-in-a-garden.png';
 ---
@@ -12,7 +12,7 @@ import unicorn from '../assets/the-unicorn-rests-in-a-garden.png';
       <p class="status">404</p>
       <Heading level={1}>Page not found</Heading>
     </hgroup>
-    <Prose>Here's a medieval unicorn instead. It displeases me greatly.</Prose>
+    <P>Here's a medieval unicorn instead. It displeases me greatly.</P>
   </section>
 
   <ResponsiveImage
