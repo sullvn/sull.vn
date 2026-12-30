@@ -2,14 +2,17 @@
 import { getCollection, render } from 'astro:content';
 import Base from '#src/layouts/Base.astro';
 import Anchor from '#src/components/Anchor.astro';
-import ResponsiveImage from '#src/components/ResponsiveImage.astro';
 import Heading from '#src/components/Heading.astro';
-import H2 from '#src/components/headings/H2.astro';
-import H3 from '#src/components/headings/H3.astro';
-import H4 from '#src/components/headings/H4.astro';
-import H5 from '#src/components/headings/H5.astro';
-import H6 from '#src/components/headings/H6.astro';
-import Prose from '#src/components/Prose.astro';
+import H2 from '#src/components/prose/H2.astro';
+import H3 from '#src/components/prose/H3.astro';
+import H4 from '#src/components/prose/H4.astro';
+import H5 from '#src/components/prose/H5.astro';
+import H6 from '#src/components/prose/H6.astro';
+import Img from '#src/components/prose/Img.astro';
+import Ol from '#src/components/prose/Ol.astro';
+import P from '#src/components/prose/P.astro';
+import Pre from '#src/components/prose/Pre.astro';
+import Ul from '#src/components/prose/Ul.astro';
 import { formatDate, toIsoDay } from '#src/utils/date.ts'
 import 'katex/dist/katex.css';
 
@@ -36,8 +39,11 @@ const date = toIsoDay(entry.data.date)
     <section class="content">
       <Content components={{
         a: Anchor,
-        img: ResponsiveImage,
-        p: Prose,
+        img: Img,
+        p: P,
+        ol: Ol,
+        ul: Ul,
+        pre: Pre,
 
         //
         // Article headings start at H2, as H1 is the article title
@@ -64,10 +70,10 @@ const date = toIsoDay(entry.data.date)
   article {
     display: flex;
     flex-direction: column;
-    gap: 8rem;
+    gap: var(--bodyGap);
   }
 
-  @container (max-width: 640px) {
+  @container (max-width: env(--narrow)) {
     header :global(h1) {
       font-size: var(--h2FontSize);
     }
@@ -76,7 +82,7 @@ const date = toIsoDay(entry.data.date)
   header {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--spaceM);
     text-align: center;
   }
 
@@ -84,113 +90,50 @@ const date = toIsoDay(entry.data.date)
     font-size: var(--h5FontSize);
   }
 
-  .content :global(p) {
-    max-width: 60rch;
+  .content :global(:is(p, ol, ul)) {
+    max-width: var(--proseMaxWidth);
     margin-inline: auto;
   }
 
   .content :global(:is(h1, h2, h3, h4, h5, h6)) {
-    max-width: 70rch;
+    max-width: var(--proseHeadingMaxWidth);
     margin-inline: auto;
-    margin-top: var(--proseHeadingGapTop);
-    margin-bottom: var(--proseHeadingGap);
   }
 
-  .content > :global(:is(img, figure, svg, video, canvas, iframe, astro-island)),
-  .content > :global(:is(picture, p) img) {
+  .content :global(img) {
     margin-inline: auto;
-    margin-block: var(--proseCodeBlockGap);
   }
 
-  /* Astro renders islands with `display: contents`, which takes no margin */
-  .content > :global(astro-island) {
-    display: block;
-  }
-
-  .content :global(iframe) {
-    display: block;
-  }
-
+  /* Markdown wraps images in paragraphs, which would narrow and space them */
   .content :global(p:has(img)) {
     max-width: none;
     margin-block: 0;
   }
 
-  .content :global(:is(ul, ol)) {
-    max-width: 60rch;
-    margin-inline: auto;
-    font-size: var(--proseFontSize);
-    margin-block: var(--proseListMarginBlock);
-    padding-inline-start: 3ch;
-    list-style-position: outside;
-    display: flex;
-    flex-direction: column;
-    gap: var(--proseListGap);
+  /* Astro renders islands with `display: contents`, which takes no margin */
+  .content > :global(astro-island) {
+    display: block;
+    margin-block: var(--proseBlockGap);
   }
 
-  .content :global(.astro-code),
-  .content :global(.katex-display) {
+  /* Code and math run to the edges of the screen */
+  .content :global(:is(.astro-code, .katex-display)) {
     margin-inline:
       calc(-1 * var(--bodyPaddingInlineStart))
       calc(-1 * var(--bodyPaddingInlineEnd));
-    margin-block: var(--proseCodeBlockGap);
-    padding-block: 2lh;
-    /*
-     * `overflow-x: auto` for horizontal scrolling on wide code.
-     *
-     * `overflow-y: clip` to suppress a spurious vertical scrollbar
-     * in Chrome, caused by subpixel `line-height` rounding: setting
-     * any `overflow-x` other than `visible` computes `overflow-y`
-     * to `auto` per spec, and Chrome's font metrics can push content
-     * a fraction of a pixel past the box.
-     */
-    overflow: auto clip;
   }
 
-  .content :global(.astro-code > code),
-  .content :global(.katex-display > .katex) {
+  .content :global(:is(.astro-code > code, .katex-display > .katex)) {
     display: block;
     width: max-content;
     padding-inline: var(--bodyPaddingInlineStart) var(--bodyPaddingInlineEnd);
     margin-inline: auto;
   }
 
-  .content :global(.astro-code) {
-    font-size: var(--proseCodeFontSize);
-    font-family: Menlo, Consolas, Monaco, 'Adwaita Mono', 'Liberation Mono', 'Lucida Console', monospace;
-    line-height: var(--proseLineHeight);
-
-    /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-    background: transparent !important;
-    /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-    color: inherit !important;
-  }
-
-  @media screen and (prefers-color-scheme: dark) {
-    .content :global([data-invert-on-dark]) {
-      filter: invert(1) hue-rotate(180deg);
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .content :global(.astro-code span) {
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-style: var(--shiki-dark-font-style) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-weight: var(--shiki-dark-font-weight) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      text-decoration: var(--shiki-dark-text-decoration) !important;
-    }
-  }
-
-  @media (prefers-color-scheme: light) {
-    .content :global(.astro-code span) {
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-style: var(--shiki-light-font-style) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      font-weight: var(--shiki-light-font-weight) !important;
-      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
-      text-decoration: var(--shiki-light-text-decoration) !important;
-    }
+  /* Scrolls like a code block, whose comment explains the overflow */
+  .content :global(.katex-display) {
+    margin-block: var(--proseBlockGap);
+    padding-block: var(--proseCodeBlockPadding);
+    overflow: auto clip;
   }
 </style>

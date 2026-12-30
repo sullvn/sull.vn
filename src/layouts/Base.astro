@@ -1,17 +1,21 @@
 ---
-import { black, white, green, red, purple } from "../config/colors";
-import { rootFontSize, printRootFontSize, prose, headings, backArrow, notFound, headingFontWeight } from "../config/typography";
+import { black, white, green, red, purple, opacities } from "../config/colors";
+import { rootFontSize, printRootFontSize, prose, headings, backArrow, notFound, headingFontWeight, fontFamily, codeFontFamily, resume as resumeTypography } from "../config/typography";
 import {
+  bodyMaxWidth,
   bodyGap,
   bodyPaddingBlockStart,
   bodyPaddingBlockEnd,
   bodyPaddingInlineStart,
   bodyPaddingInlineEnd,
   printBodyPaddingBlockStart,
+  linkLineThickness,
   corner,
   panelPadding,
   controlPadding,
+  resume,
 } from "../config/layout";
+import { space } from "../config/spacing";
 import BackArrow from "../components/BackArrow.astro";
 import Tombstone from "../components/Tombstone.astro";
 
@@ -79,7 +83,7 @@ const { title, description, ...attrs } = Astro.props;
     flex-direction: column;
     gap: var(--bodyGap);
 
-    max-width: 80rem;
+    max-width: var(--bodyMaxWidth);
     margin: 0 auto;
 
     /*
@@ -133,6 +137,9 @@ const { title, description, ...attrs } = Astro.props;
     --green: ${green};
     --red: ${red};
     --purple: ${purple};
+    --decorationOpacity: ${opacities.decoration};
+    --linkLineOpacity: ${opacities.linkLine};
+    --secondaryTextOpacity: ${opacities.secondaryText};
   }
 `}></style>
 
@@ -143,15 +150,22 @@ const { title, description, ...attrs } = Astro.props;
   :root {
     font-size: ${rootFontSize};
 
+    --fontFamily: ${fontFamily};
+    --codeFontFamily: ${codeFontFamily};
     --proseFontSize: ${prose.fontSize};
     --proseLineHeight: ${prose.lineHeight};
+    --proseLineGap: ${prose.lineGap};
+    --proseMaxWidth: ${prose.maxWidth};
+    --proseHeadingMaxWidth: ${prose.headingMaxWidth};
     --proseParagraphGap: ${prose.paragraphGap};
     --proseListGap: ${prose.listGap};
+    --proseListIndent: ${prose.listIndent};
     --proseListMarginBlock: ${prose.listMarginBlock};
     --proseHeadingGap: ${prose.headingGap};
     --proseHeadingGapTop: ${prose.headingGapTop};
     --proseCodeFontSize: ${prose.codeFontSize};
-    --proseCodeBlockGap: ${prose.codeBlockGap};
+    --proseBlockGap: ${prose.blockGap};
+    --proseCodeBlockPadding: ${prose.codeBlockPadding};
     --h1FontSize: ${headings.h1.fontSize};
     --h2FontSize: ${headings.h2.fontSize};
     --h3FontSize: ${headings.h3.fontSize};
@@ -160,6 +174,8 @@ const { title, description, ...attrs } = Astro.props;
     --h6FontSize: ${headings.h6.fontSize};
     --backArrowFontSize: ${backArrow.fontSize};
     --notFoundFontSize: ${notFound.fontSize};
+    --resumeNameFontSize: ${resumeTypography.nameFontSize};
+    --resumeNarrowNameFontSize: ${resumeTypography.narrowNameFontSize};
     --headingFontWeight: ${headingFontWeight.light};
   }
 
@@ -182,15 +198,24 @@ const { title, description, ...attrs } = Astro.props;
   -->
 <style is:global set:html={`
   :root {
+    --spaceXs: ${space.xs};
+    --spaceS: ${space.s};
+    --spaceM: ${space.m};
+    --spaceL: ${space.l};
+    --spaceXl: ${space.xl};
+    --bodyMaxWidth: ${bodyMaxWidth};
     --bodyGap: ${bodyGap};
     --bodyPaddingBlockStart: ${bodyPaddingBlockStart};
     --bodyPaddingBlockEnd: ${bodyPaddingBlockEnd};
     --bodyPaddingInlineStart: ${bodyPaddingInlineStart};
     --bodyPaddingInlineEnd: ${bodyPaddingInlineEnd};
     --printBodyPaddingBlockStart: ${printBodyPaddingBlockStart};
+    --linkLineThickness: ${linkLineThickness};
     --corner: ${corner};
     --panelPadding: ${panelPadding};
     --controlPadding: ${controlPadding};
+    --resumeCurveSize: ${resume.curveSize};
+    --resumeRoleGap: ${resume.roleGap};
   }
 `}></style>
 
@@ -256,12 +281,7 @@ const { title, description, ...attrs } = Astro.props;
   }
 
   :root {
-    /*
-     * System font stack
-     *
-     * See: https://systemfontstack.com
-     */
-    font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    font-family: var(--fontFamily);
 
     /*
      * Make macOS Safari font rendering consistent with:

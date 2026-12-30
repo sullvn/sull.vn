@@ -41,6 +41,7 @@
     "@playwright/test": "1.66.1",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@typescript/native": "npm:typescript@^7.1.2",
+    "modern-web-guidance": "1.0.5",
     "svelte-check": "^4.8.2",
     "svelte-language-server": "^0.19.3",
     "tinyglobby": "^0.2.17",

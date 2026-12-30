@@ -1,0 +1,58 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'pre'>;
+
+//
+// Astro highlights code with Shiki, which puts its theme's background and text
+// color in `style`. Leave those out, so code blocks use the page's colors.
+//
+const { style, ...attrs } = Astro.props;
+---
+
+<pre {...attrs}><slot /></pre>
+
+<style>
+  pre {
+    margin-block: var(--proseBlockGap);
+    padding-block: var(--proseCodeBlockPadding);
+    font-size: var(--proseCodeFontSize);
+    line-height: var(--proseLineHeight);
+
+    /*
+     * Scroll wide code sideways, but never up and down.
+     *
+     * With only `overflow-x: auto`, browsers make the vertical direction
+     * scrollable too. A line height rounded by a fraction of a pixel could
+     * then be enough to show a second scrollbar.
+     */
+    overflow: auto clip;
+  }
+
+  pre > :global(code) {
+    display: block;
+    font-family: var(--codeFontFamily);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    pre :global(span) {
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      font-style: var(--shiki-dark-font-style) !important;
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      font-weight: var(--shiki-dark-font-weight) !important;
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      text-decoration: var(--shiki-dark-text-decoration) !important;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    pre :global(span) {
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      font-style: var(--shiki-light-font-style) !important;
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      font-weight: var(--shiki-light-font-weight) !important;
+      /* biome-ignore lint/complexity/noImportantStyles: override Shiki inline styles */
+      text-decoration: var(--shiki-light-text-decoration) !important;
+    }
+  }
+</style>

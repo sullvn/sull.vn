@@ -16,8 +16,8 @@ const { inline = true, class: className, ...props } = Astro.props;
   a {
     color: var(--purple);
     text-decoration: none;
-    padding-bottom: 0.2em;
-    border-bottom: 0.2em solid color-mix(in srgb, var(--purple) 30%, transparent);
+    padding-bottom: var(--linkLineThickness);
+    border-bottom: var(--linkLineThickness) solid color-mix(in oklab, var(--purple) var(--linkLineOpacity), transparent);
   }
 
   /**

@@ -17,7 +17,7 @@ const isHomepage = pathname === '/' || pathname === '/index.html';
     /* Avoid back arrow being obscured by screen cutout */
     left: env(safe-area-inset-left);
 
-    margin: .5rem;
+    margin: var(--spaceXs);
 
     font-size: var(--backArrowFontSize);
     font-weight: var(--headingFontWeight);

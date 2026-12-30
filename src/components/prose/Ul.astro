@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import List from '../List.astro';
+
+type Props = HTMLAttributes<'ul'>;
+---
+
+<List {...Astro.props} unordered><slot /></List>
+
+<style>
+  ul {
+    margin-block: var(--proseListMarginBlock);
+  }
+</style>

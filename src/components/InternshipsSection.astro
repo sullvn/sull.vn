@@ -1,7 +1,7 @@
 ---
 import ResumeSection from './ResumeSection.astro';
 import Heading from './Heading.astro';
-import Prose from './Prose.astro';
+import P from './prose/P.astro';
 
 interface Props {
   jobs: Array<{
@@ -22,11 +22,11 @@ const { jobs } = Astro.props;
       </div>
     ))}
   </header>
-  <Prose class="resume-description"><slot /></Prose>
+  <P class="resume-description"><slot /></P>
 </ResumeSection>
 
 <style>
   header {
-    gap: 2rem;
+    gap: var(--spaceM);
   }
 </style>

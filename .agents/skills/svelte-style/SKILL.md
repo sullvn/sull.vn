@@ -1,9 +1,9 @@
 ---
 name: svelte-style
-description: Svelte 5 component standards to apply when writing or reviewing Svelte components. Builds on `code-quality`, `typescript-style` and `css-style`.
+description: Svelte 5 component standards to apply when writing or reviewing Svelte components. Builds on `code-quality`, `web-style`, `typescript-style` and `css-style`.
 ---
 
-Apply `code-quality`, `typescript-style` and `css-style` first. These rules add to them for Svelte components.
+Apply `code-quality`, `web-style`, `typescript-style` and `css-style` first. These rules add to them for Svelte components.
 
 ## State
 

@@ -14,3 +14,11 @@ const { src, ...rest } = Astro.props as any
   layout="constrained"
   {...rest}
 />
+
+<style>
+  @media screen and (prefers-color-scheme: dark) {
+    [data-invert-on-dark] {
+      filter: invert(1) hue-rotate(180deg);
+    }
+  }
+</style>
