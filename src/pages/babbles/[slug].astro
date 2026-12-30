@@ -104,23 +104,16 @@ const date = toIsoDay(entry.data.date)
     margin-inline: auto;
   }
 
-  .content > :global(:is(figure, svg, video, canvas, iframe, astro-island)) {
-    margin-inline: auto;
-    margin-block: var(--proseCodeBlockGap);
+  /* Markdown wraps images in paragraphs, which would narrow and space them */
+  .content :global(p:has(img)) {
+    max-width: none;
+    margin-block: 0;
   }
 
   /* Astro renders islands with `display: contents`, which takes no margin */
   .content > :global(astro-island) {
     display: block;
-  }
-
-  .content :global(iframe) {
-    display: block;
-  }
-
-  .content :global(p:has(img)) {
-    max-width: none;
-    margin-block: 0;
+    margin-block: var(--proseCodeBlockGap);
   }
 
   /* Code and math run to the edges of the screen */
