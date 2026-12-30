@@ -8,9 +8,12 @@ export const purple = 'oklch(0.6394 0.1261 295.05)'
  * How strongly faded colors show against the page, tweaked by hand
  */
 export const strengths = {
-  linkLine: '30%',
-  linkDate: '60%',
-  placeholder: '70%',
-  tombstone: '7%',
-  resumeCurve: '6%',
+  /** Decoration, such as the footer's shapes */
+  faint: '7%',
+
+  /** Lines under links */
+  line: '30%',
+
+  /** Secondary text, such as dates and placeholders */
+  quiet: '70%',
 }
