@@ -57,6 +57,7 @@ interface Typography {
   headingMaxWidth: string
   paragraphGap: string
   listGap: string
+  listIndent: string
   listMarginBlock: string
   headingGap: string
   headingGapTop: string
@@ -89,6 +90,7 @@ export const prose: Typography = {
 
   paragraphGap: `${paragraphGapEm}em`,
   listGap: `${listGapEm}em`,
+  listIndent: '3ch',
   listMarginBlock: `${listMarginBlockEm}em`,
   headingGap: `${headingGapEm}em`,
   headingGapTop: `${headingGapTopEm}em`,

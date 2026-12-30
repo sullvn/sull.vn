@@ -9,7 +9,9 @@ import H3 from '#src/components/prose/H3.astro';
 import H4 from '#src/components/prose/H4.astro';
 import H5 from '#src/components/prose/H5.astro';
 import H6 from '#src/components/prose/H6.astro';
+import Ol from '#src/components/prose/Ol.astro';
 import P from '#src/components/prose/P.astro';
+import Ul from '#src/components/prose/Ul.astro';
 import { formatDate, toIsoDay } from '#src/utils/date.ts'
 import 'katex/dist/katex.css';
 
@@ -38,6 +40,8 @@ const date = toIsoDay(entry.data.date)
         a: Anchor,
         img: ResponsiveImage,
         p: P,
+        ol: Ol,
+        ul: Ul,
 
         //
         // Article headings start at H2, as H1 is the article title
@@ -84,7 +88,7 @@ const date = toIsoDay(entry.data.date)
     font-size: var(--h5FontSize);
   }
 
-  .content :global(p) {
+  .content :global(:is(p, ol, ul)) {
     max-width: var(--proseMaxWidth);
     margin-inline: auto;
   }
@@ -112,18 +116,6 @@ const date = toIsoDay(entry.data.date)
   .content :global(p:has(img)) {
     max-width: none;
     margin-block: 0;
-  }
-
-  .content :global(:is(ul, ol)) {
-    max-width: var(--proseMaxWidth);
-    margin-inline: auto;
-    font-size: var(--proseFontSize);
-    margin-block: var(--proseListMarginBlock);
-    padding-inline-start: 3ch;
-    list-style-position: outside;
-    display: flex;
-    flex-direction: column;
-    gap: var(--proseListGap);
   }
 
   .content :global(.astro-code),

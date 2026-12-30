@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props =
+  | (HTMLAttributes<'ol'> & { ordered: true; unordered?: never })
+  | (HTMLAttributes<'ul'> & { unordered: true; ordered?: never });
+
+const { ordered, unordered, ...attrs } = Astro.props;
+---
+
+{ordered && (
+  <ol {...attrs}>
+    <slot />
+  </ol>
+)}
+
+{unordered && (
+  <ul {...attrs}>
+    <slot />
+  </ul>
+)}
+
+<style>
+  ol,
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--proseListGap);
+    padding-inline-start: var(--proseListIndent);
+    font-size: var(--proseFontSize);
+  }
+</style>
