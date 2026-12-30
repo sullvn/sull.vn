@@ -3,7 +3,10 @@ import type { HTMLAttributes } from 'astro/types';
 
 type Props = HTMLAttributes<'pre'>;
 
-// Leaves out the highlighter's own background and text color
+//
+// Astro highlights code with Shiki, which puts its theme's background and text
+// color in `style`. Leave those out, so code blocks use the page's colors.
+//
 const { style, ...attrs } = Astro.props;
 ---
 
