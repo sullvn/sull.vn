@@ -1,0 +1,19 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Heading from '../Heading.astro';
+
+type Props = ComponentProps<typeof Heading>;
+---
+
+<Heading {...Astro.props}><slot /></Heading>
+
+<style>
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-block: var(--proseHeadingGapTop) var(--proseHeadingGap);
+  }
+</style>

@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Heading from '../Heading.astro';
+import H from './H.astro';
 
 type Props = HTMLAttributes<'h5'>;
 ---
 
-<Heading {...Astro.props} level={5}><slot /></Heading>
+<H {...Astro.props} level={5}><slot /></H>
