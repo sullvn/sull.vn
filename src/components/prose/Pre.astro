@@ -17,13 +17,11 @@ const { style, ...attrs } = Astro.props;
     line-height: var(--proseLineHeight);
 
     /*
-     * `overflow-x: auto` for horizontal scrolling on wide code.
+     * Scroll wide code sideways, but never up and down.
      *
-     * `overflow-y: clip` to suppress a spurious vertical scrollbar
-     * in Chrome, caused by subpixel `line-height` rounding: setting
-     * any `overflow-x` other than `visible` computes `overflow-y`
-     * to `auto` per spec, and Chrome's font metrics can push content
-     * a fraction of a pixel past the box.
+     * With only `overflow-x: auto`, browsers make the vertical direction
+     * scrollable too. A line height rounded by a fraction of a pixel could
+     * then be enough to show a second scrollbar.
      */
     overflow: auto clip;
   }
