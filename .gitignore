@@ -24,6 +24,7 @@ pnpm-debug.log*
 .direnv
 
 # Claude
+.claude/settings.local.json
 .claude/worktrees/
 
 # Playwright test artifacts
