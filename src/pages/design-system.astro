@@ -1,6 +1,10 @@
 ---
+import type { JSX } from 'astro/jsx-runtime';
+import type { PropsWithClientDirectives } from '@astrojs/svelte/svelte-shims.d.ts';
+import type { ComponentProps } from 'svelte';
 import Base from '#src/layouts/Base.astro';
 import Anchor from '#src/components/Anchor.astro';
+import SvelteButton from '#src/components/Button.svelte';
 import H1 from '#src/components/prose/H1.astro';
 import H2 from '#src/components/prose/H2.astro';
 import H3 from '#src/components/prose/H3.astro';
@@ -13,6 +17,16 @@ import P from '#src/components/prose/P.astro';
 import Pre from '#src/components/prose/Pre.astro';
 import Ul from '#src/components/prose/Ul.astro';
 import bullTerrier from '#src/assets/bull-terrier.png';
+
+//
+// `@sveltejs/ts-content-mapper` exposes Svelte's `children: Snippet` type
+// directly without `@astrojs/svelte`'s JSX slot shim, so widen it here
+//
+const Button = SvelteButton as unknown as (
+  props: PropsWithClientDirectives<ComponentProps<typeof SvelteButton>>,
+) => JSX.Element;
+
+const buttonColors = ['var(--purple)', 'var(--green)', 'var(--red)'];
 
 const codeSample = `export function frameSteps(frame: number): number {
   return Math.min(maxSteps, Math.round(firstSteps * stepsGrowth ** frame))
@@ -45,6 +59,32 @@ const codeSample = `export function frameSteps(frame: number): number {
     <Pre><code>{codeSample}</code></Pre>
 
     <Img src={bullTerrier} alt="A sculpture of a sitting bull terrier with a black collar" />
+
+    <div class="buttons">
+      {buttonColors.map((color) => (
+        <div class="button-row">
+          <Button {color}>Button</Button>
+
+          <Button {color}>
+            With icon
+            <svg slot="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5.5 2.5 11 8l-5.5 5.5" />
+            </svg>
+          </Button>
+
+          <Button {color} isPressed>
+            Pressed
+            <svg slot="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 3v10M11 3v10" />
+            </svg>
+          </Button>
+
+          <Button {color} isFocused>Focused</Button>
+
+          <Button {color} disabled>Disabled</Button>
+        </div>
+      ))}
+    </div>
   </article>
 </Base>
 
@@ -52,5 +92,27 @@ const codeSample = `export function frameSteps(frame: number): number {
   article {
     max-width: var(--proseMaxWidth);
     margin-inline: auto;
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spaceM);
+    margin-block: var(--proseBlockGap);
+  }
+
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spaceS);
+  }
+
+  .buttons svg {
+    inline-size: 1em;
+    block-size: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.8;
   }
 </style>

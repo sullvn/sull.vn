@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import Button from '#src/components/Button.svelte'
   import { whenHidden } from '#src/utils/visibility.ts'
   import { lineCount } from './config.ts'
   import LossPill from './LossPill.svelte'
@@ -7,6 +8,7 @@
 
   let trainingText = $state('')
   let worker = $state.raw<ModelWorker>()
+  const isTraining = $derived(worker?.isTraining ?? false)
 
   onDestroy(() => worker?.terminate())
 
@@ -49,7 +51,21 @@
 
   <div class="generated-words">{worker?.generatedWords.join('\n')}</div>
 
-  <button type="button" {onclick}>{worker?.isTraining ? 'Pause' : 'Imaginate →'}</button>
+  <div class="action">
+    <Button isPressed={isTraining} {onclick}>
+      <span class="action-label">
+        <span class={{ hidden: isTraining }}>Imaginate</span>
+        <span class={{ hidden: !isTraining }}>Thinking</span>
+      </span>
+      {#snippet icon()}
+        {#if isTraining}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" /></svg>
+        {:else}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5" /></svg>
+        {/if}
+      {/snippet}
+    </Button>
+  </div>
 
   {#if worker?.losses.length}
     <div class="loss">
@@ -100,15 +116,31 @@
     border-inline-start-style: dashed;
   }
 
-  button {
+  .action {
     grid-column: 1 / -1;
     place-self: center;
-    padding: var(--controlPadding);
-    color: var(--black);
-    background: var(--purple);
-    border: none;
-    border-radius: var(--corner);
-    cursor: pointer;
+  }
+
+  /* Both labels share one cell so the wider one sets the button's width */
+  .action-label {
+    display: grid;
+    justify-items: start;
+  }
+
+  .action-label > * {
+    grid-area: 1 / 1;
+  }
+
+  .hidden {
+    visibility: hidden;
+  }
+
+  svg {
+    inline-size: 1em;
+    block-size: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.8;
   }
 
   .loss {
